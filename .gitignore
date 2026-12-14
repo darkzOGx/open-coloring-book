@@ -1,0 +1,12 @@
+node_modules/
+.vercel/
+.env*
+dist/
+work/
+__pycache__/
+.venv/
+*.ocb
+*.zip
+*.log
+.DS_Store
+Thumbs.db

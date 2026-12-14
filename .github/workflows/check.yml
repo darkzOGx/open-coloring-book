@@ -1,0 +1,26 @@
+name: Check the book
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm run build
+      - run: python3 tests/privacy.py
+      - run: npm run verify
+      - run: npm test
+      - name: Compare the container with the static build
+        run: |
+          docker build -t coloring-book .
+          id=$(docker run --rm -d -p 127.0.0.1:8080:8080 coloring-book)
+          trap 'docker stop "$id"' EXIT
+          curl --retry 10 --retry-connrefused --fail --silent http://127.0.0.1:8080/ > /dev/null
+          npm run verify:live -- http://127.0.0.1:8080

@@ -1,0 +1,17 @@
+**
+!package.json
+!LICENSE
+!ARTWORK.md
+!tools
+!tools/build.mjs
+!art
+!art/files.json
+!art/paintbook.json
+!art/titles.json
+!docs
+!docs/scene-book.md
+!src
+!src/**
+!public
+!public/**
+!nginx.conf

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf7ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Open Coloring Book">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="A free, open-source coloring book and sketchpad. Paint by number, stay inside the lines or draw freely. Save your work on this device and paint offline.">
+<meta name="referrer" content="no-referrer">
+<title>Open Coloring Book</title>
+<link rel="icon" href="icons/ocb-32.png" type="image/png">
+<link rel="apple-touch-icon" sizes="120x120" href="icons/ocb-120.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/ocb-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/ocb-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="paints.webmanifest">
+<link rel="preload" as="font" crossorigin href="fonts/fraunces.woff2">
+<link rel="preload" as="font" crossorigin href="fonts/nunito-750.woff2">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="atelier.css">
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="guide.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="editor" aria-label="Painting studio" hidden>
+  <header class="topbar">
+    <div class="studioStart">
+      <button id="back" aria-label="Library" class="labelled"><span data-icon="library"></span><span>Library</span></button>
+      <button id="effects" aria-label="Shapes &amp; effects" aria-haspopup="dialog" title="Shapes &amp; effects"></button>
+      <button id="reference" aria-label="Reference and instructions" hidden><img alt=""><span>Reference</span></button>
+    </div>
+    <div class="pageTitle"><h1 id="title"></h1><button id="heart" data-icon="heart" class="heart" aria-label="Favorite"></button></div>
+    <div class="actions">
+      <div class="history"><button id="undo" data-icon="undo" aria-label="Undo" disabled></button><button id="redo" data-icon="redo" aria-label="Redo" disabled></button></div>
+      <button id="share" data-icon="share" aria-label="Export painting"></button>
+      <button id="more" data-icon="menu" aria-label="Studio options"></button>
+    </div>
+  </header>
+  <div id="desk">
+    <div id="view" aria-label="Drawing area">
+      <div class="sheet">
+        <canvas class="paint" aria-label="Your colors"></canvas>
+        <canvas class="ink" aria-hidden="true"></canvas>
+      </div>
+      <i class="ring" hidden></i>
+    </div>
+    <div id="tools" role="group" aria-label="Tools"></div>
+    <div id="navTools">
+      <button id="focus" data-icon="full" aria-label="Hide controls"></button>
+      <button id="focusPin" hidden></button>
+      <div class="zoomBox">
+        <button id="in" data-icon="plus" aria-label="Zoom in"></button>
+        <button id="fit" aria-label="Fit page">100%</button>
+        <button id="out" data-icon="minus" aria-label="Zoom out"></button>
+        <button id="pan" data-icon="pan" aria-label="Move page" aria-pressed="false"></button>
+      </div>
+    </div>
+    <div class="status"><button id="saveState" hidden></button></div>
+  </div>
+  <footer>
+    <div id="guideBar" hidden>
+      <div class="guideProgress" role="status"><b></b><small></small></div>
+      <div id="guideColors" role="group" aria-label="Colors for this drawing"></div>
+      <button id="findArea" title="Find an unpainted area"><span data-icon="search"></span>Find</button>
+    </div>
+    <div id="brushBar">
+      <div id="lockPair" hidden>
+        <button id="lock" class="lock" aria-pressed="true"><span data-icon="lock"></span><span>Stay in lines</span></button>
+        <button id="pin" aria-pressed="false" aria-label="Pin shape"></button>
+      </div>
+      <div class="sizeGroup">
+        <div class="sizeDot"><i></i></div>
+        <input aria-label="Brush size" type="range" id="size" min="1" max="100">
+        <output for="size" id="widthValue"></output>
+      </div>
+      <div id="fillOptions" hidden><button id="flat" aria-pressed="true">Solid</button><button id="blend">Gradient</button><label id="stop" hidden>to <input type="color" id="endColor" aria-label="Second color"></label></div>
+      <span id="toolHint" hidden></span>
+    </div>
+    <div id="colorBar">
+      <button id="palette" aria-label="Choose palette"><span data-icon="palette"></span><span id="paletteName"></span><span data-icon="down"></span></button>
+      <div id="swatches" role="group" aria-label="Color swatches"></div>
+      <button id="shades" aria-label="Shades" aria-pressed="false" aria-controls="swatches" title="Shades of this color"></button>
+      <button id="custom" aria-label="Color picker"><i></i></button>
+    </div>
+  </footer>
+</main>
+<main id="library" hidden>
+  <div class="libraryTop">
+    <header>
+      <div class="wordmark"><img src="icons/ocb-120.png" width="46" height="46" alt=""><h1>Open Coloring Book</h1></div>
+      <div class="actions">
+        <button id="librarySettings" data-icon="menu" aria-label="Library options"></button>
+        <button id="new" class="primary" aria-label="Blank page" title="Blank page"><span data-icon="plus"></span><span>Blank page</span></button>
+      </div>
+    </header>
+    <nav aria-label="Library">
+      <button data-tab="browse"><span data-icon="library"></span>Browse</button>
+      <button data-tab="colors"><span data-icon="palette"></span>Paint by Colors</button>
+      <button data-tab="work"><span data-icon="art"></span>My work</button>
+      <button data-tab="hearts"><span data-icon="heart"></span>Favorites</button>
+      <button data-tab="offline"><span data-icon="cloud"></span>Offline</button>
+    </nav>
+  </div>
+  <section class="collection">
+    <div id="continue" hidden></div>
+    <div id="books" role="group" aria-label="Themes"></div>
+    <div id="adventures" hidden></div>
+    <div id="filters">
+      <div class="shelfLabel"><h2 id="libraryTitle">All scenes</h2><button id="offlineOnly" hidden></button></div>
+      <div class="filters">
+        <label id="searchBox"><span data-icon="search"></span><input id="search" aria-label="Search scenes" type="search" placeholder="Search" maxlength="70"></label>
+        <label id="levelBox"><select id="level" aria-label="Level of detail"><option value="">All details</option><option>Open</option><option>Balanced</option><option>Intricate</option></select><span data-icon="down"></span></label>
+        <select id="subject" aria-label="Category" hidden><option value="">All categories</option></select>
+        <button data-import hidden>Import backup</button>
+      </div>
+    </div>
+    <div id="families" role="group" aria-label="Animal collections" hidden></div>
+    <div id="difficulties" role="group" aria-label="Difficulty" hidden></div>
+    <div id="cards"></div>
+  </section>
+</main>
+<dialog id="panel" aria-labelledby="panelTitle">
+  <header><h2 id="panelTitle"></h2><button data-close data-icon="close" aria-label="Close"></button></header>
+  <section id="panelContent"></section>
+</dialog>
+<input id="file" type="file" hidden accept=".ocb,application/octet-stream">
+<div id="note" role="status" hidden></div>
+<div id="busy" role="status"><img src="icons/ocb-152.png" alt="" width="76" height="76"><strong>Open Coloring Book</strong><span>Opening your book…</span><noscript>Enable JavaScript to paint.</noscript></div>
+</body>
+</html>

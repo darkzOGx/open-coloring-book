@@ -1,0 +1,21 @@
+{
+  "name": "open-coloring-book",
+  "private": true,
+  "type": "module",
+  "description": "An offline-first coloring book and sketchpad with 633 coloring pages.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/dev.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node tests/release.mjs",
+    "verify:live": "node tests/release.mjs --live",
+    "paintbook": "node tools/paintbook/compile.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "sharp": "0.34.5"
+  }
+}

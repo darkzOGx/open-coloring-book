@@ -1,0 +1,285 @@
+import {scenes} from './catalog.js'
+import {icon} from './icons.js'
+import {$,$$,on,note,panel,closePanel,pref,remember,row} from './ui.js'
+import {listWorks,removeWork,loadSource} from './storage.js'
+import {showFarm} from './farm.js'
+
+export const blank={id:'blank',title:'Blank page',w:2048,h:1536}
+export const catalog=[blank,...scenes]
+export const findScene=id=>catalog.find(s=>s.id===id)
+const featured=['FLR-01','CUB-20','FRM-09','NAT-01','SUN-02','BCH-02','LAN-01','SKY-03','PLT-02','SUB-02']
+const themes=featured.map(id=>findScene(id).theme)
+// Mix subjects on the first shelf so the range is visible before filtering.
+const highlights=[1,18,63,32,45,58,23,80,81,94]
+const position=s=>{
+  const index=highlights.indexOf(Number(s.id.slice(4)))
+  return index===-1?highlights.length:index
+}
+const guided=scenes.filter(s=>s.guide).sort((a,b)=>position(a)-position(b))
+const packs=[...themes,'Paint by Colors']
+const cover=i=>i===themes.length?guided.find(s=>s.starter)?.image:'covers/'+featured[i]+'.webp'
+const adventures='Little Adventures'
+const label=theme=>theme==='Suburban neighborhoods'?'Neighborhoods':theme
+const favorites=new Set(pref('favorites',[]))
+export const favorite=id=>favorites.has(id)
+export function toggleFavorite(id){
+  if(favorites.has(id))favorites.delete(id);else favorites.add(id)
+  remember('favorites',[...favorites])
+  for(const el of document.querySelectorAll('[data-heart="'+id+'"]'))el.setAttribute('aria-pressed',String(favorites.has(id)))
+}
+const pages=scenes.filter(s=>!s.guide).sort((a,b)=>{
+  const order=s=>featured.includes(s.id)?featured.indexOf(s.id):100+parseInt(s.id.slice(-2))*themes.length+themes.indexOf(s.theme)
+  return order(a)-order(b)
+})
+const escapeText=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const date=time=>new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(time)
+const heart=id=>'<button data-heart="'+id+'" class="heart" aria-label="Favorite '+escapeText(findScene(id).title)+'" aria-pressed="'+favorite(id)+'">'+icon('heart')+'</button>'
+const status=s=>available.has(s.sha)
+export const available=new Set()
+let activeDownload=false,tab='browse',theme='',query='',detail='',works=[],callbacks
+let family='',level=''
+let starterDone=false,readyOnly=false,shelfTop=0,bookOffset=0
+const networkMessage='Reconnect to download this page.'
+function card(s,work){
+  const title=escapeText(s.title),action=work?'data-work="'+work.uid+'"':'data-scene="'+s.id+'"'
+  const line=work?date(work.time):(s.guide||s.theme==='Animals'||s.theme===adventures?s.group:label(s.theme))+' · '+s.level
+  const progress=s.guide&&(work||works.find(v=>v.scene.id===s.id))?.view?.progress
+  const badge=progress?'<span class="guideBadge">'+(progress===100?icon('check')+'Finished':Number(progress)+'%')+'</span>':''
+  const preview=work?.preview||s.image
+  return '<article class="card'+(s.guide?' guidedCard':'')+'"><button '+action+'><div class="proof">'+badge+
+    (preview?'<img loading="lazy" decoding="async" alt="" src="'+preview+'" data-thumb="'+s.id+'">':'')+
+    (!work&&!status(s)?'<span class="need" data-need="'+s.id+'" aria-label="Download">'+icon('save')+'</span>':'')+
+    '</div><h3>'+title+'</h3><small>'+line+(s.guide&&!work?' · '+s.guide.colors.length+' colors':'')+'</small></button>'+
+    (work?'<button class="workMenu" data-details="'+work.uid+'" aria-label="Painting options for '+title+'">'+icon('menu')+'</button>':heart(s.id))+'</article>'
+}
+function keepGoing(){
+  const last=works[0],el=$('#continue')
+  el.hidden=!(last&&tab==='browse'&&!theme&&!query&&!detail)
+  if(el.hidden)return
+  el.innerHTML='<button data-work="'+last.uid+'">'+(last.preview?'<img src="'+last.preview+'" alt="">':'')+'<span><small>Continue painting</small><strong>'+escapeText(last.scene.title)+'</strong></span>'+icon('more')+'</button>'
+}
+function render(){
+  if($('#library').hidden)return
+  const browse=tab==='browse',work=tab==='work',offline=tab==='offline',colors=tab==='colors'
+  const local=readyOnly||!navigator.onLine
+  keepGoing()
+  for(const el of $$('[data-tab]'))el.setAttribute('aria-pressed',String(tab===el.dataset.tab))
+  $('#books').hidden=!browse
+  const showMeadow=browse&&theme===adventures&&!query&&!detail
+  const farm=$('#adventures')
+  farm.hidden=!showMeadow
+  if(showMeadow)showFarm(farm,works,available,findScene)
+  else farm.replaceChildren()
+  $('#families').hidden=theme!=='Animals'
+  for(const b of $$('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===family))
+  $('#searchBox').hidden=work||offline
+  $('#levelBox').hidden=work||offline||colors
+  $('#subject').hidden=$('#difficulties').hidden=!colors
+  for(const b of $$('[data-difficulty]'))b.setAttribute('aria-pressed',String(b.dataset.difficulty===level))
+  $('#offlineOnly').hidden=!local||work||offline
+  $('#offlineOnly').disabled=!navigator.onLine
+  $('#offlineOnly').innerHTML='On this device'+(navigator.onLine?icon('close'):'')
+  $('[data-import]').hidden=!work
+  $('#libraryTitle').textContent=showMeadow?'Around the World':browse?(theme?label(theme):'All scenes'):({colors:'Paint by Colors',hearts:'Favorites',work:'My work',offline:'Offline library'})[tab]
+  const root=$('#cards')
+  root.className=offline?'downloads':''
+  if(offline){
+    root.innerHTML='<p class="intro">Keep pages on this device for days away from Wi-Fi. Your paintings stay on this device too. Save an editable backup before clearing website data.</p>'+
+      '<div class="offlineInfo"></div>'+packs.map((name,i)=>'<div class="pack"><img alt="" src="'+cover(i)+'"><div><h3>'+label(name)+'</h3><small data-count="'+i+'"></small></div><button data-pack="'+i+'"></button></div>').join('')
+    refreshOffline();return
+  }
+  const source=colors?guided:tab==='hearts'?[...pages,...guided]:pages
+  const subject=$('#subject').value
+  const results=work?works:source.filter(s=>
+    (!level||s.level===level)&&(!subject||s.group===subject)&&
+    (!local||status(s))&&(tab!=='hearts'||favorite(s.id))&&(!theme||s.theme===theme)&&(!detail||s.level===detail)&&
+    (!family||s.group===family)&&(!showMeadow||!s.id.startsWith('FRM-'))&&
+    (!query||[s.title,s.brief,s.theme,s.group].join(' ').toLowerCase().includes(query)))
+  const filtered=query||detail||level||subject
+  root.innerHTML=results.map(entry=>work?card(findScene(entry.scene.id),entry):card(entry)).join('')||
+    '<div class="empty">'+icon(work?'art':tab==='hearts'?'heart':'search')+'<h3>'+
+    (work?'Your paintings will appear here':filtered?'No matching scenes':local?'No pages saved here yet':'Tap a heart to save a favorite')+'</h3>'+
+    (filtered?'<button data-reset>Clear filters</button>':'<button data-browse>Browse scenes</button>')+'</div>'
+}
+function changeTab(name,local=false){
+  tab=name;theme=query=detail=family='';readyOnly=local
+  $('#level').value='';$('#search').value=''
+  level=$('#subject').value=''
+  $('#books').scrollLeft=0
+  for(const e of $$('[data-theme]'))e.setAttribute('aria-pressed',String(!e.dataset.theme))
+  $('#library').scrollTop=0;render()
+}
+function details(work){
+  panel(work.scene.title,row('openIt','art','Open painting')+row('another','copy','Color again','Start a separate copy of this page.')+
+    row('deleteIt','trash','Delete painting'))
+  on('#openIt',()=>{closePanel();callbacks.open(work.scene.id,work)})
+  on('#another',()=>{closePanel();callbacks.open(work.scene.id)})
+  on('#deleteIt',()=>{
+    panel('Delete this painting?','<p>This removes the saved colors from this device. The original page stays in the library.</p><div class="choices"><button data-close>Cancel</button><button id="confirmDelete" class="danger">Delete</button></div>')
+    on('#confirmDelete',async()=>{
+      try{
+        await removeWork(work.uid)
+        works=works.filter(w=>w.uid!==work.uid)
+        closePanel();render()
+      }catch{panel('Could not delete','<p>Try again after reopening the book.</p>')}
+    })
+  })
+}
+export function initLibrary(options){
+  callbacks=options
+  for(const group of [...new Set(guided.map(s=>s.group))].sort())$('#subject').add(new Option(group,group))
+  $('#subject').onchange=render
+  $('#difficulties').innerHTML=['','Easy','Medium','Hard','Expert'].map(d=>'<button data-difficulty="'+d+'">'+(d||'All levels')+'</button>').join('')
+  const groups=[...new Set(scenes.filter(s=>s.theme==='Animals').map(s=>s.group))]
+  $('#families').innerHTML=['',...groups].map(name=>'<button data-family="'+name+'">'+(name||'All animals')+'</button>').join('')
+  $('#books').innerHTML=['',...themes].map((name,i)=>{
+    const text=name?label(name):'All'
+    return '<button data-theme="'+name+'" aria-pressed="'+!name+'">'+(i?'<img src="covers/'+featured[i-1]+'.webp" alt="">':'<i>'+icon('browse')+'</i>')+'<span>'+text+'</span></button>'
+  }).join('')
+  on('#librarySettings',callbacks.settings)
+  on('#new',()=>callbacks.open('blank'))
+  on('[data-import]',callbacks.importFile)
+  on('#offlineOnly',()=>{readyOnly=false;render()})
+  $('#cards').addEventListener('error',e=>{
+    const img=e.target,id=img.dataset.thumb
+    if(!id)return
+    delete img.dataset.thumb
+    const i=packs.indexOf(findScene(id).theme)
+    if(i>=0)img.src=works.find(w=>w.scene.id===id)?.preview||cover(i)
+  },true)
+  $('#search').oninput=e=>{query=e.target.value.trim().toLowerCase();render()}
+  $('#level').onchange=e=>{detail=e.target.value;render()}
+  $('#library').addEventListener('click',e=>{
+    const button=e.target.closest('button')
+    if(!button)return
+    const d=button.dataset
+    if('tab' in d)changeTab(d.tab,readyOnly&&['browse','colors'].includes(d.tab))
+    if('difficulty' in d){level=d.difficulty;render()}
+    if('theme' in d){
+      theme=d.theme
+      family='';$('#families').scrollLeft=0
+      query='';$('#search').value=''
+      if(theme===adventures){$('#level').value='';detail=''}
+      for(const b of $$('[data-theme]'))b.setAttribute('aria-pressed',String(b===button))
+      button.scrollIntoView({block:'nearest',inline:'nearest'})
+      render()
+      if(theme===adventures){
+        const book=$('#library'),feature=$('#adventures')
+        book.scrollTop+=Math.max(0,feature.getBoundingClientRect().top-70)
+      }
+    }
+    if('family' in d){
+      family=d.family
+      button.scrollIntoView({block:'nearest',inline:'nearest'})
+      render()
+    }
+    if('animal' in d){
+      const s=findScene(d.animal),saved=works.find(w=>w.scene.id===s.id)
+      if(!saved&&!navigator.onLine&&!status(s)){note(networkMessage);return}
+      callbacks.open(s.id,saved)
+    }
+    if('reset' in d)changeTab(tab)
+    if('browse' in d)changeTab('browse')
+    if('scene' in d){
+      const s=findScene(d.scene)
+      if(!navigator.onLine&&!status(s)){note(networkMessage);return}
+      const saved=works.find(w=>w.scene.id===s.id)
+      if(saved){
+        panel(s.title,row('recent','art','Continue painting','Resume the most recent copy.')+row('another','copy','Color again','Start fresh and keep the original.'))
+        on('#recent',()=>{closePanel();callbacks.open(s.id,saved)})
+        on('#another',()=>{closePanel();callbacks.open(s.id)})
+      }else callbacks.open(s.id)
+    }
+    if('heart' in d){toggleFavorite(d.heart);if(tab==='hearts')render()}
+    if('work' in d||'details' in d){
+      const work=works.find(w=>w.uid===(d.work||d.details))
+      if(d.details)details(work);else callbacks.open(work.scene.id,work)
+    }
+    if('pack' in d)download(scenes.filter(s=>s.theme===packs[Number(d.pack)]))
+    if('downloadAll' in d)download(scenes)
+    if('openReady' in d)changeTab(d.openReady||'browse',true)
+    if('stopDownload' in d)stop=true
+  })
+  window.addEventListener('online',()=>{render();if(!starterDone)startBook()})
+  window.addEventListener('offline',render)
+  navigator.serviceWorker?.addEventListener('controllerchange',refreshOffline)
+}
+export function hideLibrary(){
+  if(!$('#library').hidden){
+    shelfTop=$('#library').scrollTop
+    bookOffset=$('#books').scrollLeft
+    $('#library').hidden=true
+  }
+}
+export async function showLibrary(to){
+  try{works=await listWorks()}catch{works=[];note('Device storage unavailable. Export your picture before closing.')}
+  $('#editor').hidden=true;$('#library').hidden=false
+  if(to)changeTab(to)
+  else{
+    render()
+    $('#library').scrollTop=shelfTop
+    $('#books').scrollLeft=bookOffset
+  }
+}
+let stop=false
+function refreshOffline(){
+  if($('#library').hidden)return
+  if(tab!=='offline'){
+    for(const el of $$('[data-need]'))if(status(findScene(el.dataset.need)))el.remove()
+    return
+  }
+  let total=0
+  for(const [i,t] of packs.entries()){
+    const pages=scenes.filter(s=>s.theme===t),pending=pages.filter(s=>!status(s)),done=pages.length-pending.length
+    total+=done
+    $('[data-count="'+i+'"]').textContent=done+' of '+pages.length+' pages'
+    const button=$('[data-pack="'+i+'"]')
+    button.textContent=pending.length?'Download':'Ready'
+    button.disabled=activeDownload||!pending.length||!navigator.onLine
+  }
+  const mb=Math.ceil(scenes.filter(s=>!status(s)).reduce((n,s)=>n+s.bytes+s.previewBytes,0)/1e6)
+  const shell=navigator.serviceWorker?.controller
+  const info=$('.offlineInfo')
+  if(!info.childElementCount)info.innerHTML='<div><strong></strong><small></small></div>'+
+    '<button data-stop-download>Pause</button><button class="primary" data-download-all></button>'+
+    '<button data-open-ready>Browse</button><button data-open-ready="colors">Paint by Colors</button>'
+  $('.offlineInfo strong').textContent=total+' of '+scenes.length+' pages'
+  $('.offlineInfo small').textContent=shell?'Offline app installed':location.protocol==='https:'?'Preparing offline app…':'Waiting for offline app'
+  $('[data-stop-download]').hidden=!activeDownload
+  $('[data-download-all]').hidden=activeDownload||!mb||!navigator.onLine
+  $('[data-download-all]').textContent='Get all · '+mb+' MB'
+  $('[data-open-ready=""]').hidden=!pages.some(status)
+  $('[data-open-ready="colors"]').hidden=!guided.some(status)
+}
+async function download(items,silent=false){
+  if(activeDownload)return
+  if(!navigator.onLine){if(!silent)note(networkMessage);return}
+  activeDownload=true;stop=false;refreshOffline()
+  const missing=items.filter(s=>!status(s))
+  let failed=false
+  async function next(){
+    while(!stop&&missing.length){
+      const s=missing.shift()
+      try{
+        await loadSource(s,available)
+        refreshOffline()
+        if('caches' in window){
+          const cache=await caches.open('ocb-thumbnails-v1')
+          const url=new URL(s.image,location.href).href
+          if(!await cache.match(url))await cache.add(url)
+        }
+      }catch{failed=stop=true}
+    }
+  }
+  await Promise.all(Array.from({length:silent?2:4},next))
+  starterDone=scenes.filter(s=>s.starter).every(status)
+  activeDownload=false
+  refreshOffline()
+  if((readyOnly||!navigator.onLine)&&tab!=='offline')render()
+  if(failed&&!silent)note('Download paused. Check your connection and device storage, then try again.',5000)
+  else if(!silent&&!stop)note('Pages saved for offline coloring.')
+}
+export function startBook(){
+  if(navigator.serviceWorker)navigator.serviceWorker.ready.then(()=>refreshOffline()).catch(()=>{})
+  return download(scenes.filter(s=>s.starter),true)
+}

@@ -1,0 +1,90 @@
+/* The book keeps the same tabs, search and favorites as the regular library. */
+#difficulties{display:flex;gap:7px;padding-bottom:20px}
+#difficulties button{border:1px solid var(--line);border-radius:25px;background:var(--paper);color:var(--pine);padding:0 18px}
+#difficulties button[aria-pressed=true]{background:var(--pine);color:var(--paper);border-color:var(--pine)}
+#subject{padding-right:6px}
+.guidedCard .proof{padding:0;aspect-ratio:1}
+.guidedCard .proof img{object-fit:cover}
+.guidedCard .need{background:#fffdf8eb}
+.guideBadge{position:absolute;left:10px;bottom:10px;display:flex;gap:4px;align-items:center;border-radius:22px;background:var(--paper);color:var(--pine);padding:6px 11px;font-size:13px;z-index:1;box-shadow:var(--shadow)}
+.guideBadge .symbol{width:16px;height:16px}
+#editor.guided :is(#effects,#tools,#brushBar,#colorBar){display:none}
+#reference{background:#f2efe4;color:var(--pine);border-radius:24px;font-size:14px;padding:5px 14px 5px 5px}
+#reference img{width:34px;height:34px;object-fit:cover;border-radius:50%}
+#panel.guideHelp{width:min(500px,92vw)}
+.guideSample{display:block;width:min(100%,54dvh);border-radius:12px;margin:0 auto 18px}
+#editor.guided #view[data-tool="guide"]{cursor:pointer}
+.guided .sheet{container-type:inline-size}
+.guideNumbers,.guideOverlay{pointer-events:none}
+.guideNumbers span{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;width:min(32px,var(--diameter));aspect-ratio:1;color:#606865;font-size:clamp(7px,calc(var(--diameter)*.61),17px);font-variant-numeric:tabular-nums;line-height:1}
+.guideNumbers .match{background:var(--tone);color:var(--text);box-shadow:0 0 0 1px #26362d52;font-size:clamp(7px,calc(var(--diameter)*.56),16px)}
+#guideBar{display:flex;justify-content:center;align-items:center;gap:clamp(10px,2.5vw,48px);width:100%}
+.guideProgress{display:grid;gap:2px;color:var(--pine);min-width:106px;font-variant-numeric:tabular-nums}
+.guideProgress small{font-size:13px}
+#guideColors{display:flex;justify-content:center;gap:clamp(4px,.85vw,15px)}
+#guideColors button{position:relative;width:clamp(44px,4.45vw,60px);aspect-ratio:1;padding:0;border-radius:50%;font-size:18px;font-weight:850}
+#guideColors button:before{content:"";position:absolute;inset:2px;background:var(--tone);border-radius:50%;border:1px solid #362c2517}
+#guideColors :is(svg,span){position:relative}
+#guideColors button[aria-pressed=true]{box-shadow:0 0 0 3px var(--pine);transform:translateY(-3px)}
+#guideColors button:disabled{opacity:.68}
+#guideColors .symbol{width:23px;height:23px;stroke-width:3}
+#findArea{background:var(--tint);color:var(--pine);border-radius:24px;padding:0 17px;gap:7px}
+#findArea .symbol{width:18px}
+@media(min-width:721px) and (min-aspect-ratio:1/1){
+  #editor.guided #desk #view{left:calc(82px + var(--start));right:calc(82px + var(--end))}
+}
+@media(max-width:940px){
+  #guideColors{gap:5px}
+  #guideBar{gap:14px}
+  .guideProgress{min-width:92px;font-size:14px}
+  #findArea{padding:0 12px}
+  .libraryTop nav{gap:14px}
+}
+@media(max-aspect-ratio:1/1),(max-width:720px){
+  #editor.guided #desk #view{bottom:18px}
+  #editor.guided .status{bottom:7px;top:auto}
+}
+@media(max-width:840px) and (min-height:601px),(max-width:480px){
+  #guideBar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px;max-width:680px}
+  .guideProgress{display:flex;align-items:center;gap:8px}
+  #findArea{grid-area:1/2;justify-self:end;background:none}
+  #guideColors{grid-area:2/1/3/3;padding:5px 0 3px;flex-wrap:wrap;column-gap:clamp(5px,1.3vw,10px)}
+  #editor.guided footer{padding-top:1px}
+}
+@media(max-width:730px){
+  .libraryTop nav{gap:clamp(10px,2.4vw,17px)}
+  .libraryTop nav button{font-size:14px;padding:0}
+  .libraryTop nav .symbol{display:none}
+  #reference{width:44px;padding:0}
+  #reference span{display:none}
+  #difficulties{gap:4px}
+  #difficulties button{font-size:13px;flex:auto;padding:0 6px}
+  #subject{font-size:14px;max-width:50%}
+  .guidedCard small{font-size:12px;overflow-wrap:anywhere}
+}
+@media(max-width:620px){
+  .libraryTop nav{gap:14px}
+  #guideColors{gap:6px 5px}
+  #guideColors:has(:nth-child(7)){max-width:min(100%,308px);justify-self:center}
+  #guideColors:has(:nth-child(7)):not(:has(:nth-child(10))){max-width:260px}
+  #guideColors button{min-width:42px;width:clamp(42px,12vw,46px);min-height:42px}
+}
+@media(max-height:600px) and (min-width:481px){
+  #guideBar{gap:6px}
+  .guideProgress{flex:none;min-width:0;font-size:12px;white-space:nowrap}
+  .guideProgress small{font-size:11px}
+  #guideColors{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:4px;min-width:0;touch-action:pan-x;padding:5px;flex-wrap:nowrap;max-width:none!important}
+  #guideColors button{transform:none!important;min-width:39px;min-height:39px;font-size:15px}
+  #guideColors button[aria-pressed=true]{box-shadow:0 0 0 2px var(--pine)}
+  #findArea{padding:0 7px;gap:4px;font-size:13px}
+  #findArea .symbol{display:none}
+  #editor.guided footer{padding-top:2px;padding-bottom:calc(2px + var(--bottom))}
+}
+@media(max-height:600px) and (min-aspect-ratio:11/10){
+  #editor.guided #desk #view{inset:8px 58px}
+}
+@media(max-width:370px){
+  #difficulties button{font-size:12px;padding:0 4px}
+  #reference{min-width:36px;width:36px}
+}
+body.focus #editor.guided #desk #view{inset:0}
