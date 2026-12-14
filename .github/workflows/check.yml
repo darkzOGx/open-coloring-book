@@ -21,6 +21,9 @@ jobs:
         run: |
           docker build -t coloring-book .
           id=$(docker run --rm -d -p 127.0.0.1:8080:8080 coloring-book)
-          trap 'docker stop "$id"' EXIT
-          curl --retry 10 --retry-connrefused --fail --silent http://127.0.0.1:8080/ > /dev/null
+          trap 'docker stop -t 2 "$id"' EXIT
+          # Docker can bind the host port before nginx accepts connections.
+          curl --retry 10 --retry-all-errors --retry-delay 1 --max-time 5 \
+            --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/ \
+            || { docker logs "$id"; exit 1; }
           npm run verify:live -- http://127.0.0.1:8080
