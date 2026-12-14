@@ -175,7 +175,7 @@ export class Studio{
   penDown(){return this.pointer?.type==='pen'}
   cursor(e){
     const {tool,color,size,pinning}=this.callbacks.style()
-    const hide=pinning||e.pointerType==='touch'||['fill','dropper','pan','guide'].includes(tool)||this.p.index(...this.xy(e))<0
+    const hide=pinning||e.pointerType==='touch'||['fill','dropper','pan'].includes(tool)||this.p.index(...this.xy(e))<0
     this.ring.hidden=hide
     if(hide)return
     const {x,y}=this.local(e),r=Math.max(3,this.scale*size)
@@ -239,7 +239,7 @@ export class Studio{
     if(this.p.index(start.x,start.y)<0&&style.tool!=='pan')return
     this.pointer={id,type,style:{...style,dragThreshold:5/this.scale},start,screen:this.local(e)}
     // Delay bare finger paint briefly until it is distinguishable from pinch.
-    if(!style.pinning&&type!=='touch'&&!['pan','dropper','guide'].includes(style.tool)){
+    if(!style.pinning&&!style.guide&&type!=='touch'&&!['pan','dropper'].includes(style.tool)){
       this.startStroke();this.cursor(e)
     }
   }
@@ -247,8 +247,25 @@ export class Studio{
     const s=this.pointer
     if(!s||s.started)return
     s.started=true
-    if(!this.p.begin(s.start,s.style)){s.waiting=s.start;return}
+    if(!this.beginAt(s.start)){
+      // Only a start on ink may search for an interior. Starting on a wrong
+      // number rejects the whole stroke, even if it later crosses a match.
+      if(!s.style.guide||!this.p.region(s.start))s.waiting=s.start
+      return
+    }
     this.draw()
+  }
+  beginAt(pt){
+    const s=this.pointer
+    if(!this.p.begin(pt,s.style)){
+      if(s.style.guide&&this.p.region(pt))this.callbacks.guideHint(this.p.region(pt))
+      return false
+    }
+    if(s.style.guide){
+      s.region=this.p.active.target
+      this.callbacks.guideStroke(s.region)
+    }
+    return true
   }
   advance(pt){
     const s=this.pointer
@@ -259,7 +276,11 @@ export class Studio{
       const steps=Math.min(16384,Math.ceil(Math.hypot(dx,dy)*2))
       for(let k=1;k<=steps;k++){
         const next={x:a.x+dx*k/steps,y:a.y+dy*k/steps,force:pt.force}
-        if(this.p.region(next)&&this.p.begin(next,s.style)){s.waiting=null;break}
+        if(this.p.region(next)){
+          s.waiting=null
+          if(!this.beginAt(next))return
+          break
+        }
       }
       if(s.waiting){s.waiting=pt;return}
     }
@@ -293,7 +314,7 @@ export class Studio{
       this.dx+=pos.x-s.screen.x;this.dy+=pos.y-s.screen.y
       s.screen=pos;this.layout();return
     }
-    if(s.style.tool==='dropper'||s.style.tool==='guide')return
+    if(s.style.tool==='dropper')return
     if(!s.started&&Math.hypot(pos.x-s.screen.x,pos.y-s.screen.y)<3)return
     this.startStroke()
     if(s.style.tool==='fill'||isShape(s.style)){
@@ -317,12 +338,11 @@ export class Studio{
       this.pointer=null
       if(id)this.callbacks.pin?.(id,point)
       else this.callbacks.boundary()
-    }else if(s.style.tool==='guide'){
-      // A second finger or cancellation can still turn a tap into navigation
-      // until lift. Use pen-down for the target unless it landed on ink.
-      const point=this.p.region(s.start)?s.start:this.point(e)
+    }else if(s.style.guide&&s.style.tool!=='pan'&&!s.started&&
+      Math.hypot(this.local(e).x-s.screen.x,this.local(e).y-s.screen.y)<3){
+      // A tap on paper can explain a number but never changes paint or swatch.
       this.pointer=null
-      this.callbacks.guideTap(point)
+      if(s.style.tool!=='eraser')this.callbacks.guideHint(this.p.region(s.start))
     }else if(s.style.tool==='dropper'){
       const color=this.p.color(this.point(e))
       this.pointer=null
@@ -335,6 +355,7 @@ export class Studio{
       this.advance(pt)
       if(s.waiting)this.callbacks.boundary()
       const tiles=this.p.finish()
+      if(s.region)this.callbacks.guideStroke(0)
       this.draw()
       if(tiles.length)this.callbacks.commit(tiles,s.style)
     }
@@ -357,6 +378,7 @@ export class Studio{
   pointerleave(){this.ring.hidden=true}
   abortStroke(){
     this.p?.cancel()
+    if(this.pointer?.region)this.callbacks.guideStroke(0,true)
     this.pointer=null;this.ring.hidden=true;this.bounds=null
     this.draw()
   }
@@ -377,6 +399,7 @@ export class Studio{
     const d=this.p?.dirty
     if(d){
       this.ctx.putImageData(this.image,0,0,d.left,d.top,d.right-d.left,d.bottom-d.top)
+      if(this.pointer?.region)this.callbacks.guidePaint(d)
       if(this.softInk&&this.p.ink)this.updateInk(d)
       this.p.dirty=null
     }

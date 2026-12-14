@@ -1,23 +1,69 @@
 import {$,note,panel} from './ui.js'
 import {icon} from './icons.js'
-import {rgb,clamp} from './paint.js'
+import {rgb,clamp,TILE} from './paint.js'
 
-// Always derive the score from the editable layer. A single fill is atomic,
-// so a sample at the number also works after undo, restart and .ocb import.
-export function progress(paper,{cells,colors},selected=1){
-  const remaining=new Array(colors.length+1).fill(0)
-  const todo=cells.map(([number,x,y])=>{
-    if(paper.color({x,y})===colors[number-1])return false
-    remaining[number]++
-    return true
-  })
-  const filled=cells.length-remaining.reduce((a,b)=>a+b,0)
-  if(!remaining[selected]){
-    const next=remaining.findIndex((count,i)=>count&&i>selected)
-    selected=next>0?next:Math.max(0,remaining.findIndex(Boolean))
+const hasPaint=(data,j)=>data[j]+data[j+1]+data[j+2]<762
+
+// Rebuild from saved pixels on open, then recount only changed tiles. Brush
+// opacity varies by tool and pressure. Count visible marks, not color density.
+export class GuideCoverage{
+  constructor(paper,guide){
+    this.paper=paper
+    this.guide=guide
+    this.total=new Uint32Array(guide.cells.length+1)
+    this.painted=new Int32Array(this.total.length)
+    this.marked=new Uint8Array(paper.labels.length)
+    const {ink,labels}=paper
+    for(let i=0;i<labels.length;i++){
+      if(ink[i]<128&&labels[i]<this.total.length)this.total[labels[i]]++
+    }
+    this.update(Array.from({length:paper.labels.length/(TILE*TILE)},(_,i)=>i))
   }
-  const percent=filled===cells.length?100:filled?clamp(Math.round(100*filled/cells.length),1,99):0
-  return {remaining,todo,filled,selected,percent}
+  update(tiles){
+    const {labels,ink,data,cols,w}=this.paper
+    const {marked,painted}=this
+    for(const tile of tiles){
+      const start=((tile/cols|0)*w+tile%cols)*TILE
+      for(let y=0;y<TILE;y++)for(let i=start+y*w,end=i+TILE;i<end;i++){
+        const id=labels[i]
+        if(ink[i]>=128||id>=painted.length)continue
+        const j=4*i
+        const value=Number(hasPaint(data,j))
+        painted[id]+=value-marked[i]
+        marked[i]=value
+      }
+    }
+  }
+  score(){
+    const {cells,colors}=this.guide
+    const remaining=new Array(colors.length+1).fill(0)
+    let finished=0,area=0,paint=0
+    const todo=cells.map(([number],i)=>{
+      const size=this.total[i+1],used=this.painted[i+1]
+      area+=size;paint+=used
+      // Allow a small margin at the contours. Never fill the remaining paper.
+      if(used>=.97*size){finished++;return false}
+      remaining[number]++
+      return true
+    })
+    const complete=finished===cells.length
+    const percent=complete?100:paint?clamp(Math.round(100*paint/area),1,99):0
+    return {remaining,todo,finished,complete,percent}
+  }
+  // Find a gap on a partly painted shape instead of repeatedly centering
+  // the original number. Prefer the widest remaining run of clear paper.
+  spot(id){
+    const [,x,y,r]=this.guide.cells[id-1]
+    if(!this.painted[id])return {x,y,r}
+    const {w,labels,ink}=this.paper
+    let best=0,at=0,run=0
+    for(let i=0;i<labels.length;i++){
+      if(labels[i]!==id||ink[i]>=128||this.marked[i]){run=0;continue}
+      run=i%w?run+1:1
+      if(run>best){best=run;at=i-(run>>1)}
+    }
+    return {x:at%w,y:Math.floor(at/w),r:Math.min(r,best/2)}
+  }
 }
 
 function foreground(color){
@@ -46,12 +92,12 @@ function reference(studio,{guide:{cells,colors},w,h},layer,mask){
 }
 
 export class ColorGuide{
-  constructor(studio,scene,number,paint,share){
+  constructor(studio,scene,number,share){
     this.studio=studio
     this.scene=scene
     const {w,h,guide:{cells,colors}}=scene
-    this.selected=Number.isInteger(number)&&colors[number-1]?number:1
-    this.paint=paint
+    this.selected=Number.isInteger(number)&&colors[number-1]?number:0
+    this.coverage=new GuideCoverage(studio.p,scene.guide)
     this.share=share
     this.layer=document.createElement('canvas')
     this.layer.width=w;this.layer.height=h
@@ -76,7 +122,7 @@ export class ColorGuide{
     const sample=reference(studio,scene,this.layer,this.mask)
     $('#reference img').src=sample
     $('#reference').onclick=()=>{
-      const body=panel(scene.title,'<img class="guideSample" alt="Finished illustration"><p>Tap a color, then tap its striped areas to fill them. Tap a different number on the picture to select its color. Use Find to zoom to a remaining area.</p>','guideHelp')
+      const body=panel(scene.title,'<img class="guideSample" alt="Finished illustration"><p>Tap a numbered swatch below the picture, then brush inside a matching shape. Lift to start another shape. Your color stays selected until you pick another. Find zooms to a spot that still needs paint.</p>','guideHelp')
       body.querySelector('img').src=sample
     }
     const root=$('#guideColors')
@@ -100,67 +146,84 @@ export class ColorGuide{
     $('#reference').onclick=$('#findArea').onclick=null
   }
   select(n){
-    if(this.studio.pointer||!this.state.remaining[n])return
+    if(this.studio.pointer)return
     this.studio.callbacks.resumeGuide()
     this.selected=n
+    $('#note').hidden=true
     this.refresh()
+    const strip=$('#guideColors')
+    if(strip.scrollWidth>strip.clientWidth)this.buttons[n-1].scrollIntoView({block:'nearest',inline:'nearest'})
   }
-  tap(point){
-    const paper=this.studio.p,id=paper.region(point)
-    if(!id||!this.state.todo[id-1])return
-    const {cells,colors}=this.scene.guide
-    const [n]=cells[id-1]
-    if(n!==this.selected){this.select(n);return}
-    if(!paper.begin(point,{tool:'fill',color:colors[n-1],locked:true}))return
-    const ids=paper.finish()
-    this.studio.draw()
-    this.paint(ids)
-    if(!this.selected)this.studio.setZoom(1)
+  get color(){
+    return this.scene.guide.colors[this.selected-1]||'#a8aaa5'
+  }
+  hint(id){
+    const number=this.scene.guide.cells[id-1]?.[0]
+    if(number&&number!==this.selected)note('Tap color '+number+' below to paint here.',1700)
+  }
+  stroke(id,canceled){
+    if(this.activeId)this.numbers[this.activeId-1].hidden=!this.state.todo[this.activeId-1]
+    this.activeId=id
+    if(id)this.numbers[id-1].hidden=true
+    if(canceled)this.refresh()
+  }
+  // Clear stripes only where the brush has just passed. Keep the rest of
+  // the picture still between pen-down and lift, without canvas readback.
+  reveal({left,top,right,bottom}){
+    if(!this.state.remaining[this.selected])return
+    const {w,data}=this.studio.p,pixels=this.mask.data
+    for(let y=top;y<bottom;y++){
+      for(let j=4*(y*w+left),end=4*(y*w+right);j<end;j+=4){
+        if(pixels[j+3]&&hasPaint(data,j))pixels[j+3]=0
+      }
+    }
+    this.ctx.putImageData(this.mask,0,0,left,top,right-left,bottom-top)
   }
   find(){
     if(this.studio.pointer)return
-    if(!this.selected){this.share();return}
+    if(this.state.complete){this.share();return}
+    if(!this.state.remaining[this.selected])return
     this.studio.callbacks.resumeGuide()
     const {guide:{cells},w,h}=this.scene
     const choices=cells.filter(([n],i)=>n===this.selected&&this.state.todo[i])
     const index=(choices.indexOf(this.found)+1)%choices.length
     this.found=choices[index]
-    const [,x,y,r]=this.found,studio=this.studio
+    const {x,y,r}=this.coverage.spot(cells.indexOf(this.found)+1),studio=this.studio
     studio.zoom=clamp(48/(studio.fit*r),1.8,8)
     studio.dx=(w/2-x)*studio.fit*studio.zoom
     studio.dy=(h/2-y)*studio.fit*studio.zoom
     studio.layout()
   }
-  refresh(){
+  refresh(tiles){
     const {guide,w}=this.scene
     const previous=this.state
-    const state=this.state=progress(this.studio.p,guide,this.selected)
-    const {selected,todo,filled,remaining,percent}=state
-    this.selected=selected
+    if(tiles)this.coverage.update(tiles)
+    const {selected}=this
+    const {todo,finished,remaining,percent,complete}=this.state=this.coverage.score()
+    document.documentElement.style.setProperty('--pigment',this.color)
     const {cells,colors}=guide
     const text=$('.guideProgress')
-    text.querySelector('b').textContent=selected?percent+'% painted':'Finished!'
-    text.querySelector('small').textContent=selected?filled+' of '+cells.length+' areas':'Made by you'
-    $('#findArea').innerHTML=selected?icon('search')+'Find':icon('share')+'Save'
-    $('#findArea').title=selected?'Find an unpainted area':'Save & share'
-    if(previous?.selected&&!selected)note('Beautifully done!',2600)
+    text.querySelector('b').textContent=complete?'Finished!':percent+'% painted'
+    text.querySelector('small').textContent=complete?'Made by you':finished+' of '+cells.length+' areas'
+    const find=$('#findArea')
+    find.innerHTML=complete?icon('share')+'Save':icon('search')+'Find'
+    find.disabled=!complete&&!remaining[selected]
+    find.title=complete?'Save & share':find.disabled?'Pick an unfinished color':'Find an unpainted area'
+    if(previous&&!previous.complete&&complete)note('Beautifully done!',2600)
+    else if(previous?.remaining[selected]&&!remaining[selected])note('Color '+selected+' complete. Choose your next color.',1800)
     const color=colors[selected-1]
     this.buttons.forEach((button,i)=>{
       const n=i+1,count=remaining[n]
       button.setAttribute('aria-pressed',String(n===selected))
-      button.disabled=!count
-      button.innerHTML=count?'<span>'+n+'</span>':icon('check')
+      button.classList.toggle('done',!count)
+      button.innerHTML='<span>'+n+'</span>'+(count?'':icon('check'))
       button.ariaLabel=button.title='Color '+n+(count?', '+count+' left':', finished')
     })
-    const strip=$('#guideColors')
-    if(selected&&previous?.selected!==selected&&strip.scrollWidth>strip.clientWidth){
-      this.buttons[selected-1].scrollIntoView({block:'nearest',inline:'nearest'})
-    }
     this.numbers.forEach((label,i)=>{
       label.hidden=!todo[i]
       label.classList.toggle('match',selected===cells[i][0])
     })
-    if(!selected){this.ctx.clearRect(0,0,w,w);return}
+    if(!remaining[selected]){this.ctx.clearRect(0,0,w,w);return}
     this.labels.style.setProperty('--tone',color)
     this.labels.style.setProperty('--text',foreground(color))
     // A single transient mask, under the immutable ink and outside all
@@ -169,9 +232,9 @@ export class ColorGuide{
     const [r,g,b]=rgb(color)
     const ids=new Uint8Array(cells.length+1)
     cells.forEach(([n],i)=>{ids[i+1]=Number(n===selected&&todo[i])})
-    const pixels=this.mask.data
+    const pixels=this.mask.data,marked=this.coverage.marked
     for(let i=0,j=0;i<labels.length;i++,j+=4){
-      if(!ids[labels[i]]){pixels[j+3]=0;continue}
+      if(!ids[labels[i]]||marked[i]){pixels[j+3]=0;continue}
       const stripe=(i%w+Math.floor(i/w))%25<7
       pixels[j]=stripe?r*.72:r
       pixels[j+1]=stripe?g*.72:g

@@ -36,6 +36,7 @@ Each script starts a temporary loopback server and uses a disposable browser pro
 | Brushes, effects or outlines | `atelier.py` |
 | Meadow, postcard or replay | `garden.py` |
 | Numbered drawings and guided painting | `paintbook.py` |
+| Offline upgrades and earlier numbered backups | `guide_upgrade.py` (requires a full Git clone) |
 | Storage failures, concurrent edits or downloads | `recovery.py` |
 | Responsive layouts and screenshots | `layout.py`, `browser.py` |
 
@@ -47,4 +48,6 @@ The [scene book](docs/scene-book.md) supplies the descriptions, groups and detai
 
 Numbered drawings are defined in [tools/paintbook](tools/paintbook). For these tools only, install the optional development dependency with `npm ci`. Run `node tools/paintbook/compile.mjs --check` to validate the drawings without rewriting them. After editing a collection, run `npm run paintbook -- garden`, replacing `garden` with its module name. Check meadow cutouts with `node tools/portraits.mjs --check`.
 
-Keep page IDs, palette assignments and region order stable for existing paintings. Include only artwork you can redistribute under the [artwork terms](ARTWORK.md). Leave out private reference material, generation prompts, device backups, credentials and hosting configuration linked to a particular account.
+Keep page IDs and palette assignments stable. Saved paintings include their own region maps, so preserve the corresponding numbered keys before changing a drawing. The first edition’s keys live in `art/guide-v1.json`. The build bundles them in `guide-history.js` for offline use. Run `python tests/guide_upgrade.py` to check an upgrade and backup import using the first release.
+
+Include only artwork you can redistribute under the [artwork terms](ARTWORK.md). Leave out private reference material, generation prompts, device backups, credentials and hosting configuration linked to a particular account.

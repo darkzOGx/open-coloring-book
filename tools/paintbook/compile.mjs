@@ -55,12 +55,12 @@ function segment(raw,colors,level){
     parts.push({id,slot,r:Math.floor(dist[peak]/3),x:peak%w,y:Math.floor(peak/w)})
   }
   const priority=[5,4,3,2,6,8,9,7,10,11,12,1].filter(i=>i<=colors.length)
-  const limit=[22,43,76,144][level],radius=[31,24,19,15][level]
+  const limit=[40,76,132,230][level],radius=[27,22,18,15][level]
   parts.sort((a,b)=>b.r-a.r)
-  // Keep one tap inside one connected shape. Tiny decorative fragments
+  // Keep one stroke inside one connected shape. Tiny decorative fragments
   // use IDs above the numbered cells and start with their pigment in place.
   const targets=priority.map(i=>parts.find(p=>p.slot===i))
-  for(const [i,t] of targets.entries())assert(t&&t.r>=10,'Missing or too small pigment '+priority[i])
+  for(const [i,t] of targets.entries())assert(t&&t.r>=radius,'Missing or too small pigment '+priority[i])
   for(const part of parts){
     if(targets.length>=limit||part.r<radius)break
     if(!targets.includes(part))targets.push(part)
@@ -99,7 +99,7 @@ async function compile(item,index){
   const raw=await sharp(svg).removeAlpha().raw().toBuffer()
   const {ink,labels,guide}=segment(raw,colors,index%4)
   const count=guide.cells.length
-  assert(count>=[10,23,44,77][index%4],'Too few playable shapes '+count)
+  assert(count>=[23,46,80,145][index%4],'Too few paintable shapes '+count)
   const binary=deflateSync(Buffer.concat([Buffer.from(ink),Buffer.from(labels.buffer)]),{level:9})
   const proof=await sharp(vector(item,colors,1080)).resize(404).webp({quality:89}).toBuffer()
   const path='public/pages/'+id

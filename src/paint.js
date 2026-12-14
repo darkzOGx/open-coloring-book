@@ -131,9 +131,16 @@ export class Paper {
     if(this.active)return false
     const i=this.index(p.x,p.y)
     if(i<0)return false
-    const locked=this.labels&&(style.locked||style.pinned||style.tool==='fill'||style.tool==='blend')
-    const target=locked?style.pinned||this.region(p):0
+    const locked=this.labels&&(style.locked||style.guide||style.pinned||style.tool==='fill'||style.tool==='blend')
+    const target=locked?(!style.guide&&style.pinned)||this.region(p):0
     if(locked&&!target)return false
+    // A number is a constraint on the selected swatch, never a color picker.
+    if(style.guide){
+      const number=style.guide.cells[target-1]?.[0]
+      if(!number||!['marker','pencil','wash','eraser'].includes(style.tool))return false
+      if(style.tool!=='eraser'&&style.number!==number)return false
+      style={...style,color:style.guide.colors[style.number-1]}
+    }
     const s=this.active={...style,target,base:new Map(),last:p,origin:p,
       pigment:style.tool==='blend'?null:rgb(style.tool==='eraser'?'#ffffff':style.color)}
     if(s.tool==='fill')this.fill(s)

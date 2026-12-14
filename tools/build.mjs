@@ -60,6 +60,9 @@ for(const page of guides){
 }
 if(guides.length!==100||scenes.length!==633||new Set(scenes.map(s=>s.title.toLowerCase())).size!==scenes.length)throw Error('Incomplete scene book or duplicate title')
 write('catalog.js','export const scenes='+JSON.stringify(scenes)+'\n')
+// Older paintings carry their own ink and region maps. Cache just their
+// numbered keys so they can be reopened offline without a second download.
+write('guide-history.js','export const previousGuides='+JSON.stringify(load('art/guide-v1.json'))+'\n')
 const assets=[
   'apple-touch-icon.png','paints.webmanifest','farm/meadow.svg',
   'fonts/Fraunces-OFL.txt','fonts/Nunito-OFL.txt','fonts/fraunces.woff2','fonts/nunito-750.woff2',

@@ -35,6 +35,44 @@ function surface(style=marker,p=stripes()){
 const pen=(x,y,pressure=.5)=>({pointerId:42,pointerType:'pen',button:0,buttons:1,pressure,clientX:x,clientY:y})
 const finger=(id,x=20*id,y=40,width=8)=>({...pen(x,y),pointerType:'touch',pointerId:id,width})
 
+test('A numbered brush requires an explicit matching swatch and never skips past the first shape',()=>{
+  const guide={colors:['#ad2221','#14ad75'],cells:[[2],[1]]}
+  const style={...marker,size:222,locked:false,guide}
+  const {p,studio,actions}=surface(style)
+  studio.callbacks.guideHint=id=>actions.push('hint '+id)
+  studio.callbacks.guideStroke=id=>actions.push('active '+id)
+  for(const point of [pen(15,50),finger(2,15,50)]){
+    studio.pointerdown(point);studio.pointerup({...point,clientX:16,clientY:51})
+  }
+  assert.deepEqual(actions,['hint 1','hint 1'])
+  studio.pointerdown(pen(45,25));studio.pointerup(pen(135,25))
+  style.number=1
+  studio.pointerdown(pen(45,25));studio.pointerup(pen(135,25))
+  assert.equal(p.past.length,0)
+  style.number=2
+  // Starting on ink cannot skip an incorrect narrow stripe to reach a match.
+  studio.pointerdown(pen(99,18));studio.pointermove(pen(105,18));studio.pointerup(pen(45,18))
+  assert.equal(actions.at(-1),'hint 2')
+  actions.length=0
+  assert.equal(p.past.length,0)
+  assert.equal(p.begin(at(10,10),{...style,tool:'fill'}),false)
+  style.size=12
+  studio.pointerdown(pen(30,60));studio.pointermove(pen(140,60));studio.pointerup(pen(186,60))
+  assert.deepEqual(actions,['active 1','active 0','commit'])
+  assert.equal(p.color(at(77,60)),guide.colors[1])
+  for(const pt of [at(77,68),at(102,60),at(119,60)])assert.equal(p.color(pt),'#ffffff')
+  studio.pointerdown(pen(195,90));studio.pointerup(pen(15,90))
+  assert.equal(p.past.length,1)
+  style.number=1
+  studio.pointerdown(pen(100,98));studio.pointerup(pen(212,98))
+  assert.equal(p.color(at(102,98)),guide.colors[0])
+  assert.equal(p.color(at(123,98)),'#ffffff')
+  style.number=2
+  studio.pointerdown(pen(12,15));studio.pointermove(pen(75,15));studio.cancel()
+  assert.equal(p.color(at(55,15)),'#ffffff')
+  assert.equal(actions.at(-1),'active 0')
+})
+
 test('Overlapping marker sweeps cover the duckling head even at light pressure',()=>{
   const {w,h}=JSON.parse(readFileSync('art/files.json'))['NAT-01'],n=w*h
   const raw=inflateSync(readFileSync('public/pages/NAT-01.bin'))

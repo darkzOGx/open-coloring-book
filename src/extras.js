@@ -81,7 +81,7 @@ export async function watchPainting(s,studio){
 }
 export function canRefresh({scene}){
   const page=findScene(scene.id)
-  return !!(scene.sha&&page?.sha&&page.sha!==scene.sha&&page.w===scene.w&&page.h===scene.h)
+  return !!(!page?.guide&&scene.sha&&page?.sha&&page.sha!==scene.sha&&page.w===scene.w&&page.h===scene.h)
 }
 export async function refreshCopy(s,studio,view,open){
   closePanel()

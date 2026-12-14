@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto'
 import {readFileSync,readdirSync} from 'node:fs'
 import {join,sep} from 'node:path'
 import {scenes} from '../dist/catalog.js'
+import {previousGuides} from '../dist/guide-history.js'
 
 const args=process.argv.slice(2)
 let origin
@@ -22,12 +23,14 @@ const worker=get('sw.js').toString()
 const shell=JSON.parse(worker.match(/^const files=(.+)$/m)[1])
 const valid=new Set(['sw.js','robots.txt','licenses.txt'])
 assert.match(get('index.html').toString(),/<title>Open Coloring Book<\/title>/)
-for(const file of ['index.html','catalog.js','paints.webmanifest','farm/meadow.svg']){
+for(const file of ['index.html','catalog.js','guide-history.js','paints.webmanifest','farm/meadow.svg']){
   assert.ok(Object.hasOwn(shell,file),file+' is missing from the offline app')
 }
 assert.equal(scenes.length,633)
 assert.equal(scenes.filter(s=>s.starter).length,44)
 assert.equal(scenes.filter(s=>s.guide).length,100)
+assert.deepEqual(previousGuides,JSON.parse(readFileSync('art/guide-v1.json')))
+assert.deepEqual(previousGuides.map(s=>s.id),scenes.filter(s=>s.guide).map(s=>s.id))
 assert.equal(new Set(scenes.filter(s=>s.guide&&s.starter).map(s=>s.level)).size,4)
 const animals=scenes.filter(s=>s.theme==='Animals')
 assert.equal(animals.length,200)

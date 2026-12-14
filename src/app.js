@@ -9,6 +9,7 @@ import {init,listWorks,loadSource,makePaper,loadPainting,checkpoint,fresh,savePr
 import {available,catalog,favorite,findScene,hideLibrary,initLibrary,showLibrary,startBook,toggleFavorite} from './library.js'
 import {clamp,TILE} from './paint.js'
 import {ColorGuide} from './guide.js'
+import {previousGuides} from './guide-history.js'
 
 renderIcons()
 $('#tools').innerHTML=toolButtons()
@@ -25,9 +26,12 @@ const brushSize=(id=tool)=>Math.round(2+(settings.sizes[id]**1.43)*.305)
 const isPenMode=()=>settings.pen==='pen'||(settings.pen==='auto'&&settings.seenPen)
 const studio=new Studio($('#view'),{
   busy:isBusy,
-  guideTap:point=>session?.guide?.tap(point),
-  resumeGuide:()=>{if(tool==='pan')useTool('guide')},
-  style:()=>({tool,color:settings.color,size:brushSize(),locked,pinned,pinning,onlyPen:isPenMode(),fade:gradient?settings.end:null,...(tool==='marker'?marker:null)}),
+  guideHint:id=>session.guide.hint(id),
+  guideStroke:(id,canceled)=>session.guide.stroke(id,canceled),
+  guidePaint:rect=>session.guide.reveal(rect),
+  resumeGuide:()=>{if(tool==='pan'||tool==='eraser')useTool(['pan','eraser'].includes(previous)?'marker':previous)},
+  style:()=>({tool,color:session?.guide?.color||settings.color,size:brushSize(),locked,pinned,pinning,onlyPen:isPenMode(),
+    guide:session?.scene.guide,number:session?.guide?.selected,fade:gradient?settings.end:null,...(tool==='marker'?marker:null)}),
   pin:region=>{
     if(!pinning||!region)return
     pinned=region;pinning=false;locked=true
@@ -47,7 +51,7 @@ const studio=new Studio($('#view'),{
   pick:color=>{selectColor(color);useTool(['eraser','dropper','pan'].includes(previous)?'marker':previous)},
   pen:seePen,
   commit:(ids,style)=>{
-    if(!['eraser','blend'].includes(style.tool)){
+    if(!session.guide&&!['eraser','blend'].includes(style.tool)){
       settings.recent=[style.color,...settings.recent.filter(c=>c!==style.color)].slice(0,12)
       persist()
     }
@@ -91,7 +95,7 @@ function pinUI(){
   $('#view').classList.toggle('pinning',pinning)
 }
 function redraw(){
-  document.documentElement.style.setProperty('--pigment',settings.color)
+  document.documentElement.style.setProperty('--pigment',session?.guide?.color||settings.color)
   $('#editor').classList.toggle('right',settings.side==='right')
   markerButton($('#effects'),tool==='marker'?marker:plainMarker)
   const hasInk=!!studio.p?.ink
@@ -198,7 +202,7 @@ function planPreview(){
 }
 function saveView(){
   const {palette,color,end,sizes}=settings
-  if(session.guide)return {...studio.view(),number:session.guide.selected,progress:session.guide.state.percent,softInk:session.softInk}
+  if(session.guide)return {...studio.view(),swatch:session.guide.selected,progress:session.guide.state.percent,softInk:session.softInk,sizes:{...sizes}}
   return {...studio.view(),palette,color,end,sizes:{...sizes},softInk:session.softInk}
 }
 function restoreView(view,paper){
@@ -227,7 +231,7 @@ function commit(ids,viewChanged=false){
   if(viewChanged)s.pendingView=true
   if(!ids.length&&!s.pendingView)return
   if(ids.length){
-    s.guide?.refresh()
+    s.guide?.refresh(ids)
     recordStep(s,studio)
   }
   historyUI()
@@ -301,24 +305,30 @@ async function open(id,work=null,imported=null){
     if(!await readyToLeave())return
     let scene=imported?.scene||current
     if(work?.scene.sha&&work.scene.sha!==current.sha)scene={...work.scene,src:'pages/'+id+'-'+work.scene.sha.slice(0,12)+'.bin'}
+    if(current.guide){
+      const key=scene.sha===current.sha?current:previousGuides.find(g=>g.id===id&&g.sha===scene.sha)
+      if(!key||scene.w!==current.w||scene.h!==current.h)throw Error('Unknown numbered page')
+      scene={...scene,guide:key.guide}
+    }
     const source=imported?.source||await loadSource(scene,available,true)
     const paper=imported?.paper||await makePaper(scene,source)
     if(work)await loadPainting(work,paper)
     const view=work?.view||imported?.view
     session?.guide?.dispose()
-    const guided=!!current.guide&&current.sha===scene.sha
+    const guided=!!scene.guide
     session={work:work||fresh(scene),source,scene,waiting:new Map(),saving:false,failure:null,pending:Promise.resolve(),pendingView:false,softInk:!!source&&view?.softInk===true}
     clearTimeout(previewTimer);state('')
     hideLibrary();$('#editor').hidden=false
     $('#title').textContent=scene.title
     $('#editor').classList.toggle('guided',guided)
     $('#reference').hidden=$('#guideBar').hidden=!guided
-    tool=previous=guided?'guide':'marker';gradient=false;locked=!!source
+    tool=previous='marker';gradient=false;locked=!!source
     pinning=false;pinned=0;shadeBase=null
     marker=plainMarker
     studio.attach(paper,restoreView(view,paper))
     studio.setSoftInk(session.softInk)
-    if(guided)session.guide=new ColorGuide(studio,current,view?.number,commit,share)
+    // Only restore an explicit choice. Older versions auto-assigned "number".
+    if(guided)session.guide=new ColorGuide(studio,scene,view?.swatch,share)
     beginRecording(session,studio)
     redraw()
     if(imported){
@@ -328,9 +338,8 @@ async function open(id,work=null,imported=null){
     }
     if(!work&&!imported&&id!=='blank'&&!available.has(scene.sha))note('Local storage is unavailable. Export before closing.',5000)
     if(!work&&!source)note('A blank page for anything you imagine.')
-    if(guided&&!work&&!imported&&!pref('guideTip',false)){
-      note('Tap the striped areas to paint. Tap another number to switch colors.',4300)
-      remember('guideTip',true)
+    if(guided&&!session.guide.selected&&!session.guide.state.complete){
+      note('Tap a color below, then brush inside its matching numbers.',3500)
     }
     if(!imported&&$('#note').hidden&&canRefresh(session))note('Updated lines are available. Open Options to make a copy.',4500)
   }catch(error){
@@ -378,7 +387,7 @@ function share(){
 }
 function help(){
   panel('Make it yours','<div class="instructions">'+
-    '<p>In <b>Paint by Colors</b>, tap a swatch or a number in the picture to select its color. Tap striped areas to paint. Find zooms in on the next area.</p>'+
+    '<p>In <b>Paint by Colors</b>, tap a color below the picture. Brush inside a matching number. Each stroke stays in that shape until you lift. Tap another swatch to change colors. Find zooms to unfinished spots.</p>'+
     '<p><b>Stay in lines</b> holds your brush inside the shape where you touch down. Lift to pick another. Tap the lock to draw freely.</p>'+
     '<p><b>Pin shape</b> lets you shade one area with several strokes. Tap the shape once. Start each pass anywhere on the page, then tap Release when you’re done.</p>'+
     '<p>Hold a swatch for five shades. Choose a shadow on the left or a highlight on the right. Tap × to return to your palette.</p>'+
@@ -453,6 +462,7 @@ on('#pan',()=>useTool(tool==='pan'?previous:'pan'))
 on('#tools',e=>{
   const button=e.target.closest('[data-tool]')
   if(!button||studio.pointer)return
+  if(session.guide&&!['marker','pencil','wash','eraser'].includes(button.dataset.tool))return
   if(button.dataset.tool!=='dropper')marker=plainMarker
   useTool(button.dataset.tool)
   if(tool==='blend')note('Blend · Brush over painted colors to soften them.',2000)
