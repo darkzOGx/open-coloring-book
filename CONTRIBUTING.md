@@ -15,7 +15,9 @@ python tests/privacy.py
 
 The Node tests exercise the painting engine and region maps. The release check verifies page digests, offline resources and every file in `dist/`. The privacy check reads the Git index and build output for unexpected files, addresses and image metadata. Review the images themselves as well.
 
-To compare a running server with your build, run `npm run verify:live -- http://127.0.0.1:4321`. This fetches the full book. Use an explicit HTTPS origin for a public site you operate.
+To compare a running server with your build, run `npm run verify:live -- http://127.0.0.1:4321`. This fetches the full book. For a public site you operate, use its HTTPS URL including the project path and trailing slash.
+
+After the release checks pass on `main`, the [workflow](.github/workflows/check.yml) publishes the verified `dist/` to GitHub Pages. Pull requests and forks run the checks without publishing.
 
 ## Browser tests
 

@@ -1,5 +1,7 @@
 # Open Coloring Book
 
+**[Start coloring in your browser](https://darkzogx.github.io/open-coloring-book/)** · [Use offline](#paint-offline)
+
 A free, self-hostable coloring book and sketchpad. Choose from **633 coloring pages**, follow a numbered palette, or start with a blank sheet. Paint with a stylus, a finger, or a mouse.
 
 No accounts, ads, or analytics. Paintings stay in your browser.
@@ -41,7 +43,9 @@ Earlier paintings and editable backups keep their original outlines and numbers.
 
 ## Paint offline
 
-Open the app online first. To install it on iPad, open the site in Safari and choose **Share → Add to Home Screen**. Launch the new icon while connected. In **Library → Offline**, look for **Offline app installed** and 44 starter pages. Download a theme or choose **Get all** for the full book. Allow about 166 MB for downloads, plus space for paintings.
+To install on iPad, open the book in Safari and choose **Share → Add to Home Screen**. Turn on **Open as Web App** if prompted, then tap **Add**. Launch the new icon while connected.
+
+In **Library → Offline**, look for **Offline app installed** and 44 starter pages. Download a theme or choose **Get all** for the full book. Allow about 166 MB for downloads, plus space for paintings.
 
 If you downloaded the earlier numbered pages, download **Paint by Colors** again to use all the updated drawings offline.
 
@@ -62,7 +66,7 @@ npm run dev
 
 Open [localhost on port 4321](http://127.0.0.1:4321/). Rebuild after changing the source.
 
-For static hosting, serve **only `dist/`** at the root of a dedicated HTTPS site. Keep the address stable so people can return to their paintings. Serve `sw.js` without a long cache lifetime and preserve the filenames in `pages/`. The included [Vercel configuration](vercel.json) builds the site without a database, API keys or environment variables.
+For static hosting, serve **only `dist/`** at an HTTPS site root or a project path ending in `/`. Keep the address stable so people can return to their paintings. Serve `sw.js` without a long cache lifetime and preserve the filenames in `pages/`. The included [Vercel configuration](vercel.json) builds the site without a database, API keys or environment variables.
 
 ## Use Docker
 

@@ -27,3 +27,23 @@ jobs:
             --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/ \
             || { docker logs "$id"; exit 1; }
           npm run verify:live -- http://127.0.0.1:8080
+      - name: Upload the verified book
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'darkzOGx/open-coloring-book'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish:
+    needs: release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'darkzOGx/open-coloring-book'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

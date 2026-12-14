@@ -19,7 +19,7 @@ with server() as url,sync_playwright() as pw,TemporaryDirectory(dir=WORK) as pro
         response=session.send('Page.getAppManifest')
         assert not response.get('errors'),response.get('errors')
         manifest=json.loads(response['data'])
-        assert urljoin(response['url'],manifest['id'])==expected_scope
+        assert response['manifest']['id']==expected_scope
         assert urljoin(response['url'],manifest['start_url'])==expected_scope
         assert urljoin(response['url'],manifest['scope'])==expected_scope
         assert manifest['name']=='Open Coloring Book'

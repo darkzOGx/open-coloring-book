@@ -27,6 +27,9 @@ test('Home Screen shortcuts launch the scoped, standalone book',()=>{
   assert.equal(manifest.name,'Open Coloring Book')
   assert.equal(manifest.start_url,'./')
   assert.equal(manifest.scope,'./')
+  // Manifest IDs resolve from the origin. Omit the ID so it follows the
+  // launch URL even when the book lives in a project directory.
+  assert.equal(manifest.id,undefined)
   assert.equal(manifest.display,'standalone')
   const html=readFileSync('src/index.html','utf8')
   assert.ok(html.includes('<meta name="apple-mobile-web-app-title" content="'+manifest.name+'">'))

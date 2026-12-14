@@ -7,14 +7,15 @@ import {scenes} from '../dist/catalog.js'
 import {previousGuides} from '../dist/guide-history.js'
 
 const args=process.argv.slice(2)
-let origin
+let site
 if(args.length){
   assert.ok(args.length===2&&args[0]==='--live','Usage: node tests/release.mjs [--live URL]')
   const url=new URL(args[1])
-  assert.equal(url.href,url.origin+'/','Use a root URL without a path, credentials or parameters')
+  assert.ok(url.href===url.origin+url.pathname&&url.pathname.endsWith('/'),
+    'Use a directory URL ending in / without credentials, parameters or a fragment')
   assert.ok(url.protocol==='https:'||url.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(url.hostname),
     'Use HTTPS or a local loopback server')
-  origin=url.origin
+  site=url
 }
 
 const get=path=>readFileSync(join('dist',path))
@@ -23,6 +24,7 @@ const worker=get('sw.js').toString()
 const shell=JSON.parse(worker.match(/^const files=(.+)$/m)[1])
 const valid=new Set(['sw.js','robots.txt','licenses.txt'])
 assert.match(get('index.html').toString(),/<title>Open Coloring Book<\/title>/)
+assert.match(get('index.html').toString(),/<meta name="referrer" content="no-referrer">/)
 for(const file of ['index.html','catalog.js','guide-history.js','paints.webmanifest','farm/meadow.svg']){
   assert.ok(Object.hasOwn(shell,file),file+' is missing from the offline app')
 }
@@ -64,9 +66,9 @@ assert.deepEqual(files.filter(path=>!expected.has(path)),[],'Unexpected deployme
 assert.deepEqual([...expected].filter(path=>!files.includes(path)),[],'Missing deployment files')
 console.log('Checked '+valid.size+' public files and '+Object.keys(shell).length+' offline resources')
 
-if(origin){
+if(site){
   async function verify(file){
-    const url=origin+'/'+(file==='index.html'?'':file)
+    const url=new URL(file==='index.html'?'':file,site).href
     const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(30000)})
     assert.equal(response.status,200,url)
     const data=Buffer.from(await response.arrayBuffer())
@@ -75,7 +77,8 @@ if(origin){
     if(file.endsWith('.webmanifest'))assert.match(type,/manifest\+json/)
     if(file.endsWith('.js'))assert.match(type,/javascript/)
     if(file.endsWith('.svg'))assert.match(type,/image\/svg\+xml/)
-    if(url.startsWith('https:')){
+    // GitHub Pages sets its own cache and referrer headers.
+    if(site.protocol==='https:'&&!site.hostname.endsWith('.github.io')){
       assert.equal(response.headers.get('referrer-policy'),'no-referrer')
       const cache=response.headers.get('cache-control')||''
       if(file.endsWith('.bin'))assert.match(cache,/immutable/)
