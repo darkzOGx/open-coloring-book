@@ -1,61 +1,134 @@
 # Open Coloring Book
 
-**[Start coloring in your browser](https://darkzogx.github.io/open-coloring-book/)** · [Use offline](#paint-offline)
+**Start coloring** → [https://darkzogx.github.io/open-coloring-book/](https://darkzogx.github.io/open-coloring-book/)
 
-A free, self-hostable coloring book and sketchpad. Choose from **633 coloring pages**, follow a numbered palette, or start with a blank sheet. Paint with a stylus, a finger, or a mouse.
+> **For iPad users**
+>
+> 1. Open the link in **Safari** and tap **Share → Add to Home Screen**.
+> 2. Turn on **Open as Web App** if offered, tap **Add**, then open the new icon while online.
+> 3. For the full offline book, tap **Library → Offline → Get all** and wait for **633 of 633 pages**.
 
-No accounts, ads, or analytics. Paintings stay in your browser.
+Open Coloring Book is a free, open-source coloring book and sketchpad with **633 pages**. Choose your own colors on 533 illustrations, follow the numbers on 100 more, or draw on a blank sheet. Every page and brush is unlocked. No accounts, ads, subscriptions, or analytics.
 
-[Run locally](#run-locally) · [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FdarkzOGx%2Fopen-coloring-book) · [Use Docker](#use-docker) · [Contribute](CONTRIBUTING.md)
+[![Hibiscus After Rain painted in coral and gold with soft outlines. Brushes are on the left and the palette is below the painting.](docs/studio.png)](https://darkzogx.github.io/open-coloring-book/)
 
-![Open Coloring Book library with a hibiscus, a red panda, a donkey and a duckling](docs/library.png)
+[Library](#choose-a-page) · [Painting tools](#brushes-and-color) · [Color by number](#paint-by-colors) · [The Meadow](#the-meadow) · [Gestures](#pencil-and-touch-controls) · [Offline](#paint-offline) · [Backups](#save-replay-and-share) · [Self-hosting](#run-locally)
 
-## Try a page
+## Choose a page
 
-The book opens on a hibiscus. Pick a color and sweep across two petals. **Stay in lines** keeps the stroke inside the first petal. Lift to choose another, or use **Pin shape** to shade the same petal over several passes. Tap the lock to draw freely.
+On your first visit, the book opens to *Hibiscus After Rain*. Pick a color and sweep across two petals with a finger, stylus, or mouse. **Stay in lines** keeps the stroke inside the petal where you started. Begin a new stroke to paint the next one.
 
-- **Brushes** include marker, colored pencil, watercolor and blending. Hold a swatch for shades. Use Fill for solid colors or drag a gradient across a shape.
-- **Shapes & effects** adds lines, stars, hearts, dashes, neon and highlighter strokes.
-- **Paint by Colors** gives you 100 color-by-number drawings across four levels. Pick a swatch, then brush inside a matching number. The stripes disappear as you paint. Tap the picture for a hint or use **Find** to zoom to an unfinished spot.
-- **Little Adventures** lets you paint nine animals, see them together in the meadow and save a postcard with an optional signature.
+Tap **Library** to find another picture. Try searching for `red panda`, or choose a theme and filter by **Open**, **Balanced**, or **Intricate** to change the level of detail.
 
-<p>
-  <img width="49%" alt="Two penguins with the areas for color seven highlighted and four brush tools on the left" src="docs/paint-by-colors.png">
-  <img width="49%" alt="The Meadow with nine animals to paint" src="docs/meadow.png">
+![The library shows ten themes, a search box, a detail filter and a red panda marked as a favorite.](docs/library.png)
+
+- **Browse** has 200 animal drawings, 13 Little Adventures, and 40 pages each of flowers, plants, nature, landscapes, beaches, sunsets, skylines, and neighborhoods.
+- **Favorites** collects the pages you mark with a heart. **My work** keeps the paintings you've started, including separate versions of the same page.
+- **Blank page** opens a 2048 × 1536 sketchpad. Use it for a freehand drawing or to try a brush before painting a scene.
+
+## Brushes and color
+
+| If you want to… | Try this |
+| --- | --- |
+| Lay down color | Use **Marker** for solid strokes, **Colored pencil** for texture, or **Watercolor** for translucent layers. Adjust the slider for finer details. |
+| Shade one shape | Tap **Pin shape**, then tap inside a petal. You can start each pass outside it and paint only the pinned area. Tap **Release** when you're done. |
+| Paint across outlines | Tap the lock to switch to **Freehand**. **Fill** and **Blend** always stay inside the lines on illustrated pages. |
+| Match a color | Pick up a painted color with the **Eyedropper**, reuse a recent color, or enter a six-digit hex code in the color picker. |
+| Soften edges | Use **Blend** to mix neighboring colors within a shape. Turn on **Options → Soft outlines** to tint the line art with nearby colors. |
+
+**Try the top petal in the opening image.** Choose **Fill → Gradient**. Use the color picker for deep pink (`#BA125A`) and set the second color to peach (`#FF9961`). Start inside the petal near the center of the flower and drag toward the tip. Reverse the drag to put the darker color on the outside. A single tap gives you a top-to-bottom gradient.
+
+<p align="center">
+  <img width="36%" src="docs/palettes.png" alt="Eight palettes, from Hibiscus and Sea glass to Wild berries and Graphite">
+  &nbsp;
+  <img width="46%" src="docs/shapes-and-effects.png" alt="Shapes and effects with a solid neon heart in the marker preview">
 </p>
 
-Pinch to zoom, pan with two fingers, and tap the zoom percentage to fit the page. Tap with two fingers to undo or three to redo. In **Options**, switch hands or select **Pencil only**. **Auto** reserves fingers for navigation once the browser detects a pen.
+Choose from eight palettes of 12 colors each. Hold a swatch to see five shades, with shadows on the left and highlights on the right.
+
+In **Shapes & effects**, combine a line, oval, box, heart, or star with a solid, dotted, or dashed stroke. Preview **Neon** or **Highlighter**, tap **Use marker**, then drag to size the shape. Tap **Marker** to return to plain strokes.
 
 ## Paint by Colors
 
-A new picture starts with no swatch selected. Choose a numbered color and adjust the brush size. Use marker, colored pencil or watercolor. Each stroke stays in the shape where you start it, even when the next shape has the same number. Starting on a different number leaves the picture untouched.
+Open **Library → Paint by Colors** and choose a picture. Each difficulty has 25 drawings. You can also filter by subject or search by title.
 
-At 97% coverage, the number disappears and you can leave the last few gaps or shade them yourself. Erasing brings the number back if coverage falls below that point. A checkmark means you’ve finished a color. Your swatch stays selected until you choose another.
+| Level | Colors | Areas per drawing | Try |
+| --- | ---: | ---: | --- |
+| Easy | 5 | 25–40 | Warm as a Fox |
+| Medium | 7 | 51–76 | A Pair of Penguins |
+| Hard | 9 | 84–132 | A Basket in the Sky |
+| Expert | 12 | 162–230 | Dahlia in Glass |
 
-| Difficulty | Colors | Numbered areas per picture |
-| --- | ---: | ---: |
-| Easy | 5 | 25–40 |
-| Medium | 7 | 51–76 |
-| Hard | 9 | 84–132 |
-| Expert | 12 | 162–230 |
+![A Pair of Penguins in progress. Blue number 4 is selected and the matching mountains and patches of ice are striped.](docs/paint-by-colors.png)
 
-Earlier paintings and editable backups keep their original outlines and numbers. Open one in **My work** to use the new brushes, or choose **Options → Color again** to start the more detailed drawing as a separate copy.
+1. **Pick a numbered swatch.** Stripes highlight the matching areas. Tap a different number for a hint, or open **Reference** to see the finished picture.
+2. **Brush over the stripes.** Use Marker, Colored pencil, or Watercolor. Each stroke stays in one shape. Starting on a different number leaves it untouched.
+3. **Find the last few spots.** Tap **Find** to zoom to an unfinished area for the selected color. A checkmark on a swatch means that color is complete.
+
+The percentage measures how much of the picture you've painted. The counter tracks finished shapes. A number disappears at 97% coverage, so you can leave a few tiny gaps. Erasing enough paint brings it back.
+
+## The Meadow
+
+Open **Library → Browse → Little Adventures**. Pick one of nine Farm Friends, paint it, then return to the meadow to see your colors in the scene. You can tap an animal again to keep working on it.
+
+![The Meadow with five painted animals, four waiting for color and a matching grid of animal portraits.](docs/meadow.png)
+
+Choose **Make a postcard**, leave the signature blank or add a name, then tap **Save postcard** to download the whole scene as a PNG. Scroll below the meadow for four **Around the World** drawings.
+
+## Pencil and touch controls
+
+Using an Apple Pencil or another stylus? Open **Options (⋯) → Draw with**. In **Auto**, you can draw with a finger until the browser detects a pen. After that, fingers move and zoom the page. Choose **Pencil only** to reserve drawing for the pen from the start, or **Pencil & touch** to use both.
+
+Colored pencil and watercolor respond to pressure when your stylus and browser report it. **Options → Tools on** moves the brushes to the left or right.
+
+| Gesture | Action |
+| --- | --- |
+| Pinch or spread two fingers | Zoom out or in |
+| Drag with two fingers | Move the page |
+| Tap with two fingers | Undo |
+| Tap with three fingers | Redo |
+| Tap the zoom percentage | Fit the whole page on screen |
+
+With a mouse, use **+** and **−** to zoom and the hand tool to pan. The corner icon hides the controls for a larger drawing area.
 
 ## Paint offline
 
-To install on iPad, open the book in Safari and choose **Share → Add to Home Screen**. Turn on **Open as Web App** if prompted, then tap **Add**. Launch the new icon while connected.
+The app downloads **44 starter pages** on your first visit, including one numbered drawing at each difficulty. In **Library → Offline**, look for **Offline app installed** and check the page count before disconnecting.
 
-In **Library → Offline**, look for **Offline app installed** and 44 starter pages. Download a theme or choose **Get all** for the full book. Allow about 166 MB for downloads, plus space for paintings.
+![Offline library with 44 pages saved, the Get all button and individual theme downloads.](docs/offline.png)
 
-If you downloaded the earlier numbered pages, download **Paint by Colors** again to use all the updated drawings offline.
+- Choose **Download** beside a theme to save just that collection. **Ready** means all its pages are on this device.
+- **Get all** downloads the remaining pages. The full book takes about 166 MB, plus space for your paintings. You can pause and resume without starting over.
+- Use **Browse** or **Paint by Colors** on the Offline screen to see what's available locally. Before a trip, try opening a page in airplane mode.
 
-**My work** saves paintings in this browser on this device. An installed app and a browser tab may have separate collections. In **Save & share**, watch a time-lapse, save a PNG, or export an editable `.ocb` backup. **My work → Import backup** opens a new copy. Backups include outlines and paint, but omit replay frames.
+## Save, replay, and share
 
-Save backups before clearing site data, changing devices or moving to a different web address. Browsers can reclaim local storage. The app sends no paintings to a server. Your host still receives ordinary web requests for the app and pages.
+Paintings save automatically in this browser on this device. Reopen one in **Library → My work**, or choose **Color again** to start a fresh copy and keep the original.
+
+<p align="center">
+  <img width="50%" src="docs/save-and-share.png" alt="Save and share menu with PNG, time-lapse and editable backup options">
+  &nbsp;
+  <img width="44%" src="docs/time-lapse.png" alt="The hibiscus midway through a time-lapse, with a play button and a slider to move between frames">
+</p>
+
+Open **Save & share** using the arrow at the top of the painting.
+
+- **Save image** downloads a PNG for printing or sharing.
+- **Watch time-lapse** replays your painting. Drag the slider to revisit a step.
+- **Save editable backup** keeps the outlines and your colors together in an `.ocb` file. Transfer it to another device and choose **Library → My work → Import backup** to open a new copy. Replay frames stay on the original device.
+
+**Back up work you want to keep.** A Home Screen app and a browser tab can have separate collections. Browsers can reclaim storage, and clearing site data removes local paintings. The app never uploads your artwork. The host receives ordinary requests for the app and coloring pages.
+
+<details>
+<summary>Opening an older Paint by Colors picture</summary>
+
+Earlier paintings and backups keep their original outlines and numbers. Open one in **My work** to use the current brushes, or choose **Options → Color again** for a separate copy with the updated drawing. Download the **Paint by Colors** pack again to use all updated pages offline.
+
+</details>
 
 ## Run locally
 
-Use Node.js 22 or newer. The artwork is included, so the build needs no dependency installation.
+The [hosted book](https://darkzogx.github.io/open-coloring-book/) is ready to use. To run your own copy, use Node.js 22 or newer. The repository includes the artwork and the build needs no dependency installation.
 
 ```sh
 git clone https://github.com/darkzOGx/open-coloring-book.git
@@ -66,9 +139,13 @@ npm run dev
 
 Open [localhost on port 4321](http://127.0.0.1:4321/). Rebuild after changing the source.
 
-For static hosting, serve **only `dist/`** at an HTTPS site root or a project path ending in `/`. Keep the address stable so people can return to their paintings. Serve `sw.js` without a long cache lifetime and preserve the filenames in `pages/`. The included [Vercel configuration](vercel.json) builds the site without a database, API keys or environment variables.
+### Static hosting
 
-## Use Docker
+Serve **only `dist/`** at an HTTPS site root or a project path ending in `/`. Keep the address stable so people can return to their paintings. Preserve the filenames in `pages/` and avoid a long cache lifetime for `sw.js`.
+
+This repository [publishes to GitHub Pages](.github/workflows/check.yml) after the release checks pass on `main`. You can also [deploy your own copy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FdarkzOGx%2Fopen-coloring-book) with the included [configuration](vercel.json). The app needs no database server, API keys, or environment variables.
+
+### Use Docker
 
 ```sh
 docker build -t open-coloring-book .
@@ -76,6 +153,10 @@ docker run --rm -p 127.0.0.1:8080:8080 open-coloring-book
 ```
 
 Open [the book on port 8080](http://127.0.0.1:8080/). For access from other devices, put an HTTPS reverse proxy in front of the container.
+
+## Contribute
+
+The [contributing guide](CONTRIBUTING.md) covers the painting engine, browser tests, artwork format, and privacy checks. The [scene book](docs/scene-book.md) lists the illustrated pages by theme and detail level.
 
 ## License
 
