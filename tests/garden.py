@@ -90,6 +90,15 @@ def check(name,b,url):
     farm_ready(p)
     assert copy_pixel(p)==RED
     p.click('#postcard')
+    for w,h in [(320,568),(390,844),(1180,820)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        ready(p,'#panel.printFarm')
+        preview=p.locator('.postcard canvas').bounding_box()
+        signature=p.locator('.byline input').bounding_box()
+        save=p.locator('#saveFarm').bounding_box()
+        assert preview['y']+preview['height']<=signature['y'],(w,h,preview,signature)
+        assert signature['y']+signature['height']<=save['y'],(w,h,signature,save)
+        assert p.locator('#panel').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
     assert p.locator('.byline input').input_value()==''
     assert not has_signature(p)
     p.fill('.byline input','Color Club')
