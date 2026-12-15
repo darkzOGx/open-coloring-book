@@ -43,7 +43,7 @@ assert.equal(adventures.filter(s=>s.group==='Farm Friends'&&s.id.startsWith('FRM
 assert.equal(adventures.filter(s=>s.group==='Around the World'&&s.id.startsWith('TRP-')).length,4)
 
 for(const [file,hash] of Object.entries(shell)){
-  assert.match(file,/^(?:[a-z-]+\.(?:js|css|svg|webmanifest)|index\.html|apple-touch-icon\.png|(?:icons|fonts|covers|farm|pages)\/[\w-]+\.(?:woff2|txt|png|webp|svg|bin))$/i)
+  assert.match(file,/^(?:[a-z-]+\.(?:js|css|svg|webmanifest)|index\.html|apple-touch-icon\.png|updates\/(?:along|materials|palettes)\.webp|(?:icons|fonts|covers|farm|pages)\/[\w-]+\.(?:woff2|txt|png|webp|svg|bin))$/i)
   assert.equal(digest(get(file)),hash,file)
   valid.add(file)
 }
@@ -61,7 +61,7 @@ for(const scene of scenes){
   valid.add(scene.image)
 }
 const files=readdirSync('dist',{recursive:true}).map(path=>path.split(sep).join('/'))
-const expected=new Set([...valid,'icons','fonts','farm','covers','pages'])
+const expected=new Set([...valid,'icons','fonts','farm','covers','pages','updates'])
 assert.deepEqual(files.filter(path=>!expected.has(path)),[],'Unexpected deployment files')
 assert.deepEqual([...expected].filter(path=>!files.includes(path)),[],'Missing deployment files')
 console.log('Checked '+valid.size+' public files and '+Object.keys(shell).length+' offline resources')

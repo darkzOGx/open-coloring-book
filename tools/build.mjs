@@ -15,7 +15,7 @@ function inspect(dir){
   for(const entry of readdirSync(join(base,dir),{withFileTypes:true})){
     const file=dir+entry.name
     if(entry.isFile())previous.add(file)
-    else if(!dir&&entry.isDirectory()&&['icons','fonts','covers','farm','pages'].includes(file))inspect(file+'/')
+    else if(!dir&&entry.isDirectory()&&['icons','fonts','covers','farm','pages','updates'].includes(file))inspect(file+'/')
     else throw Error('Unexpected build output: '+file)
   }
 }
@@ -64,6 +64,7 @@ write('catalog.js','export const scenes='+JSON.stringify(scenes)+'\n')
 // numbered keys so they can be reopened offline without a second download.
 write('guide-history.js','export const previousGuides='+JSON.stringify(load('art/guide-v1.json'))+'\n')
 const assets=[
+  'updates/along.webp','updates/materials.webp','updates/palettes.webp',
   'apple-touch-icon.png','paints.webmanifest','farm/meadow.svg',
   'fonts/Fraunces-OFL.txt','fonts/Nunito-OFL.txt','fonts/fraunces.woff2','fonts/nunito-750.woff2',
   ...[32,120,152,167,192,512].map(size=>'icons/ocb-'+size+'.png'),

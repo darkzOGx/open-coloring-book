@@ -1,6 +1,6 @@
 # Open Coloring Book
 
-**Start coloring** → [https://darkzogx.github.io/open-coloring-book/](https://darkzogx.github.io/open-coloring-book/)
+**Start coloring** → [https://darkzogx.github.io/open-coloring-book/](https://darkzogx.github.io/open-coloring-book/) · [New in version 1.1](#new-in-version-11)
 
 > **For iPad users**
 >
@@ -26,25 +26,36 @@ Tap **Library** to find another picture. Try searching for `red panda`, or choos
 - **Favorites** collects the pages you mark with a heart. **My work** keeps the paintings you've started, including separate versions of the same page.
 - **Blank page** opens a 2048 × 1536 sketchpad. Use it for a freehand drawing or to try a brush before painting a scene.
 
-## Paint Along
+## New in version 1.1
 
-Open **Library → Paint Along** to choose from 100 pictures. A finished reference sits beside a clean line drawing on iPad. On narrow portrait screens, the reference sits above the drawing. Zoom or move the drawing to see the same detail on both sides. Tap the reference to pick a color or use any swatch.
+You can also open this illustrated guide from **Library → New in version 1.1**.
 
-Paint Along and Paint by Colors share one offline download. They keep separate paintings and favorites. Only your painting appears in exports and replays.
+### Paint Along
 
-![A fox painted with layered fur beside its color reference](docs/paint-along.png)
+Open **Library → Paint Along** and choose one of 100 pictures. Try *Warm as a Fox*. Tap the sun in the finished reference to pick its yellow, then brush it onto the line drawing. Zoom or pan your drawing and the reference follows. On narrow portrait screens, the reference sits above your painting.
 
-## Opacity, textures and palettes
+![Warm as a Fox with the finished reference on the left and a painting in progress with layered fur on the right](docs/paint-along.png)
 
-Tap the **texture percentage** at the top of the studio. The preview shows how two strokes overlap. Move the slider from 0% to 100%. New strokes build up color each time you lift and start again. **Reset** returns to Smooth at 100%. Eraser and Blend work at their usual strength.
+Paint Along and [Paint by Colors](#paint-by-colors) share one offline download and keep separate paintings and favorites. Only your painting appears in exports and replays.
 
-Try **Leather**, **Stucco**, **Linen**, **Wood** or **Paper**. For an animal, paint a base coat, then choose a lighter or darker shade. Use **Short fur** around the face, **Long fur** down the tail and **Fine hair** for the last few strands. Drag a freehand marker, pencil or watercolor brush in the direction the coat grows. Fills and shaped strokes use a fixed grain.
+### Opacity and textures
 
-Tap the palette button for 24 palettes and 288 colors. Tap a dot to choose it directly. Try **Pastels**, **Watercolors**, **Warm coats** or **Cool coats**. Numbered pages keep their own matching colors. Each saved painting remembers its opacity and texture.
+Tap the **percentage** at the top of the studio. The **Opacity** slider runs from 0% to 100%. Try 74% and watch where the strokes overlap in the preview. For a deeper shade, lift your brush and paint another layer.
+
+For the fox, start with a smooth base coat. Pick a lighter brown and brush **Short fur** around the face and **Long fur** along the tail. Draw freehand with the marker, pencil or watercolor brush in the direction the fur grows. Lower the opacity and switch to **Fine hair** for highlights.
 
 <p align="center">
-  <img width="52%" src="docs/palettes.png" alt="The 24 color palettes">
-  <img width="42%" src="docs/paint-materials.png" alt="Long fur at 74 percent opacity">
+  <img width="420" src="docs/paint-materials.png" alt="Opacity and texture panel showing two overlapping Long fur strokes at 74% opacity">
+</p>
+
+Try **Leather**, **Stucco**, **Linen**, **Wood** or **Paper** on other surfaces. Fills and shaped strokes use a fixed grain. Each painting remembers its settings. **Reset** restores **Smooth** at 100%. Eraser and Blend keep their usual strength.
+
+### Color palettes
+
+Tap the palette button below your painting to browse **24 palettes with 288 colors**. Tap a dot to pick that exact shade. Try **Warm coats** for the fox and **Pastels** or **Watercolors** for the sky. Numbered pages keep their own matching colors.
+
+<p align="center">
+  <img width="560" src="docs/palettes.png" alt="Palette picker with twelve swatches per palette, including Warm coats, Cool coats and Soft skies">
 </p>
 
 ## Brushes and color

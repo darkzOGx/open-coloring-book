@@ -1,4 +1,35 @@
 #pairIntro{margin:-4px 0 16px}
+#whatsNew{font-size:14px;gap:6px;color:#a72e49;background:#ffe9e8;padding:0 14px;border-radius:30px}
+#whatsNew .symbol{width:17px;height:17px;fill:currentColor}
+@media(max-width:750px){
+  .wordmark{display:grid;grid-template-columns:auto 1fr;row-gap:0;position:relative;min-height:44px}
+  .wordmark img{grid-row:span 2}
+  .wordmark h1{align-self:end}
+  #whatsNew{align-self:start;justify-self:start;min-height:18px;padding:0;font-size:12px;gap:4px;background:none}
+  #whatsNew .symbol{width:13px;height:13px}
+  #whatsNew::before{content:"";position:absolute;inset:0}
+}
+#panel.news{width:min(880px,95vw)}
+.news #panelContent{padding:0 clamp(14px,3vw,24px) 24px}
+.news h3{font:600 22px/1.2 Fraunces,Georgia,serif;letter-spacing:-.025em}
+.news #panelContent p{padding:8px 0 16px}
+.news img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:var(--shadow)}
+.newsLead,.newsTools{display:grid;align-items:center;gap:clamp(16px,3vw,26px)}
+.newsLead{grid-template-columns:2fr 3fr;border-radius:22px;padding:18px;background:#e4f2e8}
+.newsLead h3{font-size:30px;color:var(--pine)}
+#tryAlong .symbol{width:15px}
+.newsTools{margin:24px 4px 0;grid-template-columns:1fr 1fr;align-items:start}
+@media(min-width:681px){
+  .newsTools>div{display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:0;align-self:stretch}
+}
+.newsTools img{border:1px solid var(--line)}
+@media(max-width:680px){
+  .newsLead,.newsTools{grid-template-columns:1fr}
+  .newsLead{padding:14px}
+  .newsLead img{grid-row:1}
+  .newsLead h3{font-size:24px}
+  .newsTools{gap:24px}
+}
 @media(min-width:731px) and (max-width:950px){
   .libraryTop nav button{font-size:14px;gap:5px;padding:0}
 }

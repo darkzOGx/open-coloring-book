@@ -116,6 +116,20 @@ def offline_restart(ctx,name,url,errors):
         until(p,'!navigator.onLine')
     return p
 
+def open_news(p):
+    p.click('#whatsNew')
+    panel=p.locator('#panel')
+    assert panel.is_visible() and panel.locator('#panelTitle').inner_text()=='New in version 1.1'
+    pictures=panel.locator('img')
+    assert pictures.count()==3
+    for picture in pictures.all():
+        picture.scroll_into_view_if_needed()
+        assert picture.evaluate("""async img=>{
+            await img.decode()
+            return img.naturalWidth>0&&img.naturalHeight>0&&img.clientWidth>0
+        }""")
+    assert panel.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+
 def disconnected_test(browser):
     ctx=browser.new_context(**IPAD)
     errors=[]
@@ -129,6 +143,11 @@ def disconnected_test(browser):
         p.click('#back');ready(p,'#library');p.close()
     # There is no longer a listener on this origin.
     p=open_book(ctx,temporary,errors,'#library')
+    # WebKit's forced-offline switch can reject images before the worker sees them.
+    # Load the guide for the first time here, after shutting down the server.
+    open_news(p)
+    p.click('#panel header [data-close]')
+    assert p.locator('#panel').is_hidden()
     p.click('#continue button');ready(p)
     assert checksum(p)==initial
     p.click('#back');ready(p,'#library')

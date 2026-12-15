@@ -3,7 +3,7 @@ import hashlib
 import os
 import struct
 from functional import (IPAD, RED, WHITE, WORK, backup_valid, checksum, count_art, export,
-                        launch, offline_restart, open_book, pixel, ready, restore, server,
+                        launch, offline_restart, open_book, open_news, pixel, ready, restore, server,
                         stroke, sync_playwright, wait_saved)
 from layout import sizes
 from paintbook import BOOK, area, shot
@@ -118,7 +118,10 @@ def run(browser,name,url):
         p=open_book(ctx,url,errors)
         p.click('#back');ready(p,'#library')
         count_art(p,44)
-        p.click('[data-tab=reference]')
+        open_news(p)
+        p.click('#tryAlong')
+        assert p.locator('#panel').is_hidden()
+        assert p.locator('[data-tab=reference]').get_attribute('aria-pressed')=='true'
         cards=p.locator('#cards [data-scene]').evaluate_all('els=>els.map(e=>e.dataset.scene)')
         assert sorted(cards)==[s.replace('CLR','REF') for s in sorted(BOOK)]
         shot(p,name+'-references')

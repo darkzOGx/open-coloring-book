@@ -116,6 +116,35 @@ function changeTab(name,local=false){
   for(const e of $$('[data-theme]'))e.setAttribute('aria-pressed',String(!e.dataset.theme))
   $('#library').scrollTop=0;render()
 }
+function whatsNew(){
+  panel('New in version 1.1',`
+    <div class="newsLead">
+      <div>
+        <h3>Paint Along</h3>
+        <p>Choose from 100 pictures. Tap the finished picture to pick a color. Zoom or pan your drawing and the reference follows.</p>
+        <button id="tryAlong" class="primary">Try Paint Along<span data-icon="more"></span></button>
+      </div>
+      <img src="updates/along.webp" width="1366" height="1024" alt="A finished red fox beside the same drawing in progress with brown fur">
+    </div>
+    <div class="newsTools">
+      <div>
+        <h3>Layer color and texture</h3>
+        <p>Tap the percentage to adjust opacity or try Leather and Stucco. Choose Short fur, Long fur or Fine hair and brush in the direction the fur grows.</p>
+        <img src="updates/materials.webp" width="480" height="678" alt="Long fur selected with the opacity slider at 74%">
+      </div>
+      <div>
+        <h3>Explore 24 palettes</h3>
+        <p>Tap the palette name to browse 288 colors. Try a sky in Pastels or Watercolors, then pick a shade from Warm coats or Cool coats for the fox.</p>
+        <img src="updates/palettes.webp" width="756" height="918" alt="The palette picker with a row of 12 swatches for each palette">
+      </div>
+    </div>`,'news')
+  on('#tryAlong',()=>{
+    closePanel()
+    const tab=$('[data-tab="reference"]')
+    tab.click()
+    tab.focus({preventScroll:true})
+  })
+}
 function details(work){
   panel(work.scene.title,row('openIt','art','Open painting')+row('another','copy','Color again','Start a separate copy of this page.')+
     row('deleteIt','trash','Delete painting'))
@@ -143,6 +172,7 @@ export function initLibrary(options){
     const text=name?label(name):'All'
     return '<button data-theme="'+name+'" aria-pressed="'+!name+'">'+(i?'<img src="covers/'+featured[i-1]+'.webp" alt="">':'<i>'+icon('browse')+'</i>')+'<span>'+text+'</span></button>'
   }).join('')
+  on('#whatsNew',whatsNew)
   on('#librarySettings',callbacks.settings)
   on('#new',()=>callbacks.open('blank'))
   on('[data-import]',callbacks.importFile)
