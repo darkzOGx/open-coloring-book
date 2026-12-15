@@ -139,6 +139,7 @@ export class Studio{
     this.left=(vw-width)/2+this.dx;this.top=(vh-height)/2+this.dy
     Object.assign(this.sheet.style,{width:width+'px',height:height+'px',transform:'translate3d('+this.left+'px,'+this.top+'px,0)'})
     this.callbacks.zoom(this.zoom)
+    this.reference?.layout()
   }
   view(){
     return {zoom:this.zoom,x:this.p.w/2-this.dx/this.scale,y:this.p.h/2-this.dy/this.scale}

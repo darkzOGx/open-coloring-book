@@ -10,6 +10,8 @@ import {available,catalog,favorite,findScene,hideLibrary,initLibrary,showLibrary
 import {clamp,TILE} from './paint.js'
 import {ColorGuide} from './guide.js'
 import {previousGuides} from './guide-history.js'
+import {Reference} from './pair.js'
+import {materialSettings,materialButton,chooseMaterial} from './materials.js'
 
 renderIcons()
 $('#tools').innerHTML=toolButtons()
@@ -31,7 +33,8 @@ const studio=new Studio($('#view'),{
   guidePaint:rect=>session.guide.reveal(rect),
   resumeGuide:()=>{if(tool==='pan'||tool==='eraser')useTool(['pan','eraser'].includes(previous)?'marker':previous)},
   style:()=>({tool,color:session?.guide?.color||settings.color,size:brushSize(),locked,pinned,pinning,onlyPen:isPenMode(),
-    guide:session?.scene.guide,number:session?.guide?.selected,fade:gradient?settings.end:null,...(tool==='marker'?marker:null)}),
+    guide:session?.guide?.scene.guide,number:session?.guide?.selected,fade:gradient?settings.end:null,
+    ...session?.material,...(tool==='marker'?marker:null)}),
   pin:region=>{
     if(!pinning||!region)return
     pinned=region;pinning=false;locked=true
@@ -98,6 +101,7 @@ function redraw(){
   document.documentElement.style.setProperty('--pigment',session?.guide?.color||settings.color)
   $('#editor').classList.toggle('right',settings.side==='right')
   markerButton($('#effects'),tool==='marker'?marker:plainMarker)
+  if(session)materialButton(session.material)
   const hasInk=!!studio.p?.ink
   $('#lockPair').hidden=!hasInk
   pinUI()
@@ -161,13 +165,13 @@ function useTool(id){
   tool=id;redraw()
 }
 function palettePicker(){
-  const html=palettes.map(({name,colors},i)=>'<button class="paletteRow" data-palette="'+i+'" aria-pressed="'+(i===settings.palette)+'"><strong>'+name+'</strong><div>'+colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div></button>').join('')
-  const content=panel('Palettes',html,'palettes')
+  const rows=palettes.map(({name,colors},i)=>'<button class="paletteRow" data-palette="'+i+'" aria-pressed="'+(i===settings.palette)+'"><strong>'+name+'</strong><div>'+colors.map(c=>'<i data-tone="'+c+'" style="background:'+c+'"></i>').join('')+'</div></button>')
+  const content=panel('Palettes',rows.slice(8).concat(rows.slice(0,8)).join(''),'palettes')
   content.onclick=e=>{
     const b=e.target.closest('[data-palette]')
     if(!b)return
     settings.palette=Number(b.dataset.palette)
-    selectColor(palettes[settings.palette].colors[0])
+    selectColor(e.target.dataset.tone||palettes[settings.palette].colors[0])
     closePanel()
   }
 }
@@ -202,8 +206,9 @@ function planPreview(){
 }
 function saveView(){
   const {palette,color,end,sizes}=settings
-  if(session.guide)return {...studio.view(),swatch:session.guide.selected,progress:session.guide.state.percent,softInk:session.softInk,sizes:{...sizes}}
-  return {...studio.view(),palette,color,end,sizes:{...sizes},softInk:session.softInk}
+  const view={...studio.view(),...session.material,softInk:session.softInk,sizes:{...sizes}}
+  if(session.guide)return {...view,swatch:session.guide.selected,progress:session.guide.state.percent}
+  return {...view,palette,color,end}
 }
 function restoreView(view,paper){
   if(!view)return
@@ -293,6 +298,7 @@ async function leave(discard=false,to){
     document.body.classList.remove('focus')
     await showLibrary(to)
     session.guide?.dispose()
+    studio.reference?.dispose()
     session=null
     studio.release();state('')
   }finally{busy('')}
@@ -304,23 +310,28 @@ async function open(id,work=null,imported=null){
   try{
     if(!await readyToLeave())return
     let scene=imported?.scene||current
-    if(work?.scene.sha&&work.scene.sha!==current.sha)scene={...work.scene,src:'pages/'+id+'-'+work.scene.sha.slice(0,12)+'.bin'}
+    if(work?.scene.sha&&work.scene.sha!==current.sha)scene={...work.scene,src:'pages/'+(current.original||id)+'-'+work.scene.sha.slice(0,12)+'.bin'}
+    const paired=!!current.original
     if(current.guide){
-      const key=scene.sha===current.sha?current:previousGuides.find(g=>g.id===id&&g.sha===scene.sha)
+      const key=scene.sha===current.sha?current:previousGuides.find(g=>g.id===(current.original||id)&&g.sha===scene.sha)
       if(!key||scene.w!==current.w||scene.h!==current.h)throw Error('Unknown numbered page')
       scene={...scene,guide:key.guide}
     }
     const source=imported?.source||await loadSource(scene,available,true)
-    const paper=imported?.paper||await makePaper(scene,source)
+    // Paint Along starts on white paper, including the little decorative areas
+    // which are already printed in color on the numbered version.
+    const paper=imported?.paper||await makePaper(paired?{...scene,guide:null}:scene,source)
     if(work)await loadPainting(work,paper)
     const view=work?.view||imported?.view
     session?.guide?.dispose()
-    const guided=!!scene.guide
-    session={work:work||fresh(scene),source,scene,waiting:new Map(),saving:false,failure:null,pending:Promise.resolve(),pendingView:false,softInk:!!source&&view?.softInk===true}
+    studio.reference?.dispose()
+    const guided=!!scene.guide&&!paired
+    session={work:work||fresh(scene),source,scene,material:materialSettings(view),waiting:new Map(),saving:false,failure:null,pending:Promise.resolve(),pendingView:false,softInk:!!source&&view?.softInk===true}
     clearTimeout(previewTimer);state('')
     hideLibrary();$('#editor').hidden=false
     $('#title').textContent=scene.title
     $('#editor').classList.toggle('guided',guided)
+    $('#editor').classList.toggle('paired',paired)
     $('#reference').hidden=$('#guideBar').hidden=!guided
     tool=previous='marker';gradient=false;locked=!!source
     pinning=false;pinned=0;shadeBase=null
@@ -329,6 +340,12 @@ async function open(id,work=null,imported=null){
     studio.setSoftInk(session.softInk)
     // Only restore an explicit choice. Older versions auto-assigned "number".
     if(guided)session.guide=new ColorGuide(studio,scene,view?.swatch,share)
+    if(paired)new Reference(studio,scene,color=>{
+      if(studio.pointer||isBusy())return
+      if(tool==='dropper')tool='marker'
+      selectColor(color)
+      note('Color picked',900)
+    })
     beginRecording(session,studio)
     redraw()
     if(imported){
@@ -387,6 +404,9 @@ function share(){
 }
 function help(){
   panel('Make it yours','<div class="instructions">'+
+    '<p>In <b>Paint Along</b>, use the finished picture as a reference. Tap it to pick up a color or choose your own. Zoom or move the drawing to see the same detail in both pictures.</p>'+
+    '<p>Tap the <b>texture percentage</b> to layer translucent strokes or add leather, stucco or fur. For animal coats, drag a freehand brush in the direction the hair grows. Each painting remembers its settings.</p>'+
+    '<p>Tap the palette to explore <b>Pastels</b>, <b>Watercolors</b> and animal coats. Choose a dot to pick that color, or tap the palette name to start with its first color.</p>'+
     '<p>In <b>Paint by Colors</b>, tap a color below the picture. Brush inside a matching number. Each stroke stays in that shape until you lift. Tap another swatch to change colors. Find zooms to unfinished spots.</p>'+
     '<p><b>Stay in lines</b> holds your brush inside the shape where you touch down. Lift to pick another. Tap the lock to draw freely.</p>'+
     '<p><b>Pin shape</b> lets you shade one area with several strokes. Tap the shape once. Start each pass anywhere on the page, then tap Release when you’re done.</p>'+
@@ -445,6 +465,15 @@ on('#lock',()=>{
   redraw();note(locked?'Each stroke stays in one shape.':'Freehand · Draw across outlines.',1800)
 })
 on('#pin',togglePin);on('#focusPin',togglePin)
+on('#materials',()=>{
+  if(!session||studio.pointer)return
+  const color=session.guide?.selected?session.guide.color:settings.color
+  chooseMaterial(session.material,color,material=>{
+    session.material=material
+    materialButton(material)
+    if(session.work.version)planPreview()
+  })
+})
 on('#effects',()=>{
   if(studio.pointer)return
   chooseMarker(marker,settings.color,brushSize('marker'),locked,pick=>{
@@ -452,7 +481,7 @@ on('#effects',()=>{
     useTool('marker')
     if(pick.shape!=='free')note('Drag to size. Tap Marker for plain strokes.',2200)
     else if(pick.pattern!=='solid'||pick.effect!=='normal')note('Tap Marker for plain strokes.',1800)
-  })
+  },session.material)
 })
 on('#more',options);on('#share',share)
 on('#undo',()=>historyChange('undo'));on('#redo',()=>historyChange('redo'))

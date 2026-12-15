@@ -1,3 +1,11 @@
+#pairIntro{margin:-4px 0 16px}
+@media(min-width:731px) and (max-width:950px){
+  .libraryTop nav button{font-size:14px;gap:5px;padding:0}
+}
+@media(max-width:510px){
+  #library .libraryTop nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 4px}
+  #library .libraryTop nav button{justify-self:stretch;font-size:clamp(12px,3.3vw,14px);min-height:42px}
+}
 #panel.cinema{width:min(720px,94vw)}
 .film img{display:block;background:white;max-height:57svh;max-width:100%;margin:auto;border-radius:6px}
 .film small{display:block;text-align:center;margin-top:12px}

@@ -199,7 +199,14 @@ def session_test(browser,name,url):
     assert pixel(p,(.44,.25)) not in (WHITE,RED)
     assert pixel(p,(.44,.25))!=pixel(p,(.41,.4))
     p.click('#palette')
-    assert p.locator('.paletteRow').count()==8
+    assert p.locator('.paletteRow').count()==24
+    p.click('[data-palette="8"] [data-tone="#c5b9ee"]')
+    assert p.locator('#paletteName').text_content()=='Pastels'
+    assert p.locator('#swatches [data-color="#c5b9ee"]').get_attribute('aria-pressed')=='true'
+    p.click('#palette')
+    p.click('[data-palette="9"]')
+    assert p.locator('#paletteName').text_content()=='Watercolors'
+    p.click('#palette')
     p.click('[data-palette="2"]')
     p.click('button[data-tool=pencil]')
     stroke(p,(.54,.76),(.69,.46))

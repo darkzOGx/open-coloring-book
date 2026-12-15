@@ -8,11 +8,11 @@
 > 2. Turn on **Open as Web App** if offered, tap **Add**, then open the new icon while online.
 > 3. For the full offline book, tap **Library → Offline → Get all** and wait for **633 of 633 pages**.
 
-Open Coloring Book is a free, open-source coloring book and sketchpad with **633 pages**. Choose your own colors on 533 illustrations, follow the numbers on 100 more, or draw on a blank sheet. Every page and brush is unlocked. No accounts, ads, subscriptions, or analytics.
+Open Coloring Book is a free, open-source coloring book and sketchpad with **633 pages**. Color freely on every illustration. On 100 of them you can also follow the numbers or paint beside a finished reference. Start with a blank sheet to draw your own. No accounts, ads, subscriptions, or analytics.
 
 [![Hibiscus After Rain painted in coral and gold with soft outlines. Brushes are on the left and the palette is below the painting.](docs/studio.png)](https://darkzogx.github.io/open-coloring-book/)
 
-[Library](#choose-a-page) · [Painting tools](#brushes-and-color) · [Color by number](#paint-by-colors) · [The Meadow](#the-meadow) · [Gestures](#pencil-and-touch-controls) · [Offline](#paint-offline) · [Backups](#save-replay-and-share) · [Self-hosting](#run-locally)
+[Library](#choose-a-page) · [Paint Along](#paint-along) · [Painting tools](#brushes-and-color) · [Color by number](#paint-by-colors) · [The Meadow](#the-meadow) · [Gestures](#pencil-and-touch-controls) · [Offline](#paint-offline) · [Backups](#save-replay-and-share) · [Self-hosting](#run-locally)
 
 ## Choose a page
 
@@ -26,6 +26,27 @@ Tap **Library** to find another picture. Try searching for `red panda`, or choos
 - **Favorites** collects the pages you mark with a heart. **My work** keeps the paintings you've started, including separate versions of the same page.
 - **Blank page** opens a 2048 × 1536 sketchpad. Use it for a freehand drawing or to try a brush before painting a scene.
 
+## Paint Along
+
+Open **Library → Paint Along** to choose from 100 pictures. A finished reference sits beside a clean line drawing on iPad. On narrow portrait screens, the reference sits above the drawing. Zoom or move the drawing to see the same detail on both sides. Tap the reference to pick a color or use any swatch.
+
+Paint Along and Paint by Colors share one offline download. They keep separate paintings and favorites. Only your painting appears in exports and replays.
+
+![A fox painted with layered fur beside its color reference](docs/paint-along.png)
+
+## Opacity, textures and palettes
+
+Tap the **texture percentage** at the top of the studio. The preview shows how two strokes overlap. Move the slider from 0% to 100%. New strokes build up color each time you lift and start again. **Reset** returns to Smooth at 100%. Eraser and Blend work at their usual strength.
+
+Try **Leather**, **Stucco**, **Linen**, **Wood** or **Paper**. For an animal, paint a base coat, then choose a lighter or darker shade. Use **Short fur** around the face, **Long fur** down the tail and **Fine hair** for the last few strands. Drag a freehand marker, pencil or watercolor brush in the direction the coat grows. Fills and shaped strokes use a fixed grain.
+
+Tap the palette button for 24 palettes and 288 colors. Tap a dot to choose it directly. Try **Pastels**, **Watercolors**, **Warm coats** or **Cool coats**. Numbered pages keep their own matching colors. Each saved painting remembers its opacity and texture.
+
+<p align="center">
+  <img width="52%" src="docs/palettes.png" alt="The 24 color palettes">
+  <img width="42%" src="docs/paint-materials.png" alt="Long fur at 74 percent opacity">
+</p>
+
 ## Brushes and color
 
 | If you want to… | Try this |
@@ -38,13 +59,9 @@ Tap **Library** to find another picture. Try searching for `red panda`, or choos
 
 **Try the top petal in the opening image.** Choose **Fill → Gradient**. Use the color picker for deep pink (`#BA125A`) and set the second color to peach (`#FF9961`). Start inside the petal near the center of the flower and drag toward the tip. Reverse the drag to put the darker color on the outside. A single tap gives you a top-to-bottom gradient.
 
-<p align="center">
-  <img width="36%" src="docs/palettes.png" alt="Eight palettes, from Hibiscus and Sea glass to Wild berries and Graphite">
-  &nbsp;
-  <img width="46%" src="docs/shapes-and-effects.png" alt="Shapes and effects with a solid neon heart in the marker preview">
-</p>
+Hold a swatch to see five shades, with shadows on the left and highlights on the right.
 
-Choose from eight palettes of 12 colors each. Hold a swatch to see five shades, with shadows on the left and highlights on the right.
+<img width="46%" src="docs/shapes-and-effects.png" alt="Shapes and effects with a solid neon heart in the marker preview">
 
 In **Shapes & effects**, combine a line, oval, box, heart, or star with a solid, dotted, or dashed stroke. Preview **Neon** or **Highlighter**, tap **Use marker**, then drag to size the shape. Tap **Marker** to return to plain strokes.
 
@@ -99,7 +116,7 @@ The app downloads **44 starter pages** on your first visit, including one number
 
 - Choose **Download** beside a theme to save just that collection. **Ready** means all its pages are on this device.
 - **Get all** downloads the remaining pages. The full book takes about 166 MB, plus space for your paintings. You can pause and resume without starting over.
-- Use **Browse** or **Paint by Colors** on the Offline screen to see what's available locally. Before a trip, try opening a page in airplane mode.
+- Use **Browse**, **Paint Along** or **Paint by Colors** on the Offline screen to see what's available locally. Before a trip, try opening a page in airplane mode.
 
 ## Save, replay, and share
 
@@ -122,7 +139,7 @@ Open **Save & share** using the arrow at the top of the painting.
 <details>
 <summary>Opening an older Paint by Colors picture</summary>
 
-Earlier paintings and backups keep their original outlines and numbers. Open one in **My work** to use the current brushes, or choose **Options → Color again** for a separate copy with the updated drawing. Download the **Paint by Colors** pack again to use all updated pages offline.
+Earlier paintings and backups keep their original outlines and numbers. Open one in **My work** to use the current brushes, or choose **Options → Color again** for a separate copy with the updated drawing. Download the **Paint by Colors & Paint Along** pack again to use all updated pages offline.
 
 </details>
 

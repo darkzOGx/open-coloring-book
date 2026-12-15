@@ -1,4 +1,6 @@
 // Pixel coordinates are always in the original drawing. No view or DOM dependencies.
+import {textureMap,toneAt,hairBrush,isHair} from './textures.js'
+
 export const TILE=128
 export const clamp=(v,min,max)=>Math.min(max,Math.max(min,v))
 export const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))
@@ -84,6 +86,15 @@ function cost(tiles){
   return bytes
 }
 
+// Light the pigment first, then glaze over the snapshot taken at pen-down.
+// Revisiting a pixel during one stroke never multiplies its opacity.
+function glaze(data,dst,base,src,r,g,b,alpha,tone){
+  const scale=1-Math.abs(tone),light=Math.max(0,tone)*255
+  data[dst]=base[src]+(r*scale+light-base[src])*alpha
+  data[dst+1]=base[src+1]+(g*scale+light-base[src+1])*alpha
+  data[dst+2]=base[src+2]+(b*scale+light-base[src+2])*alpha
+}
+
 // A stroke keeps just the tiles it first touched. The same snapshots make cancel,
 // undo and redo exact, with no reliance on future brush implementations.
 export class Paper {
@@ -141,10 +152,17 @@ export class Paper {
       if(style.tool!=='eraser'&&style.number!==number)return false
       style={...style,color:style.guide.colors[style.number-1]}
     }
-    const s=this.active={...style,target,base:new Map(),last:p,origin:p,
+    const painting=style.tool!=='blend'&&style.tool!=='eraser'
+    const strength=painting&&Number.isFinite(style.opacity)?clamp(style.opacity/100,0,1):1
+    const shaped=style.tool==='marker'&&(isShape(style)||period(style)||style.effect==='neon'||style.effect==='highlight')
+    const hair=painting&&!shaped&&style.tool!=='fill'&&isHair(style.texture)
+    const grain=painting&&strength&&!hair?textureMap(style.texture):null
+    const s=this.active={...style,target,base:new Map(),last:p,origin:p,strength,grain,
       pigment:style.tool==='blend'?null:rgb(style.tool==='eraser'?'#ffffff':style.color)}
+    if(!strength)return true
     if(s.tool==='fill')this.fill(s)
-    else if(s.tool==='marker'&&(isShape(s)||period(s)||s.effect==='neon'||s.effect==='highlight')){
+    else if(hair)s.hair=this.comb(s)
+    else if(shaped){
       s.period=period(s)
       s.travel=0
       if(isShape(s))s.previewTiles=new Set()
@@ -156,6 +174,29 @@ export class Paper {
       this.strokeSegment(p.x,p.y,p.x,p.y)
     }else this.dab(p.x,p.y,p.force??0.5)
     return true
+  }
+  comb(s){
+    const {w,h,labels,data}=this,[r,g,b]=s.pigment
+    let tile=-1,base
+    return hairBrush(s,(x,y,alpha,tone,pressure)=>{
+      if(x<0||y<0||x>=w||y>=h)return
+      const i=y*w+x
+      if(s.target&&labels[i]!==s.target)return
+      const id=(y>>7)*this.cols+(x>>7)
+      if(tile!==id){
+        tile=id
+        base=s.base.get(id)
+        if(!base){base=this.tile(id);s.base.set(id,base)}
+      }
+      // Blend individual fibre edges within one translucent brush layer.
+      // All fibres use the same pen-down snapshot as their background.
+      const src=4*((y&127)*TILE+(x&127)),j=4*i,strength=s.strength*pressure
+      const scale=1-Math.abs(tone),light=Math.max(0,tone)*255
+      data[j]+=(base[src]+(r*scale+light-base[src])*strength-data[j])*alpha
+      data[j+1]+=(base[src+1]+(g*scale+light-base[src+1])*strength-data[j+1])*alpha
+      data[j+2]+=(base[src+2]+(b*scale+light-base[src+2])*strength-data[j+2])*alpha
+      this.mark(x,y,x+1,y+1)
+    })
   }
   // The current preview and the final stroke share original tile snapshots.
   // Rewind only the last preview, without creating any intermediate undo steps.
@@ -264,9 +305,8 @@ export class Paper {
         const falloff=Math.min(1,strength*1.31)
         const alpha=neon?falloff*falloff*falloff:strength*(highlight ? .42 : 1)
         const white=neon ? .95*clamp((strength-.82)*10,0,1) : 0
-        data[dst]=base[src]+(red+(255-red)*white-base[src])*alpha
-        data[dst+1]=base[src+1]+(green+(255-green)*white-base[src+1])*alpha
-        data[dst+2]=base[src+2]+(blue+(255-blue)*white-base[src+2])*alpha
+        glaze(data,dst,base,src,red+(255-red)*white,green+(255-green)*white,blue+(255-blue)*white,
+          alpha*s.strength,toneAt(s.grain,u,v)*(1-white))
         coverage[i]=level
       }
     }
@@ -301,26 +341,37 @@ export class Paper {
     const {runs,left,right}=s.area
     if(!runs.length)return
     const first=runs[0],last=runs[runs.length-3]
+    const composite=s.grain||s.strength<1
     const step=drag?dx/len:0,down=drag?dy/len:1/Math.max(1,last-first)
     for(let k=0;k<runs.length;k+=3){
       const y=runs[k],x0=runs[k+1],x1=runs[k+2]
       const start=drag?(x0+.5-s.origin.x)*step+(y+.5-s.origin.y)*down:(y-first)*down
-      let tile=-1
+      let tile=-1,base
       for(let x=x0,j=4*(y*w+x);x<x1;x++,j+=4){
         const t=clamp(start+(x-x0)*step,0,1)
         const R=Math.round(r+(r2-r)*t),G=Math.round(g+(g2-g)*t),B=Math.round(b+(b2-b)*t)
-        if(data[j]===R&&data[j+1]===G&&data[j+2]===B)continue
+        if(!composite&&data[j]===R&&data[j+1]===G&&data[j+2]===B)continue
         const id=(y>>7)*this.cols+(x>>7)
-        if(id!==tile){tile=id;if(!s.base.has(id))s.base.set(id,this.tile(id))}
-        data[j]=R;data[j+1]=G;data[j+2]=B
+        if(id!==tile){
+          tile=id
+          base=s.base.get(id)
+          if(!base){base=this.tile(id);s.base.set(id,base)}
+        }
+        if(composite)glaze(data,j,base,4*((y&127)*TILE+(x&127)),R,G,B,s.strength,toneAt(s.grain,x,y))
+        else{data[j]=R;data[j+1]=G;data[j+2]=B}
       }
     }
     this.mark(left,first,right,last+1)
   }
   extend(p){
     const s=this.active
-    if(!s||!Number.isFinite(p.x)||!Number.isFinite(p.y))return
+    if(!s||!s.strength||!Number.isFinite(p.x)||!Number.isFinite(p.y))return
     const a=s.last,dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy)
+    if(s.hair){
+      s.hair.move(a,p,d)
+      s.last=p
+      return
+    }
     if(s.travel!==undefined){
       if(d){
         if(s.previewTiles)this.shapePreview(s,p)
@@ -415,9 +466,7 @@ export class Paper {
           data[dst+1]+=(green-data[dst+1])*alpha
           data[dst+2]+=(blue-data[dst+2])*alpha
         }else{
-          data[dst]=base[src]+(red-base[src])*alpha
-          data[dst+1]=base[src+1]+(green-base[src+1])*alpha
-          data[dst+2]=base[src+2]+(blue-base[src+2])*alpha
+          glaze(data,dst,base,src,red,green,blue,alpha*s.strength,toneAt(s.grain,x,y))
           coverage[i]=level
         }
       }
@@ -426,6 +475,7 @@ export class Paper {
   finish(cancel=false){
     const s=this.active
     if(!s)return []
+    if(!cancel)s.hair?.tap()
     this.active=null
     const changed=[]
     for(const [id,base] of s.base){

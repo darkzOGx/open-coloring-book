@@ -57,7 +57,7 @@ function preview(canvas,style,color,size){
   ctx.putImageData(new ImageData(paper.data,w,h),0,0)
 }
 
-export function chooseMarker(style,color,size,locked,apply){
+export function chooseMarker(style,color,size,locked,apply,material){
   const pick={...style}
   const body=panel('Shapes & effects',
     '<canvas width="1024" height="256" id="sampleMarker" aria-label="Marker preview"></canvas>'+
@@ -71,7 +71,7 @@ export function chooseMarker(style,color,size,locked,apply){
     }
     const tip=pick.shape==='free'?'Draw a stroke.':'Drag to size your shape.'
     body.querySelector('#markerTip').textContent=tip+(locked?' Stay in lines keeps it within one area.':' Tap Marker to return to plain strokes.')
-    preview(body.querySelector('#sampleMarker'),pick,color,size)
+    preview(body.querySelector('#sampleMarker'),{...pick,...material},color,size)
   }
   body.onclick=e=>{
     const button=e.target.closest('button')

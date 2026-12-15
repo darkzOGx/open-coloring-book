@@ -1,0 +1,51 @@
+/* Both views share their physical dimensions and the studio transform. The
+   full artwork stays outside the editable sheet, even during pan and zoom. */
+#editor.paired #desk{
+  --rail:108px;
+  display:grid;
+  grid-template:"sample paint" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(12px,2vw,30px);
+  padding:46px calc(var(--rail) + var(--end)) 18px calc(var(--rail) + var(--start))
+}
+#editor.paired #desk :is(#model,#view){position:relative;inset:auto;min-width:0;min-height:0}
+#model,.pairCaption.sampleSide{grid-area:sample}
+#editor.paired #view,.pairCaption.paintSide{grid-area:paint}
+#model{touch-action:none}
+#model canvas{cursor:copy;inset:0 auto auto 0;border-radius:4px;box-shadow:0 1px 3px #6444272b,0 12px 35px #69431d1c}
+#model.magnified,#model.magnified+#view{overflow:hidden;border-radius:4px}
+.pairCaption{
+  align-self:start;justify-self:center;display:flex;align-items:center;gap:7px;
+  position:relative;transform:translateY(-30px);pointer-events:none;
+  color:var(--pine);font-size:14px;line-height:20px;white-space:nowrap
+}
+.pairCaption .symbol{width:17px;height:17px}
+.pairCaption span{font-size:13px;color:var(--muted);border-left:1px solid #cfc6b8;padding-left:9px;margin-left:2px}
+@media(max-width:1190px){
+  #editor.paired #desk{--rail:94px}
+}
+@media(max-aspect-ratio:1/1),(max-width:720px){
+  #editor.paired #desk{--rail:14px;padding-top:98px;padding-bottom:94px}
+}
+@media(max-width:620px){
+  #editor.paired #desk{--rail:9px;padding-top:96px;padding-bottom:82px}
+  .pairCaption{font-size:13px;gap:5px;transform:translateY(-26px)}
+  .pairCaption .symbol{width:15px;height:15px}
+  .pairCaption span{font-size:12px}
+}
+@media(max-width:600px) and (max-aspect-ratio:1/1){
+  #editor.paired #desk{grid-template:"sample" minmax(0,1fr) "paint" minmax(0,1fr) / minmax(0,1fr);gap:36px}
+}
+@media(max-height:600px) and (min-aspect-ratio:11/10){
+  #editor.paired #desk{--rail:64px;padding-top:34px;padding-bottom:8px}
+  .pairCaption span{display:none}
+}
+@media(max-height:390px),(max-width:600px) and (max-height:630px){
+  .pairCaption{display:none}
+  #editor.paired #desk{gap:10px;padding-top:68px}
+}
+@media(max-height:390px) and (min-aspect-ratio:11/10){
+  #editor.paired #desk{padding-top:8px}
+}
+body.focus #editor.paired #desk{--rail:8px;padding-top:calc(8px + var(--top));padding-bottom:calc(8px + var(--bottom));gap:10px}
+body.focus #editor.paired #desk #view{inset:auto}
+body.focus .pairCaption{display:none}

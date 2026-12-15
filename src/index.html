@@ -23,6 +23,8 @@
 <link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="library.css">
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="materials.css">
+<link rel="stylesheet" href="pair.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -32,6 +34,7 @@
       <button id="back" aria-label="Library" class="labelled"><span data-icon="library"></span><span>Library</span></button>
       <button id="effects" aria-label="Shapes &amp; effects" aria-haspopup="dialog" title="Shapes &amp; effects"></button>
       <button id="reference" aria-label="Reference and instructions" hidden><img alt=""><span>Reference</span></button>
+      <button id="materials" aria-label="Opacity and texture" aria-haspopup="dialog"><span data-icon="layers"></span><span class="finishName">Texture</span><span class="strength">100%</span></button>
     </div>
     <div class="pageTitle"><h1 id="title"></h1><button id="heart" data-icon="heart" class="heart" aria-label="Favorite"></button></div>
     <div class="actions">
@@ -41,6 +44,7 @@
     </div>
   </header>
   <div id="desk">
+    <div id="model" hidden></div>
     <div id="view" aria-label="Drawing area">
       <div class="sheet">
         <canvas class="paint" aria-label="Your colors"></canvas>
@@ -99,6 +103,7 @@
     </header>
     <nav aria-label="Library">
       <button data-tab="browse"><span data-icon="library"></span>Browse</button>
+      <button data-tab="reference"><span data-icon="pair"></span>Paint Along</button>
       <button data-tab="colors"><span data-icon="palette"></span>Paint by Colors</button>
       <button data-tab="work"><span data-icon="art"></span>My work</button>
       <button data-tab="hearts"><span data-icon="heart"></span>Favorites</button>
@@ -119,6 +124,7 @@
       </div>
     </div>
     <div id="families" role="group" aria-label="Animal collections" hidden></div>
+    <p id="pairIntro" class="intro" hidden>Choose a picture to paint beside the original. Tap the original to pick a color, or use your own palette.</p>
     <div id="difficulties" role="group" aria-label="Difficulty" hidden></div>
     <div id="cards"></div>
   </section>

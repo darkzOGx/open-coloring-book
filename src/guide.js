@@ -1,8 +1,10 @@
 import {$,note,panel} from './ui.js'
 import {icon} from './icons.js'
 import {rgb,clamp,TILE} from './paint.js'
+import {paintKey} from './pair.js'
 
-const hasPaint=(data,j)=>data[j]+data[j+1]+data[j+2]<762
+// At low opacity, a light wash can move just one channel by one step.
+const hasPaint=(data,j)=>data[j]+data[j+1]+data[j+2]<765
 
 // Rebuild from saved pixels on open, then recount only changed tiles. Brush
 // opacity varies by tool and pressure. Count visible marks, not color density.
@@ -73,14 +75,8 @@ function foreground(color){
 
 // A restored backup can be opened offline without the thumbnail cache.
 // Render its key from the same labels as the paint surface, including accents.
-function reference(studio,{guide:{cells,colors},w,h},layer,mask){
-  const {labels}=studio.p
-  const pigments=colors.map(rgb)
-  const table=[null,...cells.map(([n])=>pigments[n-1]),...pigments]
-  for(let i=0,j=0;i<labels.length;i++,j+=4){
-    const color=table[labels[i]]
-    mask.data[j]=color[0];mask.data[j+1]=color[1];mask.data[j+2]=color[2];mask.data[j+3]=255
-  }
+function reference(studio,{guide,w,h},layer,mask){
+  paintKey(studio.p,guide,mask)
   layer.getContext('2d').putImageData(mask,0,0)
   const preview=document.createElement('canvas')
   preview.width=w/2;preview.height=h/2

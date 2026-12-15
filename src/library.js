@@ -5,10 +5,7 @@ import {listWorks,removeWork,loadSource} from './storage.js'
 import {showFarm} from './farm.js'
 
 export const blank={id:'blank',title:'Blank page',w:2048,h:1536}
-export const catalog=[blank,...scenes]
-export const findScene=id=>catalog.find(s=>s.id===id)
 const featured=['FLR-01','CUB-20','FRM-09','NAT-01','SUN-02','BCH-02','LAN-01','SKY-03','PLT-02','SUB-02']
-const themes=featured.map(id=>findScene(id).theme)
 // Mix subjects on the first shelf so the range is visible before filtering.
 const highlights=[1,18,63,32,45,58,23,80,81,94]
 const position=s=>{
@@ -16,6 +13,12 @@ const position=s=>{
   return index===-1?highlights.length:index
 }
 const guided=scenes.filter(s=>s.guide).sort((a,b)=>position(a)-position(b))
+// The same offline drawing can be painted in two modes. Separate IDs keep
+// favorites, previous paintings and editable backups in the right studio.
+const references=guided.map(s=>({...s,id:s.id.replace('CLR-','REF-'),original:s.id}))
+export const catalog=[blank,...scenes,...references]
+export const findScene=id=>catalog.find(s=>s.id===id)
+const themes=featured.map(id=>findScene(id).theme)
 const packs=[...themes,'Paint by Colors']
 const cover=i=>i===themes.length?guided.find(s=>s.starter)?.image:'covers/'+featured[i]+'.webp'
 const adventures='Little Adventures'
@@ -42,14 +45,17 @@ let starterDone=false,readyOnly=false,shelfTop=0,bookOffset=0
 const networkMessage='Reconnect to download this page.'
 function card(s,work){
   const title=escapeText(s.title),action=work?'data-work="'+work.uid+'"':'data-scene="'+s.id+'"'
-  const line=work?date(work.time):(s.guide||s.theme==='Animals'||s.theme===adventures?s.group:label(s.theme))+' · '+s.level
-  const progress=s.guide&&(work||works.find(v=>v.scene.id===s.id))?.view?.progress
+  const mode=s.original?'Paint Along':s.guide?'Paint by Colors':''
+  const subject=s.guide||s.theme==='Animals'||s.theme===adventures?s.group:label(s.theme)
+  const description=tab==='hearts'&&mode?mode:s.guide&&!s.original?s.guide.colors.length+' colors':''
+  const line=work?(mode?mode+' · ':'')+date(work.time):[subject,s.level,description].filter(Boolean).join(' · ')
+  const progress=s.guide&&!s.original&&(work||works.find(v=>v.scene.id===s.id))?.view?.progress
   const badge=progress?'<span class="guideBadge">'+(progress===100?icon('check')+'Finished':Number(progress)+'%')+'</span>':''
   const preview=work?.preview||s.image
   return '<article class="card'+(s.guide?' guidedCard':'')+'"><button '+action+'><div class="proof">'+badge+
     (preview?'<img loading="lazy" decoding="async" alt="" src="'+preview+'" data-thumb="'+s.id+'">':'')+
     (!work&&!status(s)?'<span class="need" data-need="'+s.id+'" aria-label="Download">'+icon('save')+'</span>':'')+
-    '</div><h3>'+title+'</h3><small>'+line+(s.guide&&!work?' · '+s.guide.colors.length+' colors':'')+'</small></button>'+
+    '</div><h3>'+title+'</h3><small>'+line+'</small></button>'+
     (work?'<button class="workMenu" data-details="'+work.uid+'" aria-label="Painting options for '+title+'">'+icon('menu')+'</button>':heart(s.id))+'</article>'
 }
 function keepGoing(){
@@ -60,7 +66,7 @@ function keepGoing(){
 }
 function render(){
   if($('#library').hidden)return
-  const browse=tab==='browse',work=tab==='work',offline=tab==='offline',colors=tab==='colors'
+  const browse=tab==='browse',work=tab==='work',offline=tab==='offline',paired=tab==='reference',colors=tab==='colors'||paired
   const local=readyOnly||!navigator.onLine
   keepGoing()
   for(const el of $$('[data-tab]'))el.setAttribute('aria-pressed',String(tab===el.dataset.tab))
@@ -75,20 +81,21 @@ function render(){
   $('#searchBox').hidden=work||offline
   $('#levelBox').hidden=work||offline||colors
   $('#subject').hidden=$('#difficulties').hidden=!colors
+  $('#pairIntro').hidden=!paired
   for(const b of $$('[data-difficulty]'))b.setAttribute('aria-pressed',String(b.dataset.difficulty===level))
   $('#offlineOnly').hidden=!local||work||offline
   $('#offlineOnly').disabled=!navigator.onLine
   $('#offlineOnly').innerHTML='On this device'+(navigator.onLine?icon('close'):'')
   $('[data-import]').hidden=!work
-  $('#libraryTitle').textContent=showMeadow?'Around the World':browse?(theme?label(theme):'All scenes'):({colors:'Paint by Colors',hearts:'Favorites',work:'My work',offline:'Offline library'})[tab]
+  $('#libraryTitle').textContent=showMeadow?'Around the World':browse?(theme?label(theme):'All scenes'):({reference:'Paint Along',colors:'Paint by Colors',hearts:'Favorites',work:'My work',offline:'Offline library'})[tab]
   const root=$('#cards')
   root.className=offline?'downloads':''
   if(offline){
     root.innerHTML='<p class="intro">Keep pages on this device for days away from Wi-Fi. Your paintings stay on this device too. Save an editable backup before clearing website data.</p>'+
-      '<div class="offlineInfo"></div>'+packs.map((name,i)=>'<div class="pack"><img alt="" src="'+cover(i)+'"><div><h3>'+label(name)+'</h3><small data-count="'+i+'"></small></div><button data-pack="'+i+'"></button></div>').join('')
+      '<div class="offlineInfo"></div>'+packs.map((name,i)=>'<div class="pack"><img alt="" src="'+cover(i)+'"><div><h3>'+(name==='Paint by Colors'?'Paint by Colors &amp; Paint Along':label(name))+'</h3><small data-count="'+i+'"></small></div><button data-pack="'+i+'"></button></div>').join('')
     refreshOffline();return
   }
-  const source=colors?guided:tab==='hearts'?[...pages,...guided]:pages
+  const source=paired?references:colors?guided:tab==='hearts'?[...pages,...guided,...references]:pages
   const subject=$('#subject').value
   const results=work?works:source.filter(s=>
     (!level||s.level===level)&&(!subject||s.group===subject)&&
@@ -153,7 +160,7 @@ export function initLibrary(options){
     const button=e.target.closest('button')
     if(!button)return
     const d=button.dataset
-    if('tab' in d)changeTab(d.tab,readyOnly&&['browse','colors'].includes(d.tab))
+    if('tab' in d)changeTab(d.tab,readyOnly&&['browse','colors','reference'].includes(d.tab))
     if('difficulty' in d){level=d.difficulty;render()}
     if('theme' in d){
       theme=d.theme
@@ -242,14 +249,14 @@ function refreshOffline(){
   const info=$('.offlineInfo')
   if(!info.childElementCount)info.innerHTML='<div><strong></strong><small></small></div>'+
     '<button data-stop-download>Pause</button><button class="primary" data-download-all></button>'+
-    '<button data-open-ready>Browse</button><button data-open-ready="colors">Paint by Colors</button>'
+    '<button data-open-ready>Browse</button><button data-open-ready="reference">Paint Along</button><button data-open-ready="colors">Paint by Colors</button>'
   $('.offlineInfo strong').textContent=total+' of '+scenes.length+' pages'
   $('.offlineInfo small').textContent=shell?'Offline app installed':location.protocol==='https:'?'Preparing offline app…':'Waiting for offline app'
   $('[data-stop-download]').hidden=!activeDownload
   $('[data-download-all]').hidden=activeDownload||!mb||!navigator.onLine
   $('[data-download-all]').textContent='Get all · '+mb+' MB'
   $('[data-open-ready=""]').hidden=!pages.some(status)
-  $('[data-open-ready="colors"]').hidden=!guided.some(status)
+  $('[data-open-ready="reference"]').hidden=$('[data-open-ready="colors"]').hidden=!guided.some(status)
 }
 async function download(items,silent=false){
   if(activeDownload)return

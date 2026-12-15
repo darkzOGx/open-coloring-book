@@ -1,0 +1,77 @@
+/* Keep paint settings in reach with the palette, even on numbered pages. */
+#materials{flex:none;gap:6px;white-space:nowrap;font-size:14px;color:var(--pine);background:#f2efe4;border-radius:24px}
+#materials .symbol{width:20px;height:20px}
+#materials .strength{font-variant-numeric:tabular-nums}
+#materials.customized{background:var(--pine);color:var(--paper)}
+#panel.materialMenu{width:min(480px,95vw)}
+.materialMenu canvas{position:static;height:auto;border-radius:12px}
+#sampleBrush{border:1px solid var(--line);margin-bottom:15px}
+.paintSample label{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.paintSample output{color:var(--pine);font-size:16px;width:auto}
+#opacity{width:100%;display:block;margin-bottom:10px}
+.surfaces{display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.surfaces button{flex-direction:column;border-radius:15px;gap:7px;padding:5px 5px 8px;font-size:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.surfaces button[aria-pressed=true]{color:var(--pine);background:#e3f1ea;box-shadow:inset 0 0 0 2px var(--pine)}
+.surfaces canvas{border-radius:10px;pointer-events:none;box-shadow:0 0 0 1px #43321917;max-height:clamp(38px,7.9dvh,74px);object-fit:cover}
+#materialHint{max-width:185px;text-align:center}
+.materialMenu .choices{justify-content:space-between;margin-top:16px}
+#donePaint{min-width:100px}
+#resetPaint{color:var(--pine)}
+#editor .pageTitle{position:static;transform:none;flex:1;min-width:0;max-width:none;margin:0 8px}
+@media(max-width:1150px){
+  .studioStart{gap:5px;flex:none}
+}
+@media(max-width:980px){
+  #effects .compactName{display:inline}
+  #effects .fullName{display:none}
+  #materials .finishName{display:none}
+  #materials,#effects{padding:0 9px}
+}
+#panel.palettes{width:min(755px,96vw)}
+.palettes #panelContent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px}
+.palettes .paletteRow{gap:6px;padding:8px 10px}
+.paletteRow[aria-pressed=true] strong::after{content:" ✓";color:var(--pine)}
+@media(max-width:665px){
+  #panel.palettes{width:min(420px,95vw)}
+  .palettes #panelContent{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  #effects .compactName,#reference span{display:none}
+  #effects,#reference{width:44px;padding:0}
+}
+@media(max-width:650px){
+  #back{padding:0}
+  #back span:last-child{display:none}
+  .studioStart{gap:2px}
+  #editor .pageTitle{margin:0 3px}
+  #materials{padding:0 7px;gap:4px;font-size:13px}
+}
+@media(max-width:435px){
+  #materials{padding:0;width:44px;flex-direction:column;gap:0;font-size:11px}
+  #materials .symbol{width:17px;height:17px}
+}
+@media(max-width:365px){
+  .topbar .actions button{min-width:39px;padding:0}
+  .materialMenu header{padding:5px 12px}
+  .materialMenu h2{font-size:20px}
+  .surfaces{gap:6px}
+  .surfaces button{font-size:13px}
+}
+@media(max-height:720px){
+  #panel.materialMenu{max-height:96dvh}
+  #sampleBrush{margin-bottom:4px;max-height:76px;object-fit:cover}
+  #opacity,.materialMenu .choices{margin:0}
+  .surfaces button{gap:4px;padding:4px 4px 6px}
+  .materialMenu .choices{margin-top:10px}
+}
+@media(max-height:570px) and (min-width:560px){
+  #panel.materialMenu{width:min(720px,96vw);max-height:96dvh}
+  .materialMenu header{padding:4px 12px 4px 18px}
+  .materialMenu #panelContent{display:grid;grid-template-columns:1fr 1.35fr;gap:4px 16px;padding-bottom:10px;align-items:center}
+  .materialMenu .choices{grid-column:1;margin-top:0}
+  .surfaces{grid-column:2;grid-row:1/3}
+  .surfaces button{gap:4px;padding-bottom:5px}
+  #donePaint{min-width:68px;padding:0 12px}
+  #materialHint{display:none}
+  #opacity{margin:0}
+}

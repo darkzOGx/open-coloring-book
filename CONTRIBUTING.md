@@ -38,6 +38,7 @@ Each script starts a temporary loopback server and uses a disposable browser pro
 | Brushes, effects or outlines | `atelier.py` |
 | Meadow, postcard or replay | `garden.py` |
 | Numbered drawings and guided painting | `paintbook.py` |
+| Paint Along, opacity, textures, fur and separate saves | `reference.py` |
 | Offline upgrades and earlier numbered backups | `guide_upgrade.py` (requires a full Git clone) |
 | Storage failures, concurrent edits or downloads | `recovery.py` |
 | Responsive layouts and screenshots | `layout.py`, `browser.py` |
