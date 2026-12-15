@@ -21,6 +21,15 @@ def materials(p,opacity,texture,verify=False):
     p.click('#panel header [data-close]');ready(p)
 
 
+def reset_brush(p):
+    original=checksum(p)
+    p.tap('#defaultBrush');ready(p)
+    assert p.locator('#defaultBrush').is_hidden() and p.locator('#panel').is_hidden()
+    assert p.locator('button[data-tool=marker]').get_attribute('aria-pressed')=='true'
+    assert p.locator('#effects').get_attribute('aria-pressed')=='false'
+    assert checksum(p)==original
+
+
 def test_brushes(p,name):
     p.click('#new');ready(p)
     assert p.locator('#model').is_hidden()
@@ -38,6 +47,21 @@ def test_brushes(p,name):
     for v,c in zip(bytes.fromhex(pixel(p,mid)[1:]),bytes.fromhex(RED[1:])):
         assert abs(v-(255+c)/2)<=1
     half=checksum(p)
+    assert p.locator('#defaultBrush').is_hidden()  # Opacity alone keeps the plain brush.
+    for combined in (False,True):
+        if combined:materials(p,50,'leather')
+        p.click('#effects');p.click('[data-pattern=dotted]')
+        if combined:
+            p.click('[data-shape=heart]');p.click('[data-effect=neon]')
+        p.click('#applyMarker')
+        reset_brush(p)
+        materials(p,50,'smooth',verify=True)
+    # Reset adds no undo step. Repeating the gesture reproduces the original
+    # marker's color, width, opacity and unpatterned shape pixel for pixel.
+    p.click('#undo');wait_saved(p)
+    assert checksum(p)==before
+    stroke(p,a,b);wait_saved(p)
+    assert checksum(p)==half
     materials(p,0,'leather')
     p.click('button[data-tool=eraser]')
     stroke(p,(.5,.4),(.5,.6));wait_saved(p)
@@ -72,6 +96,11 @@ def test_brushes(p,name):
     p.click('#continue button');ready(p)
     materials(p,100,'stucco',verify=True)
     assert checksum(p)==samples[-1]
+    reset_brush(p)
+    p.click('#back');ready(p,'#library')
+    p.click('#continue button');ready(p)
+    materials(p,100,'smooth',verify=True)
+    assert p.locator('#defaultBrush').is_hidden() and checksum(p)==samples[-1]
     print(name,'opacity, erase, blend, leather, fur, fine hair, stucco, undo and reopen passed',flush=True)
 
 
@@ -165,6 +194,11 @@ def run(browser,name,url):
         assert checksum(p)==paper and p.locator('#undo').is_disabled()
         cdp=ctx.new_cdp_session(p) if name=='chromium' else None
         p.fill('#size','70')
+        p.click('button[data-tool=pencil]')
+        materials(p,100,'leather')
+        reset_brush(p)
+        assert p.locator('#size').input_value()=='70'
+        assert p.locator('#lock').get_attribute('aria-pressed')=='true'
         stroke(p,a,b,cdp);wait_saved(p)
         assert pixel(p,a)==colors[2] and pixel(p,b)==WHITE
         assert model_colors(p,points)==colors

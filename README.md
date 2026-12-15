@@ -48,7 +48,9 @@ For the fox, start with a smooth base coat. Pick a lighter brown and brush **Sho
   <img width="420" src="docs/paint-materials.png" alt="Opacity and texture panel showing two overlapping Long fur strokes at 74% opacity">
 </p>
 
-Try **Leather**, **Stucco**, **Linen**, **Wood** or **Paper** on other surfaces. Fills and shaped strokes use a fixed grain. Each painting remembers its settings. **Reset** restores **Smooth** at 100%. Eraser and Blend keep their usual strength.
+Try **Leather**, **Stucco**, **Linen**, **Wood** or **Paper** on other surfaces. Fills and shaped strokes use a fixed grain. Each painting remembers its settings. Eraser and Blend keep their usual strength.
+
+When you choose a texture, pattern, shape or effect, **Default brush** appears beside the percentage. Tap it once to return to a smooth, solid freehand marker. Your color, opacity and marker size stay the same. To restore full opacity too, tap **Reset** in the texture menu.
 
 ### Color palettes
 
@@ -74,7 +76,7 @@ Hold a swatch to see five shades, with shadows on the left and highlights on the
 
 <img width="46%" src="docs/shapes-and-effects.png" alt="Shapes and effects with a solid neon heart in the marker preview">
 
-In **Shapes & effects**, combine a line, oval, box, heart, or star with a solid, dotted, or dashed stroke. Preview **Neon** or **Highlighter**, tap **Use marker**, then drag to size the shape. Tap **Marker** to return to plain strokes.
+In **Shapes & effects**, combine a line, oval, box, heart, or star with a solid, dotted, or dashed stroke. Preview **Neon** or **Highlighter**, tap **Use marker**, then drag to size the shape.
 
 ## Paint by Colors
 

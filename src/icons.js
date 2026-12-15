@@ -1,5 +1,6 @@
 // Original studio glyphs. All paths use the same 24-unit drawing grid.
 const paths={
+  resetBrush:'<path d="M3 10a8 8 0 0 1 11-7M3 5v5h5M9 15l9-10c2-2 4 0 3 2L13 18M9 15c-5 0-3 5-7 5 4 2 10 2 11-2Z"/>',
   pair:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M2 16l4-5 3 3 3-4m0 6 4-5 3 3 3-4"/><circle cx="8" cy="8" r="1" fill="currentColor"/><circle cx="18" cy="8" r="1"/>',
   layers:'<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/><path d="m2 7 10-5 10 5-10 5z" fill="currentColor" opacity=".24"/>',
   library:'<path d="M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1ZM12 5v16"/>',

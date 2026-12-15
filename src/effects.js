@@ -18,6 +18,7 @@ export function markerButton(button,style){
   button.setAttribute('aria-pressed',String(active))
   button.title=active?'Shapes & effects · '+parts.join(' '):'Shapes & effects'
   button.innerHTML=icon(active?style.shape:'shapes')+'<span class="compactName">'+(active?compact:'Shapes')+'</span><span class="fullName">'+(active?long:'Shapes &amp; effects')+'</span>'
+  return active
 }
 
 function group(field,label){
@@ -70,7 +71,7 @@ export function chooseMarker(style,color,size,locked,apply,material){
       button.setAttribute('aria-pressed',String(pick[field]===button.dataset[field]))
     }
     const tip=pick.shape==='free'?'Draw a stroke.':'Drag to size your shape.'
-    body.querySelector('#markerTip').textContent=tip+(locked?' Stay in lines keeps it within one area.':' Tap Marker to return to plain strokes.')
+    body.querySelector('#markerTip').textContent=tip+(locked?' Stay in lines keeps it within one area.':' Tap Default brush to return to plain strokes.')
     preview(body.querySelector('#sampleMarker'),{...pick,...material},color,size)
   }
   body.onclick=e=>{

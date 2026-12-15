@@ -97,11 +97,16 @@ function pinUI(){
   $('#focusPin').innerHTML=icon('close')+label
   $('#view').classList.toggle('pinning',pinning)
 }
+function brushButtons(){
+  const styled=markerButton($('#effects'),tool==='marker'?marker:plainMarker)
+  if(!session)return
+  materialButton(session.material)
+  $('#defaultBrush').hidden=!styled&&session.material.texture==='smooth'
+}
 function redraw(){
   document.documentElement.style.setProperty('--pigment',session?.guide?.color||settings.color)
   $('#editor').classList.toggle('right',settings.side==='right')
-  markerButton($('#effects'),tool==='marker'?marker:plainMarker)
-  if(session)materialButton(session.material)
+  brushButtons()
   const hasInk=!!studio.p?.ink
   $('#lockPair').hidden=!hasInk
   pinUI()
@@ -412,7 +417,7 @@ function help(){
     '<p><b>Pin shape</b> lets you shade one area with several strokes. Tap the shape once. Start each pass anywhere on the page, then tap Release when you’re done.</p>'+
     '<p>Hold a swatch for five shades. Choose a shadow on the left or a highlight on the right. Tap × to return to your palette.</p>'+
     '<p><b>Blend</b> softens colors you’ve already painted. Choose <b>Soft outlines</b> in Options to tint the outlines with nearby colors.</p>'+
-    '<p><b>Shapes &amp; effects</b> combines shapes, strokes and marker effects. Tap Use marker, then drag to size the shape. Tap Marker in the tools to return to plain strokes.</p>'+
+    '<p><b>Shapes &amp; effects</b> combines shapes, strokes and marker effects. Tap Use marker, then drag to size the shape. Tap <b>Default brush</b> beside the percentage to clear textures and effects while keeping your color and opacity.</p>'+
     '<p>Tap with two fingers to undo or three to redo. Pinch to zoom or move with two fingers. Tap the percentage to fit the page. The corner button hides the controls.</p>'+
     '<p>With an Apple Pencil, Auto keeps fingers for navigation after the first pen contact. For a stylus that acts as a finger, choose Pencil & touch in Options.</p>'+
     '<p>Choose <b>Fill → Gradient</b> and set the second color. Drag in any direction to place the blend, or tap for a top-to-bottom gradient.</p>'+
@@ -465,13 +470,22 @@ on('#lock',()=>{
   redraw();note(locked?'Each stroke stays in one shape.':'Freehand · Draw across outlines.',1800)
 })
 on('#pin',togglePin);on('#focusPin',togglePin)
+function setMaterial(material){
+  session.material=material
+  if(session.work.version)planPreview()
+}
+on('#defaultBrush',()=>{
+  if(!session||studio.pointer||isBusy())return
+  marker=plainMarker
+  if(session.material.texture!=='smooth')setMaterial({...session.material,texture:'smooth'})
+  useTool('marker')
+})
 on('#materials',()=>{
   if(!session||studio.pointer)return
   const color=session.guide?.selected?session.guide.color:settings.color
   chooseMaterial(session.material,color,material=>{
-    session.material=material
-    materialButton(material)
-    if(session.work.version)planPreview()
+    setMaterial(material)
+    brushButtons()
   })
 })
 on('#effects',()=>{
@@ -479,8 +493,7 @@ on('#effects',()=>{
   chooseMarker(marker,settings.color,brushSize('marker'),locked,pick=>{
     marker=pick
     useTool('marker')
-    if(pick.shape!=='free')note('Drag to size. Tap Marker for plain strokes.',2200)
-    else if(pick.pattern!=='solid'||pick.effect!=='normal')note('Tap Marker for plain strokes.',1800)
+    if(pick.shape!=='free')note('Drag to size the shape.',1800)
   },session.material)
 })
 on('#more',options);on('#share',share)
