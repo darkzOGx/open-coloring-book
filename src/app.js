@@ -360,6 +360,7 @@ async function open(id,work=null,imported=null){
     }
     if(!work&&!imported&&id!=='blank'&&!available.has(scene.sha))note('Local storage is unavailable. Export before closing.',5000)
     if(!work&&!source)note('A blank page for anything you imagine.')
+    if(!work&&scene.areas&&scene.brief&&available.has(scene.sha))note(scene.brief,3400)
     if(guided&&!session.guide.selected&&!session.guide.state.complete){
       note('Tap a color below, then brush inside its matching numbers.',3500)
     }

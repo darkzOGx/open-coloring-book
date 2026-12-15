@@ -11,7 +11,7 @@ const entries=Object.entries(read('art/files.json'))
 const metrics=read('art/metrics.json')
 const rules=read('tools/checks.json')
 
-test('All 533 free-painting pages have distinct drawings and titles',()=>{
+test('All 533 Browse pages have distinct drawings and titles',()=>{
   const themes=['NAT','LAN','SKY','SUB','PLT','FLR','BCH','SUN']
   const target=themes.flatMap(t=>Array.from({length:40},(_,i)=>t+'-'+String(i+1).padStart(2,'0')))
   const counts={CUB:30,DOG:25,CAT:25,WLD:25,SAF:20,HRS:20,SEA:20,BRD:15,ICE:10,VIL:10,TRP:4,FRM:9}

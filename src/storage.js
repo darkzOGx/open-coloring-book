@@ -182,8 +182,9 @@ export async function unpackBackup(file,catalog){
   if(end>3000||end>data.byteLength)throw Error('Invalid file header')
   const header=JSON.parse(new TextDecoder().decode(data.slice(4,end)))
   const {w,h,id,sha}=header.scene
-  if(header.format!==magic||![2048,1536].includes(w)||h!==1536||!Number.isInteger(header.source)||header.source<0||header.source>3000000)throw Error('Unknown page format')
   const item=catalog.find(row=>row.id===id)
+  const validSize=item?.theme==='Expert'?w===item.w&&h===item.h:[2048,1536].includes(w)&&h===1536
+  if(header.format!==magic||!validSize||!Number.isInteger(header.source)||header.source<0||header.source>3000000)throw Error('Unknown page format')
   if(!item||((id==='blank')!==(!header.source)))throw Error('Unknown drawing')
   const source=header.source?data.slice(end,end+header.source):null
   if(source&&await digest(source)!==sha)throw Error('Damaged outlines')

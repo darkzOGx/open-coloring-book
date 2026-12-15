@@ -22,6 +22,7 @@ function inspect(dir){
 inspect('')
 const records=load('art/files.json'),titles=load('art/titles.json')
 const guides=load('art/paintbook.json').filter(Boolean)
+const expert=load('art/expert.json')
 const digest=data=>createHash('sha256').update(data).digest('hex')
 const core={},scenes=[],ids=new Set()
 function write(name,data,shell=true){
@@ -31,7 +32,7 @@ function write(name,data,shell=true){
   writeFileSync(path,data)
   if(shell)core[name]=digest(data)
 }
-function addPage(entry,{id,title,theme,group,level,brief,guide,starter}){
+function addPage(entry,{id,title,theme,group,level,brief,guide,areas,starter}){
   if(!/^[A-Z]{3}-\d{2,3}$/.test(id)||ids.has(id)||!entry||!title||!theme||!group)throw Error('Missing or duplicate page '+id)
   ids.add(id)
   const {sha,thumb,w,h,bytes}=entry
@@ -40,9 +41,9 @@ function addPage(entry,{id,title,theme,group,level,brief,guide,starter}){
   if(digest(binary)!==sha||digest(preview).slice(0,12)!==thumb||bytes!==binary.length||inflateSync(binary).length!==w*h*3)throw Error('Invalid page '+id)
   const image='pages/'+id+'-'+thumb+'.webp',src='pages/'+id+'-'+sha.slice(0,12)+'.bin'
   const first=['FLR-01','SUN-02','SKY-03'].includes(id)||!!(guide&&starter)
-  write(image,preview,first)
+  write(image,preview,first||id==='EXP-01')
   write(src,binary,first)
-  scenes.push({id,title,theme,group,level,brief,guide,w,h,sha,bytes,src,image,previewBytes:preview.length,starter})
+  scenes.push({id,title,theme,group,level,brief,guide,areas,w,h,sha,bytes,src,image,previewBytes:preview.length,starter})
 }
 let theme,group
 for(const line of readFileSync('docs/scene-book.md','utf8').split(/\r?\n/)){
@@ -54,11 +55,15 @@ for(const line of readFileSync('docs/scene-book.md','utf8').split(/\r?\n/)){
   const starter=theme==='Little Adventures'||(theme==='Animals'?['CUB-20','CAT-01','DOG-01'].includes(id):Number(id.slice(-2))<=3)
   addPage(entry,{id,title:titles[id],theme,group,level,brief,starter})
 }
+for(const page of expert){
+  const starter=['EXP-01','EXP-17','EXP-39','EXP-41'].includes(page.id)
+  addPage(page,{...page,theme:'Expert',level:'Expert',starter})
+}
 for(const page of guides){
   const starter=['CLR-001','CLR-022','CLR-031','CLR-096'].includes(page.id)
   addPage(page,{...page,theme:'Paint by Colors',starter})
 }
-if(guides.length!==100||scenes.length!==633||new Set(scenes.map(s=>s.title.toLowerCase())).size!==scenes.length)throw Error('Incomplete scene book or duplicate title')
+if(guides.length!==100||expert.length!==50||scenes.length!==683||new Set(scenes.map(s=>s.title.toLowerCase())).size!==scenes.length)throw Error('Incomplete scene book or duplicate title')
 write('catalog.js','export const scenes='+JSON.stringify(scenes)+'\n')
 // Older paintings carry their own ink and region maps. Cache just their
 // numbered keys so they can be reopened offline without a second download.

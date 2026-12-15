@@ -136,7 +136,7 @@ def disconnected_test(browser):
     with server() as temporary:
         p=open_book(ctx,temporary,errors)
         until(p,'!!navigator.serviceWorker.controller',timeout=TIMEOUT)
-        count_art(p,44)
+        count_art(p,48)
         stroke(p,LEFT,RIGHT)
         wait_saved(p)
         initial=checksum(p)
@@ -270,7 +270,7 @@ def session_test(browser,name,url):
     ready(p)
     assert checksum(p)==original
     p.click('#back');ready(p,'#library')
-    count_art(p,44)
+    count_art(p,48)
     p.click('[data-tab=offline]')
     p.wait_for_selector('[data-download-all]')
     print(name,'starter book saved, offline restart',flush=True)
@@ -310,7 +310,7 @@ def session_test(browser,name,url):
     with server() as fresh:
         p=open_book(ctx,fresh,errors)
         until(p,'!!navigator.serviceWorker?.controller',timeout=TIMEOUT)
-        count_art(p,44)
+        count_art(p,48)
         p.click('#back');ready(p,'#library')
         p.click('[data-tab=work]')
     if name!='webkit':ctx.set_offline(True)

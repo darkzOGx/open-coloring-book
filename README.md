@@ -6,13 +6,13 @@
 >
 > 1. Open the link in **Safari** and tap **Share → Add to Home Screen**.
 > 2. Turn on **Open as Web App** if offered, tap **Add**, then open the new icon while online.
-> 3. For the full offline book, tap **Library → Offline → Get all** and wait for **633 of 633 pages**.
+> 3. For the full offline book, tap **Library → Offline → Get all** and wait for **683 of 683 pages**.
 
-Open Coloring Book is a free, open-source coloring book and sketchpad with **633 pages**. Color freely on every illustration. On 100 of them you can also follow the numbers or paint beside a finished reference. Start with a blank sheet to draw your own. No accounts, ads, subscriptions, or analytics.
+Open Coloring Book is a free, open-source coloring book and sketchpad with **683 pages**. Color freely on every illustration. On 100 of them you can also follow the numbers or paint beside a finished reference. Start with a blank sheet to draw your own. No accounts, ads, subscriptions, or analytics.
 
 [![Hibiscus After Rain painted in coral and gold with soft outlines. Brushes are on the left and the palette is below the painting.](docs/studio.png)](https://darkzogx.github.io/open-coloring-book/)
 
-[Library](#choose-a-page) · [Paint Along](#paint-along) · [Painting tools](#brushes-and-color) · [Color by number](#paint-by-colors) · [The Meadow](#the-meadow) · [Gestures](#pencil-and-touch-controls) · [Offline](#paint-offline) · [Backups](#save-replay-and-share) · [Self-hosting](#run-locally)
+[Library](#choose-a-page) · [Expert](#expert) · [Paint Along](#paint-along) · [Painting tools](#brushes-and-color) · [Color by number](#paint-by-colors) · [The Meadow](#the-meadow) · [Gestures](#pencil-and-touch-controls) · [Offline](#paint-offline) · [Backups](#save-replay-and-share) · [Self-hosting](#run-locally)
 
 ## Choose a page
 
@@ -25,6 +25,18 @@ Tap **Library** to find another picture. Try searching for `red panda`, or choos
 - **Browse** has 200 animal drawings, 13 Little Adventures, and 40 pages each of flowers, plants, nature, landscapes, beaches, sunsets, skylines, and neighborhoods.
 - **Favorites** collects the pages you mark with a heart. **My work** keeps the paintings you've started, including separate versions of the same page.
 - **Blank page** opens a 2048 × 1536 sketchpad. Use it for a freehand drawing or to try a brush before painting a scene.
+
+## Expert
+
+In **Library → Expert**, choose from 15 patterns, 15 kaleidoscopes and 20 busy scenes. Pick your own colors. Pinch to zoom in, then use **Pin shape** to shade a small area over several strokes. The counts on the cards leave out tiny decorative spaces, which you can still color.
+
+![The Expert collection with colorful previews and filters for patterns, scenes and kaleidoscopes](docs/expert.png)
+
+Try *A Concert in Clover Park* and look for the cat. There’s one in every town scene. A little striped snail hides in each wildlife drawing.
+
+![A Concert in Clover Park ready to paint, with musicians, picnickers and a hidden cat](docs/expert-scene.png)
+
+Four Expert drawings are included in the starter download. To take all 50 offline, open **Library → Offline** and tap **Download** beside **Expert**. For numbered drawings, use the **Expert** difficulty in **Paint by Colors**.
 
 ## New in version 1.1
 
@@ -123,12 +135,12 @@ With a mouse, use **+** and **−** to zoom and the hand tool to pan. The corner
 
 ## Paint offline
 
-The app downloads **44 starter pages** on your first visit, including one numbered drawing at each difficulty. In **Library → Offline**, look for **Offline app installed** and check the page count before disconnecting.
+The app downloads **48 starter pages** on your first visit, including one numbered drawing at each difficulty. In **Library → Offline**, look for **Offline app installed** and check the page count before disconnecting.
 
-![Offline library with 44 pages saved, the Get all button and individual theme downloads.](docs/offline.png)
+![Offline library with 48 pages saved, the Get all button and individual theme downloads.](docs/offline.png)
 
 - Choose **Download** beside a theme to save just that collection. **Ready** means all its pages are on this device.
-- **Get all** downloads the remaining pages. The full book takes about 166 MB, plus space for your paintings. You can pause and resume without starting over.
+- **Get all** downloads the remaining pages. The full book takes about 195 MB, plus space for your paintings. You can pause and resume without starting over.
 - Use **Browse**, **Paint Along** or **Paint by Colors** on the Offline screen to see what's available locally. Before a trip, try opening a page in airplane mode.
 
 ## Save, replay, and share

@@ -19,8 +19,10 @@ const references=guided.map(s=>({...s,id:s.id.replace('CLR-','REF-'),original:s.
 export const catalog=[blank,...scenes,...references]
 export const findScene=id=>catalog.find(s=>s.id===id)
 const themes=featured.map(id=>findScene(id).theme)
-const packs=[...themes,'Paint by Colors']
-const cover=i=>i===themes.length?guided.find(s=>s.starter)?.image:'covers/'+featured[i]+'.webp'
+const expert=scenes.filter(s=>s.theme==='Expert').sort((a,b)=>Number(b.starter)-Number(a.starter))
+const collections=[...new Set(expert.map(s=>s.group))]
+const packs=[...themes,'Paint by Colors','Expert']
+const cover=i=>featured[i]?'covers/'+featured[i]+'.webp':scenes.find(s=>s.theme===packs[i]&&s.starter).image
 const adventures='Little Adventures'
 const label=theme=>theme==='Suburban neighborhoods'?'Neighborhoods':theme
 const favorites=new Set(pref('favorites',[]))
@@ -30,7 +32,7 @@ export function toggleFavorite(id){
   remember('favorites',[...favorites])
   for(const el of document.querySelectorAll('[data-heart="'+id+'"]'))el.setAttribute('aria-pressed',String(favorites.has(id)))
 }
-const pages=scenes.filter(s=>!s.guide).sort((a,b)=>{
+const pages=scenes.filter(s=>!s.guide&&s.theme!=='Expert').sort((a,b)=>{
   const order=s=>featured.includes(s.id)?featured.indexOf(s.id):100+parseInt(s.id.slice(-2))*themes.length+themes.indexOf(s.theme)
   return order(a)-order(b)
 })
@@ -45,14 +47,14 @@ let starterDone=false,readyOnly=false,shelfTop=0,bookOffset=0
 const networkMessage='Reconnect to download this page.'
 function card(s,work){
   const title=escapeText(s.title),action=work?'data-work="'+work.uid+'"':'data-scene="'+s.id+'"'
-  const mode=s.original?'Paint Along':s.guide?'Paint by Colors':''
-  const subject=s.guide||s.theme==='Animals'||s.theme===adventures?s.group:label(s.theme)
+  const mode=s.original?'Paint Along':s.guide?'Paint by Colors':s.areas?'Expert':''
+  const subject=s.guide||s.areas||s.theme==='Animals'||s.theme===adventures?s.group:label(s.theme)
   const description=tab==='hearts'&&mode?mode:s.guide&&!s.original?s.guide.colors.length+' colors':''
-  const line=work?(mode?mode+' · ':'')+date(work.time):[subject,s.level,description].filter(Boolean).join(' · ')
+  const line=work?(mode?mode+' · ':'')+date(work.time):[subject,s.areas?s.areas+'+ areas':s.level,description].filter(Boolean).join(' · ')
   const progress=s.guide&&!s.original&&(work||works.find(v=>v.scene.id===s.id))?.view?.progress
   const badge=progress?'<span class="guideBadge">'+(progress===100?icon('check')+'Finished':Number(progress)+'%')+'</span>':''
   const preview=work?.preview||s.image
-  return '<article class="card'+(s.guide?' guidedCard':'')+'"><button '+action+'><div class="proof">'+badge+
+  return '<article class="card'+(s.guide||s.areas?' squareCard':'')+'"><button '+action+'><div class="proof">'+badge+
     (preview?'<img loading="lazy" decoding="async" alt="" src="'+preview+'" data-thumb="'+s.id+'">':'')+
     (!work&&!status(s)?'<span class="need" data-need="'+s.id+'" aria-label="Download">'+icon('save')+'</span>':'')+
     '</div><h3>'+title+'</h3><small>'+line+'</small></button>'+
@@ -67,6 +69,7 @@ function keepGoing(){
 function render(){
   if($('#library').hidden)return
   const browse=tab==='browse',work=tab==='work',offline=tab==='offline',paired=tab==='reference',colors=tab==='colors'||paired
+  const detailed=tab==='expert'
   const local=readyOnly||!navigator.onLine
   keepGoing()
   for(const el of $$('[data-tab]'))el.setAttribute('aria-pressed',String(tab===el.dataset.tab))
@@ -77,9 +80,11 @@ function render(){
   if(showMeadow)showFarm(farm,works,available,findScene)
   else farm.replaceChildren()
   $('#families').hidden=theme!=='Animals'
+  $('#expertKinds').hidden=!detailed
+  for(const b of $$('[data-kind]'))b.setAttribute('aria-pressed',String(b.dataset.kind===family))
   for(const b of $$('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===family))
   $('#searchBox').hidden=work||offline
-  $('#levelBox').hidden=work||offline||colors
+  $('#levelBox').hidden=work||offline||colors||detailed
   $('#subject').hidden=$('#difficulties').hidden=!colors
   $('#pairIntro').hidden=!paired
   for(const b of $$('[data-difficulty]'))b.setAttribute('aria-pressed',String(b.dataset.difficulty===level))
@@ -87,7 +92,7 @@ function render(){
   $('#offlineOnly').disabled=!navigator.onLine
   $('#offlineOnly').innerHTML='On this device'+(navigator.onLine?icon('close'):'')
   $('[data-import]').hidden=!work
-  $('#libraryTitle').textContent=showMeadow?'Around the World':browse?(theme?label(theme):'All scenes'):({reference:'Paint Along',colors:'Paint by Colors',hearts:'Favorites',work:'My work',offline:'Offline library'})[tab]
+  $('#libraryTitle').textContent=showMeadow?'Around the World':browse?(theme?label(theme):'All scenes'):({expert:'Expert',reference:'Paint Along',colors:'Paint by Colors',hearts:'Favorites',work:'My work',offline:'Offline library'})[tab]
   const root=$('#cards')
   root.className=offline?'downloads':''
   if(offline){
@@ -95,14 +100,14 @@ function render(){
       '<div class="offlineInfo"></div>'+packs.map((name,i)=>'<div class="pack"><img alt="" src="'+cover(i)+'"><div><h3>'+(name==='Paint by Colors'?'Paint by Colors &amp; Paint Along':label(name))+'</h3><small data-count="'+i+'"></small></div><button data-pack="'+i+'"></button></div>').join('')
     refreshOffline();return
   }
-  const source=paired?references:colors?guided:tab==='hearts'?[...pages,...guided,...references]:pages
+  const source=detailed?expert:paired?references:colors?guided:tab==='hearts'?[...pages,...expert,...guided,...references]:pages
   const subject=$('#subject').value
   const results=work?works:source.filter(s=>
     (!level||s.level===level)&&(!subject||s.group===subject)&&
     (!local||status(s))&&(tab!=='hearts'||favorite(s.id))&&(!theme||s.theme===theme)&&(!detail||s.level===detail)&&
     (!family||s.group===family)&&(!showMeadow||!s.id.startsWith('FRM-'))&&
     (!query||[s.title,s.brief,s.theme,s.group].join(' ').toLowerCase().includes(query)))
-  const filtered=query||detail||level||subject
+  const filtered=query||detail||level||subject||family
   root.innerHTML=results.map(entry=>work?card(findScene(entry.scene.id),entry):card(entry)).join('')||
     '<div class="empty">'+icon(work?'art':tab==='hearts'?'heart':'search')+'<h3>'+
     (work?'Your paintings will appear here':filtered?'No matching scenes':local?'No pages saved here yet':'Tap a heart to save a favorite')+'</h3>'+
@@ -165,6 +170,7 @@ export function initLibrary(options){
   callbacks=options
   for(const group of [...new Set(guided.map(s=>s.group))].sort())$('#subject').add(new Option(group,group))
   $('#subject').onchange=render
+  $('#expertKinds').innerHTML=['',...collections].map(kind=>'<button data-kind="'+kind+'">'+(kind||'All')+'</button>').join('')
   $('#difficulties').innerHTML=['','Easy','Medium','Hard','Expert'].map(d=>'<button data-difficulty="'+d+'">'+(d||'All levels')+'</button>').join('')
   const groups=[...new Set(scenes.filter(s=>s.theme==='Animals').map(s=>s.group))]
   $('#families').innerHTML=['',...groups].map(name=>'<button data-family="'+name+'">'+(name||'All animals')+'</button>').join('')
@@ -190,7 +196,8 @@ export function initLibrary(options){
     const button=e.target.closest('button')
     if(!button)return
     const d=button.dataset
-    if('tab' in d)changeTab(d.tab,readyOnly&&['browse','colors','reference'].includes(d.tab))
+    if('tab' in d)changeTab(d.tab,readyOnly&&['browse','colors','reference','expert'].includes(d.tab))
+    if('kind' in d){family=d.kind;render()}
     if('difficulty' in d){level=d.difficulty;render()}
     if('theme' in d){
       theme=d.theme
@@ -279,13 +286,14 @@ function refreshOffline(){
   const info=$('.offlineInfo')
   if(!info.childElementCount)info.innerHTML='<div><strong></strong><small></small></div>'+
     '<button data-stop-download>Pause</button><button class="primary" data-download-all></button>'+
-    '<button data-open-ready>Browse</button><button data-open-ready="reference">Paint Along</button><button data-open-ready="colors">Paint by Colors</button>'
+    '<button data-open-ready>Browse</button><button data-open-ready="reference">Paint Along</button><button data-open-ready="colors">Paint by Colors</button><button data-open-ready="expert">Expert</button>'
   $('.offlineInfo strong').textContent=total+' of '+scenes.length+' pages'
   $('.offlineInfo small').textContent=shell?'Offline app installed':location.protocol==='https:'?'Preparing offline app…':'Waiting for offline app'
   $('[data-stop-download]').hidden=!activeDownload
   $('[data-download-all]').hidden=activeDownload||!mb||!navigator.onLine
   $('[data-download-all]').textContent='Get all · '+mb+' MB'
   $('[data-open-ready=""]').hidden=!pages.some(status)
+  $('[data-open-ready="expert"]').hidden=!expert.some(status)
   $('[data-open-ready="reference"]').hidden=$('[data-open-ready="colors"]').hidden=!guided.some(status)
 }
 async function download(items,silent=false){

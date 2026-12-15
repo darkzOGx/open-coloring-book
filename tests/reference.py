@@ -146,7 +146,7 @@ def run(browser,name,url):
     try:
         p=open_book(ctx,url,errors)
         p.click('#back');ready(p,'#library')
-        count_art(p,44)
+        count_art(p,48)
         open_news(p)
         p.click('#tryAlong')
         assert p.locator('#panel').is_hidden()

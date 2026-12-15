@@ -109,7 +109,7 @@ def run(b,name,url):
     p.click('#back');ready(p,'#library')
     p.click('[data-tab=colors]')
     assert p.locator('.card').count()==100
-    count_art(p,44)
+    count_art(p,48)
     shot(p,name+'-grid')
     issues=layouts(p,name,'shelf')
     for level in ('Easy','Medium','Hard','Expert'):

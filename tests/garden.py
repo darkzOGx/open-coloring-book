@@ -49,7 +49,7 @@ def check(name,b,url):
     errors=[]
     ctx=b.new_context(**IPAD)
     p=open_book(ctx,url,errors)
-    count_art(p,44)
+    count_art(p,48)
     p.click('#back');ready(p,'#library')
     assert p.locator('.card').count()==533
     p.click('[data-theme="Animals"]')

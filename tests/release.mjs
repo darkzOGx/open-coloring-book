@@ -28,8 +28,12 @@ assert.match(get('index.html').toString(),/<meta name="referrer" content="no-ref
 for(const file of ['index.html','catalog.js','guide-history.js','paints.webmanifest','farm/meadow.svg']){
   assert.ok(Object.hasOwn(shell,file),file+' is missing from the offline app')
 }
-assert.equal(scenes.length,633)
-assert.equal(scenes.filter(s=>s.starter).length,44)
+assert.equal(scenes.length,683)
+const expert=scenes.filter(s=>s.theme==='Expert')
+assert.equal(expert.length,50)
+assert.equal(expert.filter(s=>s.starter).length,4)
+assert.ok(expert.every(s=>s.w===2048&&s.h===2048&&s.areas>=290&&!s.guide))
+assert.equal(scenes.filter(s=>s.starter).length,48)
 assert.equal(scenes.filter(s=>s.guide).length,100)
 assert.deepEqual(previousGuides,JSON.parse(readFileSync('art/guide-v1.json')))
 assert.deepEqual(previousGuides.map(s=>s.id),scenes.filter(s=>s.guide).map(s=>s.id))

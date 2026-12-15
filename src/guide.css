@@ -1,11 +1,14 @@
 /* The book keeps the same tabs, search and favorites as the regular library. */
-#difficulties{display:flex;gap:7px;padding-bottom:20px}
-#difficulties button{border:1px solid var(--line);border-radius:25px;background:var(--paper);color:var(--pine);padding:0 18px}
-#difficulties button[aria-pressed=true]{background:var(--pine);color:var(--paper);border-color:var(--pine)}
+:is(#difficulties,#expertKinds){display:flex;gap:7px;padding-bottom:20px}
+:is(#difficulties,#expertKinds) button{border:1px solid var(--line);border-radius:25px;background:var(--paper);color:var(--pine);padding:0 18px}
+:is(#difficulties,#expertKinds) button[aria-pressed=true]{background:var(--pine);color:var(--paper);border-color:var(--pine)}
 #subject{padding-right:6px}
-.guidedCard .proof{padding:0;aspect-ratio:1}
-.guidedCard .proof img{object-fit:cover}
-.guidedCard .need{background:#fffdf8eb}
+.squareCard .proof{padding:0;aspect-ratio:1}
+.squareCard .proof img{object-fit:cover}
+.squareCard .need{background:#fffdf8eb}
+#expertKinds:not([hidden])+#cards h3{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+#expertKinds:not([hidden])+#cards .card>button:first-child{height:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:0}
+#expertKinds:not([hidden])+#cards small{margin-top:auto;padding-top:4px}
 .guideBadge{position:absolute;left:10px;bottom:10px;display:flex;gap:4px;align-items:center;border-radius:22px;background:var(--paper);color:var(--pine);padding:6px 11px;font-size:13px;z-index:1;box-shadow:var(--shadow)}
 .guideBadge .symbol{width:16px;height:16px}
 #editor.guided :is(#effects,#colorBar,#lockPair,#toolHint,button[data-tool=blend],button[data-tool=fill],button[data-tool=dropper]){display:none}
@@ -54,10 +57,10 @@
   .libraryTop nav .symbol{display:none}
   #reference{width:44px;padding:0}
   #reference span{display:none}
-  #difficulties{gap:4px}
-  #difficulties button{font-size:13px;flex:auto;padding:0 6px}
+  :is(#difficulties,#expertKinds){gap:4px}
+  :is(#difficulties,#expertKinds) button{font-size:13px;flex:auto;padding:0 6px}
   #subject{font-size:14px;max-width:50%}
-  .guidedCard small{font-size:12px;overflow-wrap:anywhere}
+  .squareCard small{font-size:12px;overflow-wrap:anywhere}
 }
 @media(max-width:620px){
   #editor.guided :is(.sizeDot,.guideProgress small){display:none}
@@ -83,6 +86,6 @@
   #editor.guided footer{padding-top:2px;padding-bottom:calc(2px + var(--bottom))}
 }
 @media(max-width:370px){
-  #difficulties button{font-size:12px;padding:0 4px}
+  :is(#difficulties,#expertKinds) button{font-size:12px;padding:0 4px}
   #reference{min-width:36px;width:36px}
 }

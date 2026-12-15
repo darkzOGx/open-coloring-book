@@ -14,7 +14,7 @@ with server() as url,sync_playwright() as pw,TemporaryDirectory(dir=WORK) as pro
     try:
         p=open_book(ctx,url,errors)
         until(p,'!!navigator.serviceWorker.controller',timeout=TIMEOUT)
-        count_art(p,44)
+        count_art(p,48)
         session=ctx.new_cdp_session(p)
         response=session.send('Page.getAppManifest')
         assert not response.get('errors'),response.get('errors')

@@ -62,7 +62,11 @@ def inspect(path, data):
         check_image(data, suffix == '.png')
     elif suffix == '.bin':
         stream = zlib.decompressobj()
-        stream.decompress(data, 2048*1536*3+1)
+        expert = re.fullmatch(r'EXP-\d{2}(?:-[a-f0-9]{12})?\.bin', Path(path).name)
+        limit = 2048 * (2048 if expert else 1536) * 3
+        raw = stream.decompress(data, limit+1)
+        if len(raw) > limit or (expert and len(raw) != limit):
+            raise ValueError('unexpected page dimensions')
         if not stream.eof or stream.unused_data:
             raise ValueError('invalid or appended page data')
     elif suffix == '.woff2':
