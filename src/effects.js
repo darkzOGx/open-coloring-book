@@ -4,7 +4,7 @@ import {closePanel,panel} from './ui.js'
 import {isWeather} from './weather.js'
 
 export const plainMarker=Object.freeze({shape:'free',pattern:'solid',effect:'normal'})
-const options={
+export const options={
   shape:{free:'Free',line:'Line',ellipse:'Oval',rect:'Box',heart:'Heart',star:'Star'},
   pattern:{solid:'Solid',dotted:'Dotted',dashed:'Dashed'},
   effect:{normal:'Regular',neon:'Neon',highlight:'Highlighter',

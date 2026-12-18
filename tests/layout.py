@@ -24,6 +24,15 @@ def inspect(p,section):
       if(section==='fill'){
         for(const sel of ['#lock','#fillOptions','#endColor','#palette','#custom','#swatches'])bounds(sel)
       }
+      if(section==='detail'){
+        for(const key of ['#detailTool','#recipes','#detailZoom','#detailUndo','#detailNext','#detailSide','#detailClose','#detailPad'])bounds(key)
+        const r=bounds('#detail'),pad=bounds('#detailPad')
+        if(pad.width<240||pad.height<72)errors.push('unusable close-up')
+        for(const key of ['#tools','#navTools','.history','footer']){
+          const t=bounds(key)
+          if(!(t.right<=r.left+2||t.left>=r.right-2||t.bottom<=r.top+2||t.top>=r.bottom-2))errors.push('close-up overlaps '+key)
+        }
+      }
       if(section==='gradient'||section==='blend'){
         const controls=section==='blend'?['#size','#intensity','#blendStrength output']:['#gradientStart','#gradientEnd','#reverseGradient']
         for(const sel of ['#lock','#pin','#palette','#shades','#custom','#swatches',...controls])bounds(sel)
@@ -42,10 +51,13 @@ def run(b,name,url):
     ctx=b.new_context(**{**IPAD,'device_scale_factor':1})
     p=open_book(ctx,url,errors)
     p.evaluate('document.fonts.ready')
-    sections=['studio','fill','gradient','blend','library']
+    sections=['studio','fill','gradient','blend','detail','library']
     for section in sections:
         if section=='fill':p.click('button[data-tool=fill]');p.click('#blend')
         if section in ['gradient','blend']:p.click(f'button[data-tool={section}]')
+        if section=='detail':
+            p.set_viewport_size(IPAD['viewport']);ready(p)
+            p.click('#detailTool')
         if section=='library':p.click('#back');ready(p,'#library')
         for w,h in sizes:
             p.set_viewport_size(dict(width=w,height=h))

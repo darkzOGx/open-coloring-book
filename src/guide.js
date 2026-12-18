@@ -185,6 +185,7 @@ export class ColorGuide{
     const index=(choices.indexOf(this.found)+1)%choices.length
     this.found=choices[index]
     const {x,y,r}=this.coverage.spot(cells.indexOf(this.found)+1),studio=this.studio
+    if(studio.detail?.center){studio.detail.open({x,y});return}
     studio.zoom=clamp(48/(studio.fit*r),1.8,8)
     studio.dx=(w/2-x)*studio.fit*studio.zoom
     studio.dy=(h/2-y)*studio.fit*studio.zoom
@@ -219,7 +220,11 @@ export class ColorGuide{
       label.hidden=!todo[i]
       label.classList.toggle('match',selected===cells[i][0])
     })
-    if(!remaining[selected]){this.ctx.clearRect(0,0,w,w);return}
+    if(!remaining[selected]){
+      this.ctx.clearRect(0,0,w,w)
+      this.studio.detail?.draw()
+      return
+    }
     this.labels.style.setProperty('--tone',color)
     this.labels.style.setProperty('--text',foreground(color))
     // A single transient mask, under the immutable ink and outside all
@@ -238,5 +243,6 @@ export class ColorGuide{
       pixels[j+3]=stripe?120:58
     }
     this.ctx.putImageData(this.mask,0,0)
+    this.studio.detail?.draw()
   }
 }

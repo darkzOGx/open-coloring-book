@@ -509,14 +509,15 @@ export class Paper {
       else if(different){changed.push(id);s.base.set(id,packTile(base))}
       else s.base.delete(id)
     }
-    if(changed.length){
-      for(const group of this.future)this.cost-=cost(group)
-      this.future=[]
-      this.pushHistory(this.past,s.base)
-    }
+    if(changed.length)this.record(s.base)
     return changed
   }
   cancel(){this.finish(true)}
+  record(tiles){
+    for(const group of this.future)this.cost-=cost(group)
+    this.future=[]
+    this.pushHistory(this.past,tiles)
+  }
   pushHistory(to,tiles){
     to.push(tiles)
     this.cost+=cost(tiles)

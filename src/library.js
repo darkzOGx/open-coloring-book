@@ -122,6 +122,32 @@ function changeTab(name,local=false){
   $('#library').scrollTop=0;render()
 }
 function whatsNew(){
+  panel('New in version 1.2',`
+    <div class="newsLead">
+      <div>
+        <h3>Paint the tiniest details</h3>
+        <p>Hold still on a shape. Paint in the close-up. Tap the page to choose a spot, the arrows to move the window or Next to find an unfinished area.</p>
+        <h3>Undo one shape</h3>
+        <p>In the close-up, tap Undo area. Slide through recent edits from this session and restore just that shape.</p>
+      </div>
+      <img src="updates/detail.webp" width="1180" height="679" alt="A magnified dewdrop beside its petal">
+    </div>
+    <div class="newsTools">
+      <div>
+        <h3>Save a brush recipe</h3>
+        <p>Tap the bookmark beside Shapes &amp; effects. Save a brush by name, then tap its preview to use the same colors and settings again.</p>
+        <img src="updates/brushes.webp" width="482" height="462" alt="Saved cherry blossoms, a leaf brush and a sunset gradient">
+      </div>
+      <div>
+        <h3>Make your own palettes</h3>
+        <p>Open the palette menu and tap New palette. Pick up to 12 colors from recent strokes or mix new shades. Save the set for your next painting.</p>
+        <img src="updates/swatches.webp" width="452" height="503" alt="Creating a palette with five colors from a hibiscus painting">
+      </div>
+    </div>
+    <div class="choices"><button id="previousNews">See version 1.1</button><button class="primary" data-close>Done</button></div>`,'news')
+  on('#previousNews',previousNews)
+}
+function previousNews(){
   panel('New in version 1.1',`
     <div class="newsLead">
       <div>

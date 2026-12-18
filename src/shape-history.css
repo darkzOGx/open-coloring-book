@@ -1,0 +1,22 @@
+#panel.shapeHistory{width:min(480px,95vw)}
+#shapePreview{position:static;width:100%;height:auto;border-radius:16px}
+.shapeControls{text-align:center;padding-top:14px}
+.shapeControls small{display:block}
+#shapeCaption{display:block;width:100%;color:var(--pine);font-size:16px}
+.shapeSeek{display:flex;align-items:center;gap:10px;margin:5px 0}
+.shapeSeek button{background:var(--tint);color:var(--pine);border-radius:50%}
+#shapeVersion{flex:1;width:100%}
+.shapeHistory .choices{margin-top:16px}
+@media(max-height:620px){
+ #panel.shapeHistory{max-height:96dvh}
+ .shapeHistory header{padding:5px 10px 5px 18px}
+ .shapeHistory #panelContent{padding:0 12px 12px}
+ .shapeControls{padding-top:8px}
+ .shapeHistory .choices{margin-top:8px}
+}
+@media(max-height:540px) and (min-width:550px){
+ #panel.shapeHistory{width:min(740px,96vw)}
+ .shapeHistory #panelContent{display:grid;grid-template-columns:1fr minmax(240px,1fr);gap:15px;align-items:center}
+ .shapeHistory .choices{justify-content:center}
+ .shapeControls{padding:0}
+}

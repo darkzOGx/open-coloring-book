@@ -1,6 +1,6 @@
 # Open Coloring Book
 
-**Start coloring** → [https://darkzogx.github.io/open-coloring-book/](https://darkzogx.github.io/open-coloring-book/) · [New in version 1.1](#new-in-version-11)
+**Start coloring** → [https://darkzogx.github.io/open-coloring-book/](https://darkzogx.github.io/open-coloring-book/) · [New in version 1.2](#new-in-version-12)
 
 > **For iPad users**
 >
@@ -38,9 +38,24 @@ Try *A Concert in Clover Park* and look for the cat. There’s one in every town
 
 Four Expert drawings are included in the starter download. To take all 50 offline, open **Library → Offline** and tap **Download** beside **Expert**. For numbered drawings, use the **Expert** difficulty in **Paint by Colors**.
 
-## New in version 1.1
+## New in version 1.2
 
-You can also open this illustrated guide from **Library → New in version 1.1**.
+**Hold still on a detail you want to paint.** You can also tap the magnifying glass near the zoom controls. Draw in the close-up and watch your strokes appear on the page. Tap the page to choose a different spot. Use the double arrow to move the window out of your way. Tap the magnification to switch between 2×, 4× and 8×, or tap **Next** to visit another unfinished area. On a numbered drawing, choose a color first to find matching areas. You still paint each stroke by hand.
+
+![Detail window showing a dewdrop on a hibiscus petal](public/updates/detail.webp)
+
+**Undo one shape.** Hold inside it and tap **Undo area**. Slide back to an earlier version and tap **Restore shape**. Later strokes in other shapes stay put. Ordinary Undo reverses the restoration. The slider uses the recent undo history available while that painting is open. Closing the painting ends that history.
+
+| Brush recipes | Custom palettes |
+| --- | --- |
+| ![Three saved brushes with previews](public/updates/brushes.webp) | ![Five colors in a custom palette](public/updates/swatches.webp) |
+| Tap the bookmark beside **Shapes & effects** to save the current brush, color, size, texture and opacity. A tap on a saved preview brings back the whole combination, including both colors of a gradient. | Open the palette menu and tap **New palette**. Choose up to 12 recent or custom colors. Give the palette a name and tap **Save & use**. The pencil beside its name lets you edit it. |
+
+Recipes and custom palettes are available for free coloring, Paint Along and blank pages. They stay in the local app on this device and are separate from individual painting backups. Numbered pages keep their own assigned colors.
+
+Open **Library → New in version 1.2** for the illustrated guide. **See version 1.1** opens the previous guide.
+
+## New in version 1.1
 
 ### Paint Along
 

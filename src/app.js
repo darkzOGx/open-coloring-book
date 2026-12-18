@@ -1,6 +1,10 @@
 import {$,$$,busy,closePanel,deliver,note,on,panel,pref,remember,renderIcons,row} from './ui.js'
 import {icon,toolButtons,toolNames} from './icons.js'
 import {palettes} from './palettes.js'
+import {customPalette,palettePicker} from './custom-palettes.js'
+import {recipePicker} from './recipes.js'
+import {Detail} from './detail.js'
+import {openShapeHistory} from './shape-history.js'
 import {Studio} from './studio.js'
 import {bindSwatches,shadesOf,chooseColor} from './shades.js'
 import {chooseMarker,markerButton,plainMarker} from './effects.js'
@@ -64,6 +68,7 @@ const studio=new Studio($('#view'),{
     commit(ids)
   }
 })
+const detail=new Detail(studio,()=>session?.guide,id=>openShapeHistory(studio,id,commit))
 function seePen(){
   if(!settings.seenPen){settings.seenPen=true;persist()}
 }
@@ -139,7 +144,8 @@ function redraw(){
     $('#size').value=settings.sizes[tool]
     showSize()
   }
-  const p=palettes[settings.palette]
+  $('#recipes').hidden=!!session?.guide
+  const p=customPalette(settings.palette)||(Number.isInteger(settings.palette)&&palettes[settings.palette])||palettes[0]
   $('#paletteName').textContent=p.name
   const tones=shadesOf(settings.color)
   $('#swatches').innerHTML=p.colors.map(swatch).join('')
@@ -177,17 +183,6 @@ function useTool(id){
   if(tool!==id&&tool!=='dropper'&&tool!=='pan')previous=tool
   tool=id;redraw()
 }
-function palettePicker(){
-  const rows=palettes.map(({name,colors},i)=>'<button class="paletteRow" data-palette="'+i+'" aria-pressed="'+(i===settings.palette)+'"><strong>'+name+'</strong><div>'+colors.map(c=>'<i data-tone="'+c+'" style="background:'+c+'"></i>').join('')+'</div></button>')
-  const content=panel('Palettes',rows.slice(8).concat(rows.slice(0,8)).join(''),'palettes')
-  content.onclick=e=>{
-    const b=e.target.closest('[data-palette]')
-    if(!b)return
-    settings.palette=Number(b.dataset.palette)
-    selectColor(e.target.dataset.tone||palettes[settings.palette].colors[0])
-    closePanel()
-  }
-}
 function pickShade(seed=settings.color){
   chooseColor(settings.color,settings.recent,selectColor,seed)
 }
@@ -211,7 +206,7 @@ function saveView(){
 }
 function restoreView(view,paper){
   if(!view)return
-  if(Number.isInteger(view.palette)&&palettes[view.palette])settings.palette=view.palette
+  if((Number.isInteger(view.palette)&&palettes[view.palette])||customPalette(view.palette))settings.palette=view.palette
   for(const key of ['color','end']){
     if(typeof view[key]==='string'&&/^#[0-9a-f]{6}$/i.test(view[key]))settings[key]=view[key].toLowerCase()
   }
@@ -410,6 +405,9 @@ function help(){
     '<p>In <b>Paint by Colors</b>, tap a color below the picture. Brush inside a matching number. Each stroke stays in that shape until you lift. Tap another swatch to change colors. Find zooms to unfinished spots.</p>'+
     '<p><b>Stay in lines</b> holds your brush inside the shape where you touch down. Lift to pick another. Tap the lock to draw freely.</p>'+
     '<p><b>Pin shape</b> lets you shade one area with several strokes. Tap the shape once. Start each pass anywhere on the page, then tap Release when you’re done.</p>'+
+    '<p>Hold still on the page to open the <b>Detail window</b>. Tap the page to move it, draw in the close-up and use <b>Next</b> to visit an unfinished area. Tap the magnification to cycle between 2×, 4× and 8×.</p>'+
+    '<p>Hold inside a shape and tap <b>Undo area</b> to preview its earlier versions. Restore just that shape from recent edits in this session. Undo reverses the restoration.</p>'+
+    '<p>Tap <b>Recipes</b> to name and save a brush with its current settings. Tap the palette button and choose <b>New palette</b> to save a set of colors. Both stay on this device.</p>'+
     '<p>Tap <b>Shades</b> or hold a swatch. Slide the rainbow for hue, then drag across the square for saturation and up for brightness. Tap Use color to keep it.</p>'+
     '<p><b>Blend</b> softens edges between colors. Adjust <b>Intensity</b> independently of brush size. Use a light touch of 10% for delicate work. Choose <b>Soft outlines</b> in Options to tint the outlines with nearby colors.</p>'+
     '<p><b>Shapes &amp; effects</b> combines shapes, stroke patterns and effects. Try a trail of rain, snow, stars, fireflies, petals or leaves. Tap Use marker, then drag to size the shape. Tap <b>Default brush</b> beside the percentage to clear textures and effects while keeping your color and opacity.</p>'+
@@ -506,7 +504,22 @@ on('#tools',e=>{
   else if(tool==='gradient')note('Drag from the first color to the second. Lift to apply.',2500)
   else note(toolNames[tool],900)
 })
-on('#palette',palettePicker)
+on('#recipes',()=>{
+  if(!session||session.guide||studio.pointer)return
+  const current=['eraser','dropper','pan'].includes(tool)?null:{...studio.callbacks.style(),sizeValue:settings.sizes[tool]}
+  recipePicker(current,style=>{
+    settings.color=style.color
+    if(style.fade)settings.end=style.fade
+    if(style.sizeValue)settings.sizes[style.tool]=style.sizeValue
+    if(style.tool==='blend')settings.intensity=style.intensity
+    gradient=style.tool==='fill'&&!!style.fade
+    marker={shape:style.shape,pattern:style.pattern,effect:style.effect}
+    setMaterial(materialSettings(style))
+    persist()
+    useTool(style.tool)
+  })
+})
+on('#palette',()=>palettePicker(settings,selectColor,redraw))
 on('#custom',()=>pickShade())
 on('#shades',()=>pickShade())
 bindSwatches($('#swatches'),selectColor,pickShade)
@@ -538,7 +551,8 @@ on('#panel',e=>{
 window.addEventListener('keydown',e=>{
   if(!session||isBusy())return
   if(e.key==='Escape'){
-    if(document.body.classList.contains('focus'))focus()
+    if(detail.center&&!studio.pointer)detail.close()
+    else if(document.body.classList.contains('focus'))focus()
     else if(pinning||pinned)togglePin()
   }
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();historyChange(e.shiftKey?'redo':'undo')}

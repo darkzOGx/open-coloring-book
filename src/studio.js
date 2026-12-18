@@ -53,15 +53,19 @@ export class Studio{
       if(this.pointer||this.pinch)this.cancel()
       this.layout()
     }).observe(element)
+    this.bindInput(element)
+    window.addEventListener('blur',()=>this.cancel())
+    window.addEventListener('pagehide',()=>this.cancel())
+  }
+  bindInput(element){
     for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','pointerleave','wheel']){
       element.addEventListener(type,e=>this[type](e),{passive:false})
     }
     element.addEventListener('contextmenu',e=>e.preventDefault())
-    window.addEventListener('blur',()=>this.cancel())
-    window.addEventListener('pagehide',()=>this.cancel())
   }
   attach(paper,view){
     this.cancel()
+    this.detail?.close()
     this.setPin()
     this.p=paper
     const {w,h,ink,data}=paper
@@ -81,6 +85,7 @@ export class Studio{
   }
   release(){
     this.cancel()
+    this.detail?.close()
     this.setPin()
     this.p=this.ctx=this.image=null
     for(const c of [this.color,this.ink]){c.width=1;c.height=1}
@@ -89,6 +94,7 @@ export class Studio{
     if(this.softInk===!!on)return
     this.softInk=!!on
     if(this.p?.ink)this.updateInk()
+    this.detail?.draw()
   }
   updateInk(dirty){
     const rect=dirty&&{
@@ -107,6 +113,7 @@ export class Studio{
         this.veil.remove()
         this.veil.width=this.veil.height=1
         this.veil=null
+        this.detail?.draw()
       }
       return
     }
@@ -124,6 +131,7 @@ export class Studio{
       pixels[j]=15;pixels[j+1]=52;pixels[j+2]=51;pixels[j+3]=33
     }
     this.veil.getContext('2d').putImageData(mask,0,0)
+    this.detail?.draw()
   }
   layout(){
     if(!this.p||!this.el.clientWidth||!this.el.clientHeight)return
@@ -141,6 +149,7 @@ export class Studio{
     Object.assign(this.sheet.style,{width:width+'px',height:height+'px',transform:'translate3d('+this.left+'px,'+this.top+'px,0)'})
     this.callbacks.zoom(this.zoom)
     this.reference?.layout()
+    this.detail?.layout()
   }
   view(){
     return {zoom:this.zoom,x:this.p.w/2-this.dx/this.scale,y:this.p.h/2-this.dy/this.scale}
@@ -164,7 +173,7 @@ export class Studio{
     const b=this.bounds||this.el.getBoundingClientRect()
     return {x:e.clientX-b.left,y:e.clientY-b.top}
   }
-  point(e){
+  point(e,surface=this.pointer?.lens||this){
     const pos=this.local(e)
     let force=.5
     if(e.pointerType==='pen'&&e.pressure>0&&e.buttons){
@@ -172,31 +181,33 @@ export class Studio{
       if(Math.abs(e.pressure-this.firstPressure)>.035)this.pressureEnabled=true
       if(this.pressureEnabled)force=e.pressure
     }
-    return {x:(pos.x-this.left)/this.scale,y:(pos.y-this.top)/this.scale,force}
+    return {x:(pos.x-surface.left)/surface.scale,y:(pos.y-surface.top)/surface.scale,force}
   }
   penDown(){return this.pointer?.type==='pen'}
   cursor(e){
     const {tool,color,size,pinning}=this.callbacks.style()
-    const hide=pinning||e.pointerType==='touch'||['fill','gradient','dropper','pan'].includes(tool)||this.p.index(...this.xy(e))<0
-    this.ring.hidden=hide
+    const surface=this.pointer?.lens||this
+    const hide=pinning||this.detail?.center&&surface===this||e.pointerType==='touch'||['fill','gradient','dropper','pan'].includes(tool)||this.p.index(...this.xy(e))<0
+    surface.ring.hidden=hide
     if(hide)return
-    const {x,y}=this.local(e),r=Math.max(3,this.scale*size)
-    Object.assign(this.ring.style,{width:r+'px',height:r+'px',transform:'translate3d('+(x-r/2)+'px,'+(y-r/2)+'px,0)',borderColor:['eraser','blend'].includes(tool)?'#46413c':color})
+    const {x,y}=this.local(e),r=Math.max(3,surface.scale*size)
+    Object.assign(surface.ring.style,{width:r+'px',height:r+'px',transform:'translate3d('+(x-r/2)+'px,'+(y-r/2)+'px,0)',borderColor:['eraser','blend'].includes(tool)?'#46413c':color})
   }
   xy(e){const {x,y}=this.point(e);return [x,y]}
   // Keep the ruler in screen space. It never enters the paint, recording or export.
   gradientAxis(){
     const s=this.p.active
-    if(!this.axis||!s)return
+    const {axis,left,top,scale}=this.pointer?.lens||this
+    if(!axis||!s)return
     const {origin,last}=s
     const dx=last.x-origin.x,dy=last.y-origin.y,length=Math.hypot(dx,dy)
-    this.axis.hidden=length<s.dragThreshold
-    if(this.axis.hidden)return
-    const x=this.left+origin.x*this.scale,y=this.top+origin.y*this.scale
-    this.axis.style.setProperty('--from',s.color)
-    this.axis.style.setProperty('--to',s.fade)
-    this.axis.style.width=length*this.scale+'px'
-    this.axis.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+Math.atan2(dy,dx)+'rad)'
+    axis.hidden=length<s.dragThreshold
+    if(axis.hidden)return
+    const x=left+origin.x*scale,y=top+origin.y*scale
+    axis.style.setProperty('--from',s.color)
+    axis.style.setProperty('--to',s.fade)
+    axis.style.width=length*scale+'px'
+    axis.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+Math.atan2(dy,dx)+'rad)'
   }
   // A chord becomes a history gesture only after every finger is up. As soon
   // as any finger moves, leave the entire interaction to pan and pinch.
@@ -239,8 +250,10 @@ export class Studio{
     }
     if(this.penDown())return
     if(this.pointer&&(type!=='touch'||this.pointer.type!=='touch'))return
-    this.bounds=this.el.getBoundingClientRect()
-    this.el.setPointerCapture(id)
+    const lens=this.detail&&e.currentTarget===this.detail.pad?this.detail:null
+    const input=lens?.pad||this.el
+    this.bounds=input.getBoundingClientRect()
+    input.setPointerCapture(id)
     if(type==='touch'){
       this.touchStart(e)
       if(this.touches.size>=2){
@@ -250,10 +263,23 @@ export class Studio{
       }
     }
     const style=this.callbacks.style()
-    if(type==='touch'&&style.onlyPen&&style.tool!=='pan'&&!style.pinning)return
-    const start=this.point(e)
+    const locate=!!this.detail?.center&&!lens&&!style.pinning&&style.tool!=='pan'
+    if(type==='touch'&&style.onlyPen&&style.tool!=='pan'&&!style.pinning&&!locate)return
+    const start=this.point(e,lens||this)
     if(this.p.index(start.x,start.y)<0&&style.tool!=='pan')return
-    this.pointer={id,type,style:{...style,dragThreshold:5/this.scale},start,screen:this.local(e)}
+    const s=this.pointer={id,type,lens,style:{...style,dragThreshold:5/(lens||this).scale},start,screen:this.local(e)}
+    if(!style.pinning&&style.tool!=='pan'&&this.detail&&!lens){
+      if(locate){s.locate=true;return}
+      // A hold never writes to the page. Start a stroke on the first
+      // movement or on lift so even Fill won't flash beneath the window.
+      s.hold=setTimeout(()=>{
+        if(this.pointer!==s||this.callbacks.busy())return
+        this.abortStroke()
+        this.detail.open(start)
+      },550)
+      this.cursor(e)
+      return
+    }
     // Delay bare finger paint briefly until it is distinguishable from pinch.
     if(!style.pinning&&!style.guide&&type!=='touch'&&!['pan','dropper'].includes(style.tool)){
       this.startStroke();this.cursor(e)
@@ -324,7 +350,7 @@ export class Studio{
     const s=this.pointer
     if(!s){if(!e.buttons)this.cursor(e);return}
     if(id!==s.id)return
-    if(s.style.pinning)return
+    if(s.style.pinning||s.locate)return
     const pos=this.local(e)
     if(s.style.tool==='pan'){
       this.dx+=pos.x-s.screen.x;this.dy+=pos.y-s.screen.y
@@ -332,6 +358,7 @@ export class Studio{
     }
     if(s.style.tool==='dropper')return
     if(!s.started&&Math.hypot(pos.x-s.screen.x,pos.y-s.screen.y)<3)return
+    clearTimeout(s.hold)
     this.startStroke()
     if(s.style.tool==='gradient'){
       this.advance(this.point(e))
@@ -341,7 +368,8 @@ export class Studio{
     if(s.style.tool==='fill'||isShape(s.style)){
       // Redraw a dragged shape or full-page gradient at most once per frame.
       s.preview=this.point(e)
-      this.ring.hidden=true
+      const surface=s.lens||this
+      surface.ring.hidden=true
       this.draw()
       return
     }
@@ -354,8 +382,12 @@ export class Studio{
     if(this.touches.has(e.pointerId))this.touchEnd(e)
     const s=this.pointer
     if(!s||s.id!==e.pointerId)return
-    if(this.axis)this.axis.hidden=true
-    if(s.style.pinning){
+    clearTimeout(s.hold)
+    const surface=s.lens||this
+    if(surface.axis)surface.axis.hidden=true
+    if(s.locate){
+      this.detail.open(s.start)
+    }else if(s.style.pinning){
       const point=this.point(e),id=this.p.region(point)
       this.pointer=null
       if(id)this.callbacks.pin?.(id,point)
@@ -382,7 +414,7 @@ export class Studio{
       if(tiles.length)this.callbacks.commit(tiles,s.style)
     }
     this.pointer=null;this.bounds=null
-    if(e.pointerType!=='mouse')this.ring.hidden=true
+    if(e.pointerType!=='mouse')surface.ring.hidden=true
   }
   forget(id){
     if(this.touches.delete(id)){
@@ -397,9 +429,15 @@ export class Studio{
     if(this.pointer?.id===e.pointerId)this.abortStroke()
   }
   lostpointercapture(e){this.pointercancel(e)}
-  pointerleave(){this.ring.hidden=true}
+  pointerleave(){
+    this.ring.hidden=true
+    if(this.detail)this.detail.ring.hidden=true
+  }
   abortStroke(){
-    if(this.axis)this.axis.hidden=true
+    clearTimeout(this.pointer?.hold)
+    const surface=this.pointer?.lens||this
+    if(surface.axis)surface.axis.hidden=true
+    surface.ring.hidden=true
     this.p?.cancel()
     if(this.pointer?.region)this.callbacks.guideStroke(0,true)
     this.pointer=null;this.ring.hidden=true;this.bounds=null
@@ -425,6 +463,7 @@ export class Studio{
       if(this.pointer?.region)this.callbacks.guidePaint(d)
       if(this.softInk&&this.p.ink)this.updateInk(d)
       this.p.dirty=null
+      this.detail?.draw()
     }
   }
   render(width){

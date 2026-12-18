@@ -28,6 +28,10 @@
 <link rel="stylesheet" href="studio-tools.css">
 <link rel="stylesheet" href="weather.css">
 <link rel="stylesheet" href="shades.css">
+<link rel="stylesheet" href="detail.css">
+<link rel="stylesheet" href="shape-history.css">
+<link rel="stylesheet" href="custom-palettes.css">
+<link rel="stylesheet" href="recipes.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -36,6 +40,7 @@
     <div class="studioStart">
       <button id="back" aria-label="Library" class="labelled"><span data-icon="library"></span><span>Library</span></button>
       <button id="effects" aria-label="Shapes &amp; effects" aria-haspopup="dialog" title="Shapes &amp; effects"></button>
+      <button id="recipes" aria-label="Brush recipes" aria-haspopup="dialog" title="Brush recipes"><span data-icon="recipe"></span><span>Recipes</span></button>
       <button id="reference" aria-label="Reference and instructions" hidden><img alt=""><span>Reference</span></button>
       <button id="materials" aria-label="Opacity and texture" aria-haspopup="dialog"><span data-icon="layers"></span><span class="finishName">Texture</span><span class="strength">100%</span></button>
       <button id="defaultBrush" hidden aria-label="Default brush" title="Return to a smooth, solid marker"><span data-icon="resetBrush"></span><span>Default<span> brush</span></span></button>
@@ -56,7 +61,22 @@
       </div>
       <i class="ring" hidden></i>
       <i class="gradientAxis" aria-hidden="true" hidden></i>
+      <i id="detailFrame" aria-hidden="true" hidden></i>
     </div>
+    <aside id="detail" aria-label="Detail window" hidden>
+      <header>
+        <button id="detailZoom" aria-label="Change magnification"></button>
+        <button id="detailUndo" aria-haspopup="dialog" aria-label="Undo just this shape"><span data-icon="undo"></span>Undo area</button>
+        <button id="detailNext" title="Next unfinished area" aria-label="Next unfinished area">Next<span data-icon="more"></span></button>
+        <button id="detailSide" data-icon="swap" aria-label="Move window to the other side"></button>
+        <button id="detailClose" data-icon="close" aria-label="Close detail window"></button>
+      </header>
+      <div id="detailPad">
+        <canvas aria-label="Magnified drawing area"></canvas>
+        <i class="ring" hidden></i>
+        <i class="gradientAxis" aria-hidden="true" hidden></i>
+      </div>
+    </aside>
     <div id="tools" role="group" aria-label="Tools"></div>
     <div id="navTools">
       <button id="focus" data-icon="full" aria-label="Hide controls"></button>
@@ -66,6 +86,7 @@
         <button id="fit" aria-label="Fit page">100%</button>
         <button id="out" data-icon="minus" aria-label="Zoom out"></button>
         <button id="pan" data-icon="pan" aria-label="Move page" aria-pressed="false"></button>
+        <button id="detailTool" data-icon="detail" aria-label="Detail window" aria-pressed="false" aria-controls="detail"></button>
       </div>
     </div>
     <div class="status"><button id="saveState" hidden></button></div>
@@ -107,7 +128,7 @@
   <div class="libraryTop">
     <header>
       <div class="wordmark"><img src="icons/ocb-120.png" width="46" height="46" alt=""><h1>Open Coloring Book</h1>
-        <button id="whatsNew" aria-haspopup="dialog"><span data-icon="star"></span>New in version 1.1</button>
+        <button id="whatsNew" aria-haspopup="dialog"><span data-icon="star"></span>New in version 1.2</button>
       </div>
       <div class="actions">
         <button id="librarySettings" data-icon="menu" aria-label="Library options"></button>
