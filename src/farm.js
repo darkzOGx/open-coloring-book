@@ -2,6 +2,7 @@ import {panel,closePanel,deliver,note} from './ui.js'
 import {icon} from './icons.js'
 import {loadPainting,loadSource,makePaper} from './storage.js'
 import {makeInkImage} from './studio.js'
+import {drawFinish} from './finishes.js'
 
 // Centers and widths on the 1122 × 1402 meadow. Both the interactive page
 // and the exported print use this one coordinate system.
@@ -26,8 +27,10 @@ async function painted(work,scene,available){
   page.width=lines.width=p.w
   page.height=lines.height=p.h
   const c=page.getContext('2d')
-  c.putImageData(new ImageData(p.data,p.w,p.h),0,0)
-  lines.getContext('2d').putImageData(makeInkImage(p,work.view?.softInk),0,0)
+  const data=p.stack?.flatten()||p.data
+  c.putImageData(new ImageData(data,p.w,p.h),0,0)
+  drawFinish(c,work.view?.finish,p)
+  lines.getContext('2d').putImageData(makeInkImage({...p,data},work.view?.softInk),0,0)
   c.drawImage(lines,0,0)
   lines.width=lines.height=1
   return page

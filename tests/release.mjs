@@ -47,7 +47,7 @@ assert.equal(adventures.filter(s=>s.group==='Farm Friends'&&s.id.startsWith('FRM
 assert.equal(adventures.filter(s=>s.group==='Around the World'&&s.id.startsWith('TRP-')).length,4)
 
 for(const [file,hash] of Object.entries(shell)){
-  assert.match(file,/^(?:[a-z-]+\.(?:js|css|svg|webmanifest)|index\.html|apple-touch-icon\.png|updates\/(?:along|materials|palettes|detail|brushes|swatches|layers|light|linked|ramp)\.webp|(?:icons|fonts|covers|farm|pages)\/[\w-]+\.(?:woff2|txt|png|webp|svg|bin))$/i)
+  assert.match(file,/^(?:[a-z-]+\.(?:js|css|svg|webmanifest)|index\.html|apple-touch-icon\.png|updates\/(?:along|materials|palettes|detail|brushes|swatches|layers|light|linked|ramp|surface|movie|book)\.webp|(?:icons|fonts|covers|farm|pages)\/[\w-]+\.(?:woff2|txt|png|webp|svg|bin))$/i)
   assert.equal(digest(get(file)),hash,file)
   valid.add(file)
 }

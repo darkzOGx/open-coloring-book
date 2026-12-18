@@ -1,0 +1,11 @@
+.filmBar button,.videoActions #shareVideo{background:var(--tint);color:var(--pine);border-radius:28px}
+.film img{max-height:min(55svh,calc(100dvh - 296px));min-height:min(130px,30svh);object-fit:contain}
+.videoActions{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.videoActions .symbol{width:19px;height:19px}
+#videoProgress{display:block;margin:14px auto 0;max-width:100%;width:24em;height:8px;accent-color:var(--pine)}
+#videoStatus{margin-top:9px}
+#videoStatus:empty{display:none}
+@media(max-width:420px){
+  .videoActions button,.videoActions #saveVideo{font-size:14px;padding:0 9px;gap:5px}
+  .videoActions .symbol{display:none}
+}

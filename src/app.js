@@ -6,6 +6,8 @@ import {recipePicker} from './recipes.js'
 import {Detail} from './detail.js'
 import {openShapeHistory} from './shape-history.js'
 import {Studio} from './studio.js'
+import {bookMenu,offerBook} from './book-menu.js'
+import {finishName,finishPicker} from './finishes.js'
 import {layerPicker,layerSize} from './layers.js'
 import {chooseLinks,linkLimit} from './linked.js'
 import {lightingPicker,lightingSettings,showLighting} from './lighting.js'
@@ -13,8 +15,8 @@ import {gradientPicker,normalizedGradient,gradientCSS,reverseStops} from './grad
 import {bindSwatches,shadesOf,chooseColor} from './shades.js'
 import {chooseMarker,markerButton,plainMarker} from './effects.js'
 import {beginRecording,recordStep,watchPainting,canRefresh,refreshCopy} from './extras.js'
-import {init,listWorks,loadSource,makePaper,loadPainting,checkpoint,fresh,savePreview,makeBackup,unpackBackup} from './storage.js'
-import {available,catalog,favorite,findScene,hideLibrary,initLibrary,showLibrary,startBook,toggleFavorite} from './library.js'
+import {init,listWorks,loadSource,makePaper,loadPainting,checkpoint,fresh,savePreview,makeBackup,unpackBackup,withGuide} from './storage.js'
+import {available,catalog,favorite,findScene,hideLibrary,initLibrary,showLibrary,startBook,toggleFavorite,reloadFavorites} from './library.js'
 import {clamp,TILE} from './paint.js'
 import {ColorGuide} from './guide.js'
 import {previousGuides} from './guide-history.js'
@@ -228,7 +230,7 @@ function planPreview(){
 }
 function saveView(){
   const {palette,color,end,sizes}=settings
-  const view={...studio.view(),...session.material,softInk:session.softInk,sizes:{...sizes}}
+  const view={...studio.view(),...session.material,softInk:session.softInk,finish:studio.finish,sizes:{...sizes}}
   if(session.guide)return {...view,swatch:session.guide.selected,progress:session.guide.state.percent}
   return {...view,palette,color,end,gradientMode:settings.gradientMode,stops:settings.stops,
     layers:studio.p.stack?.metadata(),lighting:session.lighting,links:session.links}
@@ -340,11 +342,7 @@ async function open(id,work=null,imported=null){
     let scene=imported?.scene||current
     if(work?.scene.sha&&work.scene.sha!==current.sha)scene={...work.scene,src:'pages/'+(current.original||id)+'-'+work.scene.sha.slice(0,12)+'.bin'}
     const paired=!!current.original
-    if(current.guide){
-      const key=scene.sha===current.sha?current:previousGuides.find(g=>g.id===(current.original||id)&&g.sha===scene.sha)
-      if(!key||scene.w!==current.w||scene.h!==current.h)throw Error('Unknown numbered page')
-      scene={...scene,guide:key.guide}
-    }
+    scene=withGuide(scene,current,previousGuides)
     const source=imported?.source||await loadSource(scene,available,true)
     // Paint Along starts on white paper, including the little decorative areas
     // which are already printed in color on the numbered version.
@@ -369,6 +367,7 @@ async function open(id,work=null,imported=null){
     pinning=false;pinned=0
     marker=plainMarker
     studio.attach(paper,restoreView(view,paper))
+    studio.setFinish(view?.finish)
     studio.setSoftInk(session.softInk)
     // Only restore an explicit choice. Older versions auto-assigned "number".
     if(guided)session.guide=new ColorGuide(studio,scene,view?.swatch,share)
@@ -405,15 +404,25 @@ async function open(id,work=null,imported=null){
 function importFile(){
   closePanel();$('#file').click()
 }
+function sketchbook(){
+  bookMenu(readyToLeave,importFile)
+}
+async function restoredBook(preferences){
+  if(preferences)Object.assign(settings,preferences,{sizes:{...settings.sizes,...preferences.sizes}})
+  reloadFavorites()
+  if(session)await leave(true,'work')
+  else await showLibrary('work')
+}
 $('#file').onchange=async e=>{
   const file=e.target.files[0]
   e.target.value=''
   if(!file)return
   busy('Checking your backup…')
   try{
+    if(await offerBook(file,readyToLeave,restoredBook))return
     const restored=await unpackBackup(file,catalog)
     await open(restored.scene.id,null,restored)
-  }catch{note('That backup could not be read. Choose an Open Coloring Book backup (.ocb).',6000)}
+  }catch{note('That backup could not be read. Choose a painting or sketchbook saved by this app.',6000)}
   finally{busy('')}
 }
 
@@ -433,9 +442,16 @@ function share(){
   const {w,h}=session.scene
   panel('Save & share',row('png','art','Save image','PNG · '+w+' × '+h+' pixels')+
     (navigator.share?row('send','share','Share image','Send a copy or save to Photos.'):'')+
-    row('replay','play','Watch time-lapse')+
+    row('finish','texture','Paper finish',finishName(studio.finish))+
+    row('replay','play','Time-lapse','Watch your painting or save a video.')+
+    row('book','library','Sketchbook backup','Save or restore all your paintings.')+
     row('backup','file','Save editable backup','Keep the outlines and your colors together in a .ocb file.'))
   on('#replay',()=>watchPainting(session,studio))
+  on('#finish',()=>finishPicker(studio,value=>{
+    if(value!==studio.finish){studio.setFinish(value);commit([],true)}
+    share()
+  }))
+  on('#book',sketchbook)
   on('#png',()=>exportFile('png'));on('#backup',()=>exportFile('backup'))
   if($('#send'))on('#send',()=>exportFile('share'))
 }
@@ -459,7 +475,8 @@ function help(){
     '<p>Use <b>Layers</b> beside the zoom tools to add a clear sheet. Paint, erase and undo on the selected layer. Export an editable backup to keep the layers separate.</p>'+
     '<p>Tap the chain for <b>Linked coloring</b>. Select matching shapes, then paint in any of them. Your stroke repeats in the others on lift. Clear the group to use Pin shape or Freehand again.</p>'+
     '<p>Tap the sun for the <b>Light guide</b>. Place the light and target, then tap a suggested shade to paint with it. The guide stays out of exported images.</p>'+
-    '<p>Paintings save on this device. Use Export to save editable backups in Files before changing devices or clearing website data.</p>'+
+    '<p>In <b>Save &amp; share</b>, use <b>Paper finish</b> to try a textured surface. Choose Plain to remove it. Open <b>Time-lapse</b> to save a video of the recorded steps.</p>'+
+    '<p>Paintings save on this device. In Options, use <b>Sketchbook backup</b> to save everything in Files before switching devices or clearing website data. Restoring a book adds copies of your paintings.</p>'+
     '<p>On iPad, open this site in Safari and tap Share, then Add to Home Screen. Turn on Open as Web App when offered. Open it online once from the new icon. Check Offline in the library before a trip.</p></div>')
 }
 function options(){
@@ -469,6 +486,7 @@ function options(){
     (session?.source?'<button class="menuRow" id="softInk" role="switch" aria-checked="'+session.softInk+'">'+icon('feather')+'<span>Soft outlines<small>Tint the lines to match the colors in this painting.</small></span><i></i></button>':'')+
     (session&&canRefresh(session)?row('refresh','copy','Make a copy with updated lines','Your original stays here.'):'')+
     (session?row('again','copy','Color again','Keep this painting and open a fresh page.')+row('sketch','pencil','New blank page')+row('offline','cloud','Offline library'):'')+
+    row('book','library','Sketchbook backup','Save or restore all your paintings.')+
     row('import','import','Import editable backup')+row('how','help','Using Open Coloring Book'))
   $('#inputMode').value=settings.pen
   $('#inputMode').onchange=e=>{settings.pen=e.target.value;persist()}
@@ -487,6 +505,7 @@ function options(){
     on('#offline',()=>{closePanel();leave(false,'offline')})
   }
   on('#import',importFile);on('#how',help)
+  on('#book',sketchbook)
 }
 function historyChange(action){
   if(studio.pointer||!studio.p)return

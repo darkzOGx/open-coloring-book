@@ -34,7 +34,13 @@ function update(names,body){
     catch(e){tx.abort();reject(e)}
   })
 }
-export const listWorks=()=>read('work','getAll').then(ws=>ws.sort((a,b)=>b.time-a.time))
+export async function listWorks(){
+  const rows=await read('work','getAll')
+  // A device can shut down mid-restore. Unpublished copies stay invisible.
+  const expired=rows.filter(row=>row.stagedAt&&Date.now()-row.stagedAt>86400000)
+  if(expired.length)await settleRestored(expired,false).catch(()=>{})
+  return rows.filter(row=>!row.stagedAt).sort((a,b)=>b.time-a.time)
+}
 const range=id=>IDBKeyRange.bound([id,0],[id,65535])
 export async function removeWork(id){
   return update(['work','paint'],(work,paint)=>{
@@ -128,6 +134,19 @@ export function specOf(page){
   const {id,w,h,sha,bytes,title}=page
   return {id,w,h,sha,bytes,title}
 }
+// Older numbered drawings must keep the color key that matches their outlines.
+export function withGuide(scene,current,previous){
+  if(!current.guide)return scene
+  const key=scene.sha===current.sha?current:previous.find(g=>g.id===(current.original||scene.id)&&g.sha===scene.sha)
+  if(!key||scene.w!==current.w||scene.h!==current.h)throw Error('Unknown numbered page')
+  return {...scene,guide:key.guide}
+}
+export async function savedSource(scene){
+  if(!scene.sha)return null
+  const data=await read('art','get',scene.sha)
+  if(!data||await digest(data)!==scene.sha)throw Error('Missing saved outlines')
+  return data
+}
 export async function loadPainting(work,paper){
   if(work.view?.layers)new LayerStack(paper,work.view.layers)
   const parts=await read('paint','getAll',range(work.uid))
@@ -163,13 +182,47 @@ export function checkpoint(work,tiles,view,source){
       }
       for(const [id,bytes] of tiles){
         if(bytes===null)continue
-        const pixels=packTile(bytes)
-        if(pixels.length===2&&pixels[0]===TILE*TILE&&pixels[1]===(id<layerSize?0xffffffff:0))paint.delete([work.uid,id])
-        else paint.put({id,pixels},[work.uid,id])
+        writeTile(paint,work.uid,id,bytes)
       }
       works.put(next,work.uid)
     }
   }).then(()=>Object.assign(work,next))
+}
+function writeTile(paint,uid,id,bytes,freshCopy=false){
+  const pixels=packTile(bytes)
+  if(pixels.length===2&&pixels[0]===TILE*TILE&&pixels[1]===(id<layerSize?0xffffffff:0)){
+    if(!freshCopy)paint.delete([uid,id])
+  }else paint.put({id,pixels},[uid,id])
+}
+
+// One bounded transaction per picture. Generate all keys locally and publish
+// only after every picture has been checked, including hidden layers.
+export async function stageRestored({scene,source,paper,view},{preview,time,replay}){
+  const uid=crypto.randomUUID(),stagedAt=Date.now()
+  await update(storeNames,(art,works,paint)=>{
+    works.add({uid,scene:specOf(scene),view,version:1,preview,time,stagedAt},uid)
+    if(source)art.put(source,scene.sha)
+    if(replay)paint.put(replay,[uid,'replay'])
+    const count=paper.w*paper.h/(TILE*TILE)
+    for(const {slot,data} of paper.stack?.items||[{slot:0,data:paper.data}]){
+      for(let i=0;i<count;i++)writeTile(paint,uid,slot*layerSize+i,paper.tile(i,null,data),true)
+    }
+  })
+  return {uid,stagedAt}
+}
+export async function settleRestored(rows,publish){
+  if(!rows.length)return
+  await update(['work','paint'],(works,paint,tx)=>{
+    for(const {uid,stagedAt} of rows){
+      const q=works.get(uid)
+      q.onsuccess=()=>{
+        const row=q.result
+        if(!row?.stagedAt||row.stagedAt!==stagedAt){if(publish)tx.abort();return}
+        if(publish){delete row.stagedAt;works.put(row,uid)}
+        else{works.delete(uid);paint.delete(range(uid));paint.delete([uid,'replay'])}
+      }
+    }
+  })
 }
 export function savePreview(work,preview,view){
   return update(['work'],works=>{
@@ -183,6 +236,7 @@ export function savePreview(work,preview,view){
   })
 }
 const magic='Open Coloring Book 1'
+export const bookFormat=magic+' sketchbook'
 export async function makeBackup(scene,paper,source,view){
   const layers=paper.stack?.metadata(),parts=[]
   for(const {data} of paper.stack?.items||[paper]){

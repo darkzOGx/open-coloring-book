@@ -36,6 +36,9 @@
 <link rel="stylesheet" href="linked.css">
 <link rel="stylesheet" href="lighting.css">
 <link rel="stylesheet" href="gradients.css">
+<link rel="stylesheet" href="finishes.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="book-menu.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -138,7 +141,7 @@
   <div class="libraryTop">
     <header>
       <div class="wordmark"><img src="icons/ocb-120.png" width="46" height="46" alt=""><h1>Open Coloring Book</h1>
-        <button id="whatsNew" aria-haspopup="dialog"><span data-icon="star"></span>New in version 1.3</button>
+        <button id="whatsNew" aria-haspopup="dialog"><span data-icon="star"></span>New in version 1.4</button>
       </div>
       <div class="actions">
         <button id="librarySettings" data-icon="menu" aria-label="Library options"></button>
@@ -179,7 +182,7 @@
   <header><h2 id="panelTitle"></h2><button data-close data-icon="close" aria-label="Close"></button></header>
   <section id="panelContent"></section>
 </dialog>
-<input id="file" type="file" hidden accept=".ocb,application/octet-stream">
+<input id="file" type="file" hidden accept=".ocb,.ocbbook,application/octet-stream">
 <div id="note" role="status" hidden></div>
 <div id="busy" role="status"><img src="icons/ocb-152.png" alt="" width="76" height="76"><strong>Open Coloring Book</strong><span>Opening your book…</span><noscript>Enable JavaScript to paint.</noscript></div>
 </body>

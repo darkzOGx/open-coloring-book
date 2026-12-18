@@ -72,6 +72,7 @@ const assets=[
   'updates/along.webp','updates/materials.webp','updates/palettes.webp',
   'updates/detail.webp','updates/brushes.webp','updates/swatches.webp',
   'updates/layers.webp','updates/light.webp','updates/linked.webp','updates/ramp.webp',
+  'updates/surface.webp','updates/movie.webp','updates/book.webp',
   'apple-touch-icon.png','paints.webmanifest','farm/meadow.svg',
   'fonts/Fraunces-OFL.txt','fonts/Nunito-OFL.txt','fonts/fraunces.woff2','fonts/nunito-750.woff2',
   ...[32,120,152,167,192,512].map(size=>'icons/ocb-'+size+'.png'),

@@ -119,7 +119,10 @@ def offline_restart(ctx,name,url,errors):
 def open_news(p):
     p.click('#whatsNew')
     panel=p.locator('#panel')
-    assert panel.is_visible() and panel.locator('#panelTitle').inner_text()=='New in version 1.3'
+    assert panel.is_visible() and panel.locator('#panelTitle').inner_text()=='New in version 1.4'
+    check_news_images(panel)
+    p.click('#previous13')
+    assert panel.locator('#panelTitle').inner_text()=='New in version 1.3'
     check_news_images(panel,4)
     p.click('#previous12')
     assert panel.locator('#panelTitle').inner_text()=='New in version 1.2'

@@ -1,0 +1,16 @@
+#panel.bookMenu{width:min(450px,94vw)}
+.bookSummary{display:grid;text-align:center;gap:5px;padding:18px 12px;background:#f2ebdd url(paper.svg);border-radius:18px;margin-bottom:12px}
+.bookSummary h3{font:600 24px/1.2 Fraunces,Georgia,serif;color:var(--pine)}
+.bookSummary small{color:#4d6358;line-height:1.4}
+.bookStrip{display:flex;align-items:center;justify-content:center;padding:4px 0 8px}
+.bookStrip .symbol{width:46px;height:46px;color:var(--pine)}
+.bookStrip img{width:30%;aspect-ratio:4/3;object-fit:contain;background:#fff;box-shadow:0 2px 8px #422c1821;border:4px solid white;border-radius:6px}
+.bookStrip img:first-child:not(:only-child){transform:rotate(-7deg);margin-right:-4%}
+.bookStrip img:last-child:not(:only-child){transform:rotate(7deg);margin-left:-4%}
+.bookStrip img:nth-child(2){z-index:1}
+.bookButtons{display:grid;gap:6px;margin:12px 0}
+.bookButtons button{min-height:48px}
+#loadBook{background:var(--tint);color:var(--pine)}
+.bookMenu #panelContent>small{display:block;padding:2px 6px}
+.bookSettings{display:flex;align-items:center;gap:10px;margin-top:8px;padding:12px 8px;background:var(--cream);font-size:14px;border-radius:12px}
+.bookSettings input{width:22px;height:22px;accent-color:var(--pine);flex:none}

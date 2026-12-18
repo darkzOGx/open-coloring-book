@@ -1,5 +1,6 @@
 import {panel} from './ui.js'
 import {icon} from './icons.js'
+import {drawFinish} from './finishes.js'
 
 // A 2048² page occupies at most 256 tiles. Slot zero preserves every existing
 // key. Moving a layer changes only the display order, never its stored pixels.
@@ -137,7 +138,10 @@ export function layerPicker(studio,changed){
       studio.flush()
       preview.width=480;preview.height=Math.round(480*p.h/p.w)
       const ctx=preview.getContext('2d')
-      for(const canvas of [studio.color,studio.ink])if(!canvas.hidden)ctx.drawImage(canvas,0,0,preview.width,preview.height)
+      ctx.scale(preview.width/p.w,preview.height/p.h)
+      ctx.drawImage(studio.color,0,0)
+      drawFinish(ctx,studio.finish,p)
+      if(p.ink)ctx.drawImage(studio.ink,0,0)
       const value=slider.value+'%'
       slider.style.setProperty('--progress',value)
       find('output').value=value

@@ -1,6 +1,6 @@
 # Open Coloring Book
 
-**Start coloring** → [https://darkzogx.github.io/open-coloring-book/](https://darkzogx.github.io/open-coloring-book/) · [New in version 1.3](#new-in-version-13)
+**Start coloring** → [https://darkzogx.github.io/open-coloring-book/](https://darkzogx.github.io/open-coloring-book/) · [New in version 1.4](#new-in-version-14)
 
 > **For iPad users**
 >
@@ -38,6 +38,21 @@ Try *A Concert in Clover Park* and look for the cat. There’s one in every town
 
 Four Expert drawings are included in the starter download. To take all 50 offline, open **Library → Offline** and tap **Download** beside **Expert**. For numbered drawings, use the **Expert** difficulty in **Paint by Colors**.
 
+## New in version 1.4
+
+**Try a paper finish.** Choose **Save & share → Paper finish**. Tap the preview for a 4× close-up and drag to inspect the grain. Watercolor, Canvas and Cardstock change how the artwork looks on screen and in the exported image. Switch back to Plain at any time. The finish leaves the brush strokes, colors and numbered areas editable.
+
+![A dewdrop on a hibiscus petal, magnified to show the canvas weave](public/updates/surface.webp)
+
+| Time-lapse video | Sketchbook backup |
+| --- | --- |
+| ![The final frame and Save video button](public/updates/movie.webp) | ![Three saved paintings, favorites, a palette and a recipe](public/updates/book.webp) |
+| Open **Save & share → Time-lapse** after painting, then tap **Save video**. Keep the window open until the download starts. The browser makes an MP4 when supported, with WebM as a fallback. | Open **Options → Sketchbook backup → Save sketchbook**. Keep the `.ocbbook` file in Files. On another device running this app, choose **Restore from a file**. Review the contents and choose whether to use the saved device settings. |
+
+The video uses up to 64 recorded snapshots and ends on the current painting. Recording and export happen on the device. A sketchbook includes editable paintings, outlines, hidden layers, finishes, saved replays, favorites, recipes, palettes and preferences. Restore adds copies and merges collections. Selecting the same book again adds another copy of each painting. Unpainted offline packs can be downloaded again.
+
+Open **Library → New in version 1.4** for the illustrated guide.
+
 ## New in version 1.3
 
 The stack, chain and sun sit beside the zoom controls. Try them on a flower or an Expert kaleidoscope.
@@ -55,7 +70,7 @@ The stack, chain and sun sit beside the zoom controls. Try them on a flower or a
 
 ![Suggested highlight and shadow for light from the upper left](public/updates/light.webp)
 
-These tools work in free coloring and Paint Along. Blank pages also support layers, gradients and lighting. Paint by Colors keeps the numbered palette and manual strokes. Older paintings open as the base. **Save editable backup** preserves even hidden layers for version 1.3. PNG exports include only the visible artwork. Open **Library → New in version 1.3** for the illustrated guide.
+These tools work in free coloring and Paint Along. Blank pages also support layers, gradients and lighting. Paint by Colors keeps the numbered palette and manual strokes. Older paintings open as the base. **Save editable backup** preserves even hidden layers. PNG exports include only the visible artwork.
 
 ## New in version 1.2
 
@@ -188,8 +203,8 @@ Paintings save automatically in this browser on this device. Reopen one in **Lib
 Open **Save & share** using the arrow at the top of the painting.
 
 - **Save image** downloads a PNG for printing or sharing.
-- **Watch time-lapse** replays your painting. Drag the slider to revisit a step.
-- **Save editable backup** keeps the outlines and your colors together in an `.ocb` file. Transfer it to another device and choose **Library → My work → Import backup** to open a new copy. Replay frames stay on the original device.
+- **Time-lapse** replays your painting. Drag the slider to revisit a step.
+- **Save editable backup** keeps the outlines and your colors together in an `.ocb` file. Transfer it to another device and choose **Library → My work → Import backup** to open a new copy. Use a whole-sketchbook backup to transfer replay frames too.
 
 **Back up work you want to keep.** A Home Screen app and a browser tab can have separate collections. Browsers can reclaim storage, and clearing site data removes local paintings. The app never uploads your artwork. The host receives ordinary requests for the app and coloring pages.
 

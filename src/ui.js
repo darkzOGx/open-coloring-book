@@ -40,7 +40,11 @@ export function pref(key,otherwise){
   try{return JSON.parse(localStorage.getItem('ocb.'+key))??otherwise}catch{return otherwise}
 }
 export function remember(key,value){
-  try{localStorage.setItem('ocb.'+key,JSON.stringify(value))}catch{}
+  try{
+    const name='ocb.'+key
+    if(value===undefined)localStorage.removeItem(name)
+    else localStorage.setItem(name,JSON.stringify(value))
+  }catch{}
 }
 export async function deliver(blob,filename,share=false){
   if(share){

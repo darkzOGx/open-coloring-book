@@ -1,4 +1,5 @@
-import {panel,note,busy,closePanel} from './ui.js'
+import {panel,note,busy,closePanel,deliver} from './ui.js'
+import {frameDelay,makeVideo} from './video.js'
 import {LayerStack} from './layers.js'
 import {loadReplay,saveReplay,loadSource,makePaper} from './storage.js'
 import {findScene,available} from './library.js'
@@ -46,14 +47,35 @@ export function recordStep(s,studio){
   }catch{}
 }
 export async function watchPainting(s,studio){
-  const root=panel('Time-lapse','<div class="film"><img alt="Your painting in progress"><div class="filmBar"><button class="primary" id="playFilm">Play</button><input type="range" aria-label="Time-lapse position" min="0" value="0" step="1"></div><small></small></div>','cinema')
+  const root=panel('Time-lapse',`
+    <div class="film">
+      <img alt="Your painting in progress">
+      <div class="filmBar">
+        <button id="playFilm">Play</button>
+        <input type="range" aria-label="Time-lapse position" min="0" value="0" step="1">
+      </div>
+      <small></small>
+      <div class="videoActions" hidden>
+        <button class="primary" id="saveVideo"><span data-icon="save"></span>Save video</button>
+        <button id="shareVideo" hidden><span data-icon="share"></span>Share video</button>
+      </div>
+      <progress id="videoProgress" aria-label="Preparing video" hidden></progress>
+      <small id="videoStatus" role="status"></small>
+    </div>`,'cinema')
   const img=root.querySelector('img'),play=root.querySelector('button'),seek=root.querySelector('input'),caption=root.querySelector('small')
   const dialog=root.closest('dialog')
   let interval=0,at=0
   function stop(){
     clearInterval(interval);interval=0;play.textContent='Play'
   }
-  dialog.addEventListener('close',stop,{once:true})
+  const lifetime=new AbortController()
+  function dispose(){
+    if(dialog.open&&img.isConnected)return
+    dialog.removeEventListener('close',dispose)
+    stop();lifetime.abort()
+    if(img.isConnected)root.replaceChildren()
+  }
+  dialog.addEventListener('close',dispose)
   try{
     const shots=[...(await s.footage)?.frames||[]]
     if(!img.isConnected||!dialog.open)return
@@ -62,6 +84,7 @@ export async function watchPainting(s,studio){
     seek.max=String(shots.length-1)
     function show(idx){
       at=idx;img.src=shots[at];seek.value=String(idx)
+      seek.style.setProperty('--progress',idx/Math.max(1,shots.length-1)*100+'%')
       caption.textContent=shots.length===1?'Make a few strokes to see your painting take shape.':'Frame '+(idx+1)+' of '+shots.length
     }
     seek.oninput=()=>{stop();show(Number(seek.value))}
@@ -73,11 +96,44 @@ export async function watchPainting(s,studio){
         if(!dialog.open||!img.isConnected){stop();return}
         show(at+1)
         if(at===shots.length-1){stop();play.textContent='Replay'}
-      },Math.min(800,Math.max(120,Math.round(5500/shots.length))))
+      },frameDelay(shots.length))
     }
     show(0)
-    if(shots.length===1)root.querySelector('.filmBar').hidden=true
-    else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play.click()
+    if(shots.length===1){root.querySelector('.filmBar').hidden=true;return}
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play.click()
+    const save=root.querySelector('#saveVideo'),share=root.querySelector('#shareVideo')
+    const status=root.querySelector('#videoStatus'),bar=root.querySelector('#videoProgress')
+    const title=s.scene.title
+    let file
+    root.querySelector('.videoActions').hidden=false
+    status.textContent='Includes the saved stages of your painting and the final picture.'
+    share.onclick=async()=>{
+      try{await navigator.share({files:[file]})}
+      catch(error){if(error.name!=='AbortError')status.textContent='Couldn’t share. Tap Save video to download it.'}
+    }
+    save.onclick=async()=>{
+      stop()
+      save.disabled=play.disabled=seek.disabled=true
+      try{
+        if(!file){
+          bar.max=shots.length;bar.value=0;bar.hidden=false
+          status.textContent='Making your video. Keep this window open.'
+          const blob=await makeVideo(shots,lifetime.signal,i=>{bar.value=i+1;show(i)})
+          if(!dialog.open||!save.isConnected)return
+          const format=blob.type==='video/mp4'?'mp4':'webm'
+          file=new File([blob],title+' — Time-lapse.'+format,{type:blob.type})
+          if(navigator.share&&navigator.canShare?.({files:[file]}))share.hidden=false
+        }
+        await deliver(file,file.name)
+        const format=file.type==='video/mp4'?'MP4':'WebM'
+        status.textContent='Video ready · '+format+' · '+Math.max(1,Math.round(file.size/1024))+' KB'
+      }catch{
+        status.textContent='Couldn’t save the video. Try again or use a different browser.'
+      }finally{
+        bar.hidden=true
+        save.disabled=play.disabled=seek.disabled=false
+      }
+    }
   }catch{stop();closePanel();note('Time-lapse is unavailable for this picture.')}
 }
 export function canRefresh({scene}){

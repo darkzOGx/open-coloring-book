@@ -1,4 +1,5 @@
 import {clamp} from './paint.js'
+import {drawFinish} from './finishes.js'
 import {$,note} from './ui.js'
 
 // Choose an interior point on a long unpainted run rather than a centroid
@@ -143,6 +144,7 @@ export class Detail{
     c.clearRect(0,0,this.canvas.width,this.canvas.height)
     c.setTransform(dpr*this.scale,0,0,dpr*this.scale,dpr*this.left,dpr*this.top)
     c.drawImage(color,0,0)
+    drawFinish(c,this.studio.finish,p)
     if(guide)c.drawImage(guide.layer,0,0)
     if(p.ink)c.drawImage(ink,0,0)
     if(veil)c.drawImage(veil,0,0)

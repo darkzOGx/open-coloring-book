@@ -1,6 +1,7 @@
 import {clamp,isShape} from './paint.js'
 import {gradientCSS} from './gradients.js'
 import {finishLinked} from './linked.js'
+import {drawFinish,finishId,finishSurface} from './finishes.js'
 
 // Ink and the optional selection overlay never become part of editable paint.
 // Tinted lines use nearby pigments, leaving unpainted areas in graphite.
@@ -45,6 +46,7 @@ export class Studio{
     this.sheet=element.querySelector('.sheet')
     this.color=element.querySelector('.paint')
     this.ink=element.querySelector('.ink')
+    this.finish='plain'
     this.softInk=false
     this.pin=0
     this.ring=element.querySelector('.ring')
@@ -69,6 +71,7 @@ export class Studio{
     this.cancel()
     this.detail?.close()
     this.setPin()
+    this.setFinish('plain')
     this.p=paper
     const {w,h,ink,data}=paper
     for(const c of [this.color,this.ink]){c.width=w;c.height=h}
@@ -89,8 +92,18 @@ export class Studio{
     this.cancel()
     this.detail?.close()
     this.setPin()
+    this.setFinish('plain')
     this.p=this.ctx=this.image=null
     for(const c of [this.color,this.ink]){c.width=1;c.height=1}
+  }
+  setFinish(value){
+    const id=finishId(value)
+    if(this.finish===id)return
+    this.finish=id
+    this.surface?.remove()
+    this.surface=finishSurface(id,this.p)
+    if(this.surface)this.color.after(this.surface)
+    this.detail?.draw()
   }
   setSoftInk(on){
     if(this.softInk===!!on)return
@@ -477,13 +490,19 @@ export class Studio{
       this.detail?.draw()
     }
   }
-  render(width){
+  render(width,finished=true){
     this.flush()
     const canvas=document.createElement('canvas')
     canvas.width=width||this.p.w;canvas.height=Math.round(this.p.h*canvas.width/this.p.w)
     const c=canvas.getContext('2d',{alpha:false})
     c.imageSmoothingQuality='high'
     c.drawImage(this.color,0,0,canvas.width,canvas.height)
+    if(finished&&this.surface){
+      c.save()
+      c.scale(canvas.width/this.p.w,canvas.height/this.p.h)
+      drawFinish(c,this.finish,this.p)
+      c.restore()
+    }
     if(this.p.ink)c.drawImage(this.ink,0,0,canvas.width,canvas.height)
     return canvas
   }

@@ -26,6 +26,10 @@ const cover=i=>featured[i]?'covers/'+featured[i]+'.webp':scenes.find(s=>s.theme=
 const adventures='Little Adventures'
 const label=theme=>theme==='Suburban neighborhoods'?'Neighborhoods':theme
 const favorites=new Set(pref('favorites',[]))
+export function reloadFavorites(){
+  favorites.clear()
+  for(const id of pref('favorites',[]))favorites.add(id)
+}
 export const favorite=id=>favorites.has(id)
 export function toggleFavorite(id){
   if(favorites.has(id))favorites.delete(id);else favorites.add(id)
@@ -122,6 +126,31 @@ function changeTab(name,local=false){
   $('#library').scrollTop=0;render()
 }
 function whatsNew(){
+  panel('New in version 1.4',`
+    <div class="newsLead">
+      <div>
+        <h3>Choose your paper</h3>
+        <p>In Save &amp; share, tap <b>Paper finish</b>. Try Watercolor, Canvas or Cardstock. Tap the preview to zoom in, then drag to inspect the grain.</p>
+        <p>Your strokes stay editable. Switch back to Plain at any time.</p>
+      </div>
+      <img src="updates/surface.webp" width="840" height="468" alt="A blue dewdrop and a painted petal magnified to show the canvas weave">
+    </div>
+    <div class="newsTools">
+      <div>
+        <h3>Save a time-lapse</h3>
+        <p>Open <b>Time-lapse</b> in Save &amp; share. Watch the recorded stages, then tap <b>Save video</b>. The clip ends on your finished painting.</p>
+        <img src="updates/movie.webp" width="720" height="653" alt="The final frame of a hibiscus time-lapse with the Save video button">
+      </div>
+      <div>
+        <h3>Take your sketchbook with you</h3>
+        <p>In Options, open <b>Sketchbook backup</b> and save a copy in Files. Restoring adds copies of your paintings and keeps the originals.</p>
+        <img src="updates/book.webp" width="450" height="521" alt="Sketchbook backup with three paintings, favorites and saved brushes">
+      </div>
+    </div>
+    <div class="choices"><button id="previous13">See version 1.3</button><button class="primary" data-close>Done</button></div>`,'news')
+  on('#previous13',news13)
+}
+function news13(){
   panel('New in version 1.3',`
     <div class="newsLead">
       <div>

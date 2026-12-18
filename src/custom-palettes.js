@@ -7,8 +7,7 @@ const HEX=/^#[0-9a-f]{6}$/i
 const isColor=value=>typeof value==='string'&&HEX.test(value)
 
 // User palettes have stable ids. Built-in positions are part of saved paintings.
-function savedPalettes(){
-  const saved=pref('palettes',[])
+export function savedPalettes(saved=pref('palettes',[])){
   if(!Array.isArray(saved))return []
   const ids=new Set(),list=[]
   for(const item of saved){

@@ -33,8 +33,7 @@ export function recipeStyle(value){
   }
   return style
 }
-export function readRecipes(){
-  const items=pref('recipes',[])
+export function readRecipes(items=pref('recipes',[])){
   const valid=[]
   if(Array.isArray(items))for(const item of items){
     const name=cleanName(item?.name),style=recipeStyle(item?.style)
