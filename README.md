@@ -60,7 +60,7 @@ For the fox, start with a smooth base coat. Pick a lighter brown and brush **Sho
   <img width="420" src="docs/paint-materials.png" alt="Opacity and texture panel showing two overlapping Long fur strokes at 74% opacity">
 </p>
 
-Try **Leather**, **Stucco**, **Linen**, **Wood** or **Paper** on other surfaces. Fills and shaped strokes use a fixed grain. Each painting remembers its settings. Eraser and Blend keep their usual strength.
+Try **Leather**, **Stucco**, **Linen**, **Wood** or **Paper** on other surfaces. Fills and shaped strokes use a fixed grain. Each painting remembers its settings. Opacity leaves Eraser and Blend unchanged.
 
 When you choose a texture, pattern, shape or effect, **Default brush** appears beside the percentage. Tap it once to return to a smooth, solid freehand marker. Your color, opacity and marker size stay the same. To restore full opacity too, tap **Reset** in the texture menu.
 
@@ -78,17 +78,17 @@ Tap the palette button below your painting to browse **24 palettes with 288 colo
 | --- | --- |
 | Lay down color | Use **Marker** for solid strokes, **Colored pencil** for texture, or **Watercolor** for translucent layers. Adjust the slider for finer details. |
 | Shade one shape | Tap **Pin shape**, then tap inside a petal. You can start each pass outside it and paint only the pinned area. Tap **Release** when you're done. |
-| Paint across outlines | Tap the lock to switch to **Freehand**. **Fill** and **Blend** always stay inside the lines on illustrated pages. |
+| Paint across outlines | Tap the lock to switch to **Freehand**. **Fill**, **Gradient** and **Blend** always stay inside the lines on illustrated pages. |
 | Match a color | Pick up a painted color with the **Eyedropper**, reuse a recent color, or enter a six-digit hex code in the color picker. |
-| Soften edges | Use **Blend** to mix neighboring colors within a shape. Turn on **Options → Soft outlines** to tint the line art with nearby colors. |
+| Soften edges | Use **Blend** to mix colors within a shape. **Intensity** starts at 30% and remembers your setting. Choose 100% for the original strength. **Options → Soft outlines** tints the line art with nearby colors. |
 
-**Try the top petal in the opening image.** Choose **Fill → Gradient**. Use the color picker for deep pink (`#BA125A`) and set the second color to peach (`#FF9961`). Start inside the petal near the center of the flower and drag toward the tip. Reverse the drag to put the darker color on the outside. A single tap gives you a top-to-bottom gradient.
+**Try the top petal in the opening image.** Choose **Gradient**. Tap the two colors to set deep pink (`#BA125A`) and peach (`#FF9961`). Start near the center of the flower, drag toward the tip of the petal and lift. Only that petal takes the gradient. Tap the arrows to swap the colors. **Fill → Gradient** still gives a vertical gradient with one tap.
 
-Hold a swatch to see five shades, with shadows on the left and highlights on the right.
+Hold a swatch or tap **Shades**. Slide the rainbow for hue. Drag right for more saturation or up for more brightness. Compare the new shade with the original, then tap **Use color**. The picker also offers five quick shades, hex entry and recent colors.
 
 <img width="46%" src="docs/shapes-and-effects.png" alt="Shapes and effects with a solid neon heart in the marker preview">
 
-In **Shapes & effects**, combine a line, oval, box, heart, or star with a solid, dotted, or dashed stroke. Preview **Neon** or **Highlighter**, tap **Use marker**, then drag to size the shape.
+In **Shapes & effects**, combine a line, oval, box, heart, or star with a solid, dotted, or dashed stroke. Try **Neon**, **Highlighter**, **Rain**, **Snow**, **Fireflies**, **Stars**, **Petals** or **Leaves**. Tap **Use marker**, then drag to size the shape or draw a freehand trail.
 
 ## Paint by Colors
 

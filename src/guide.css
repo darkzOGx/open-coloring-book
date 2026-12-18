@@ -11,7 +11,7 @@
 #expertKinds:not([hidden])+#cards small{margin-top:auto;padding-top:4px}
 .guideBadge{position:absolute;left:10px;bottom:10px;display:flex;gap:4px;align-items:center;border-radius:22px;background:var(--paper);color:var(--pine);padding:6px 11px;font-size:13px;z-index:1;box-shadow:var(--shadow)}
 .guideBadge .symbol{width:16px;height:16px}
-#editor.guided :is(#effects,#colorBar,#lockPair,#toolHint,button[data-tool=blend],button[data-tool=fill],button[data-tool=dropper]){display:none}
+#editor.guided :is(#effects,#colorBar,#lockPair,#toolHint,button[data-tool=blend],button[data-tool=fill],button[data-tool=gradient],button[data-tool=dropper]){display:none}
 #editor.guided footer{position:relative;flex-direction:row;gap:clamp(10px,1.5vw,24px)}
 #editor.guided #brushBar{order:-1;flex:none;min-height:44px}
 #editor.guided #size{width:clamp(90px,9vw,134px)}

@@ -1,5 +1,6 @@
 // Pixel coordinates are always in the original drawing. No view or DOM dependencies.
 import {textureMap,toneAt,hairBrush,isHair} from './textures.js'
+import {isWeather,weatherBrush} from './weather.js'
 
 export const TILE=128
 export const clamp=(v,min,max)=>Math.min(max,Math.max(min,v))
@@ -142,6 +143,11 @@ export class Paper {
     if(this.active)return false
     const i=this.index(p.x,p.y)
     if(i<0)return false
+    // Gradient reuses the fill spans, with an explicit axis committed on lift.
+    if(style.tool==='gradient'){
+      if(!style.fade)return false
+      style={...style,tool:'fill',directional:true}
+    }
     const locked=this.labels&&(style.locked||style.guide||style.pinned||style.tool==='fill'||style.tool==='blend')
     const target=locked?(!style.guide&&style.pinned)||this.region(p):0
     if(locked&&!target)return false
@@ -153,15 +159,17 @@ export class Paper {
       style={...style,color:style.guide.colors[style.number-1]}
     }
     const painting=style.tool!=='blend'&&style.tool!=='eraser'
-    const strength=painting&&Number.isFinite(style.opacity)?clamp(style.opacity/100,0,1):1
-    const shaped=style.tool==='marker'&&(isShape(style)||period(style)||style.effect==='neon'||style.effect==='highlight')
+    const percent=painting?style.opacity:style.tool==='blend'?style.intensity:100
+    const strength=Number.isFinite(percent)?clamp(percent/100,0,1):1
+    const weather=style.tool==='marker'&&isWeather(style.effect)
+    const shaped=style.tool==='marker'&&(isShape(style)||period(style)||style.effect==='neon'||style.effect==='highlight'||weather)
     const hair=painting&&!shaped&&style.tool!=='fill'&&isHair(style.texture)
     const grain=painting&&strength&&!hair?textureMap(style.texture):null
     const s=this.active={...style,target,base:new Map(),last:p,origin:p,strength,grain,
       pigment:style.tool==='blend'?null:rgb(style.tool==='eraser'?'#ffffff':style.color)}
-    if(!strength)return true
+    if(!strength||s.directional)return true
     if(s.tool==='fill')this.fill(s)
-    else if(hair)s.hair=this.comb(s)
+    else if(hair)s.hair=this.detailBrush(s,hairBrush)
     else if(shaped){
       s.period=period(s)
       s.travel=0
@@ -171,14 +179,15 @@ export class Paper {
         const min=Math.min(...s.pigment),max=Math.max(...s.pigment)
         if(max-min>18)s.pigment=s.pigment.map(c=>18+(c-min)*237/(max-min))
       }
-      this.strokeSegment(p.x,p.y,p.x,p.y)
+      if(weather)s.weather=this.detailBrush(s,weatherBrush)
+      else this.strokeSegment(p.x,p.y,p.x,p.y)
     }else this.dab(p.x,p.y,p.force??0.5)
     return true
   }
-  comb(s){
+  detailBrush(s,brush){
     const {w,h,labels,data}=this,[r,g,b]=s.pigment
     let tile=-1,base
-    return hairBrush(s,(x,y,alpha,tone,pressure)=>{
+    return brush(s,(x,y,alpha,tone,pressure)=>{
       if(x<0||y<0||x>=w||y>=h)return
       const i=y*w+x
       if(s.target&&labels[i]!==s.target)return
@@ -188,8 +197,9 @@ export class Paper {
         base=s.base.get(id)
         if(!base){base=this.tile(id);s.base.set(id,base)}
       }
-      // Blend individual fibre edges within one translucent brush layer.
-      // All fibres use the same pen-down snapshot as their background.
+      s.previewTiles?.add(id)
+      if(s.grain)tone=clamp(tone+toneAt(s.grain,x,y),-1,1)
+      // Fibres and overlapping motifs share one translucent brush layer.
       const src=4*((y&127)*TILE+(x&127)),j=4*i,strength=s.strength*pressure
       const scale=1-Math.abs(tone),light=Math.max(0,tone)*255
       data[j]+=(base[src]+(r*scale+light-base[src])*strength-data[j])*alpha
@@ -211,6 +221,7 @@ export class Paper {
     }
     s.previewTiles.clear()
     const pts=outline(s.shape,s.origin,p,s.size)
+    if(s.weather)return s.weather.shape(pts)
     s.travel=0
     s.period=period(s)
     const closed=pts[0]===pts.at(-1),corners=closed&&(s.shape==='star'||s.shape==='rect')
@@ -375,13 +386,14 @@ export class Paper {
     if(s.travel!==undefined){
       if(d){
         if(s.previewTiles)this.shapePreview(s,p)
+        else if(s.weather)s.weather.move(a,p,d)
         else this.trace(s,a,p)
       }
       s.last=p
       return
     }
     if(s.tool==='fill'){
-      if(s.fade&&d)this.fill(s,p)
+      if(s.fade&&d&&!s.directional)this.fill(s,p)
       s.last=p
       return
     }
@@ -449,7 +461,7 @@ export class Paper {
           seed=Math.imul(seed^(seed>>>16),0x85ebca6b)
           weight*=(.22+.63*force)*(.18+.82*((seed>>>24)/255))
         }else if(wash||blend){
-          const opacity=blend ? .34 : .17+.45*force
+          const opacity=blend ? .34*s.strength : .17+.45*force
           weight*=Math.max(0,1-distance/(radius*radius))*opacity
         }
         const level=Math.round(weight*255)
@@ -475,6 +487,9 @@ export class Paper {
   finish(cancel=false){
     const s=this.active
     if(!s)return []
+    if(!cancel&&s.strength&&s.directional&&Math.hypot(s.last.x-s.origin.x,s.last.y-s.origin.y)>=(s.dragThreshold??4)){
+      this.fill(s,s.last)
+    }
     if(!cancel)s.hair?.tap()
     this.active=null
     const changed=[]

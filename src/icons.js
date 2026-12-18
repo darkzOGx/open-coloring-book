@@ -1,5 +1,6 @@
 // Original studio glyphs. All paths use the same 24-unit drawing grid.
 const paths={
+  swap:'<path d="M3 8h17l-4-4m5 12H4l4 4"/>',
   prism:'<path d="m2 9 5-6h10l5 6-10 12ZM2 9h20M7 3l5 18 5-18M9 9l3-6 3 6"/>',
   resetBrush:'<path d="M3 10a8 8 0 0 1 11-7M3 5v5h5M9 15l9-10c2-2 4 0 3 2L13 18M9 15c-5 0-3 5-7 5 4 2 10 2 11-2Z"/>',
   pair:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M2 16l4-5 3 3 3-4m0 6 4-5 3 3 3-4"/><circle cx="8" cy="8" r="1" fill="currentColor"/><circle cx="18" cy="8" r="1"/>',
@@ -50,6 +51,7 @@ const tools={
   wash:['Watercolor','<path d="M21 1c-1 5-8 7-7 13a6 6 0 0 0 12-1q0-5-5-12Z" fill="var(--pigment)"/><path fill="#d8a268" d="M16 18h8l-1 22h-6Z"/><path fill="#efc269" d="M14.5 16q5.5 2 11 0L24 26h-8Z"/><path d="M16 23h8m-7-4h7"/><path d="M17 13q0-3 2-4" stroke="#ffffff99"/>'],
   blend:['Blend','<g transform="rotate(-42 20 20)"><path fill="#e78a87" stroke="none" d="M3 31Q11 18 30 25L18 35Q-3 41 3 31Z"/><path fill="#5aa7b3" opacity=".8" stroke="none" d="M9 33Q16 39 30 31L18 28Z"/></g><path fill="#fff6e0" d="M14 5Q20 0 26 5V26L20 39 14 26Z"/><path fill="#acb6cd" d="M14 26Q20 30 26 26L20 39Z"/><path stroke="#987c64" d="m14 11 12-4m-12 9 12-4m-12 9 12-4m-12 9 12-4"/><path fill="#6a534627" stroke="none" d="M21 3Q25 3 26 5V26L20 39Q24 17 21 3Z"/>'],
   fill:['Fill','<g transform="rotate(-42 20 20)"><path d="m3 21 15-15 17 16-15 15q-2 1-4-1L3 24Z" fill="#dae5df"/><path d="M3 21h31l-14 15q-2 2-4 0L3 24Z" fill="var(--pigment)"/><path d="M17 17 5 4" stroke-width="3"/><path fill="var(--pigment)" d="M34 24c-2 4-5 7-4 10a4.4 4.4 0 0 0 8-1q0-3-4-9Z"/></g>'],
+  gradient:['Gradient','<g transform="rotate(-42 20 20)"><defs><linearGradient id="twoColors" x1="0" y1="1" x2="1" y2="0"><stop stop-color="var(--pigment)"/><stop offset="1" stop-color="var(--gradientEnd)"/></linearGradient></defs><rect x="3" y="3" width="34" height="34" rx="8" fill="url(#twoColors)"/><path d="M11 29 29 11" stroke="white" stroke-width="3"/><circle cx="11" cy="29" r="4" fill="white"/><circle cx="29" cy="11" r="4" fill="white"/></g>'],
   eraser:['Eraser','<rect width="18" height="35" x="11" y="3" rx="4" fill="#f5a099"/><path fill="#faebd0" d="M11 16h18v14H11Z"/><path d="M11 26h18v4H11Z" fill="#427d76"/><path d="M14 7v5" stroke="#fff9"/>'],
   dropper:['Eyedropper','<path d="M15 14h10v17l-4 5-1 3-3-4-2-4Z" fill="#f5fcff"/><path d="M15 24h10v7l-4 5-1 3-3-4-2-4Z" fill="var(--pigment)"/><path d="M14 14V7a6 6 0 0 1 12 0v7Z" fill="#46605f"/><rect x="11" y="12" width="18" height="5" rx="2.5" fill="#afc8c5"/>']
 }

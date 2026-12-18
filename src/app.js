@@ -2,7 +2,7 @@ import {$,$$,busy,closePanel,deliver,note,on,panel,pref,remember,renderIcons,row
 import {icon,toolButtons,toolNames} from './icons.js'
 import {palettes} from './palettes.js'
 import {Studio} from './studio.js'
-import {bindSwatches,shadesOf} from './shades.js'
+import {bindSwatches,shadesOf,chooseColor} from './shades.js'
 import {chooseMarker,markerButton,plainMarker} from './effects.js'
 import {beginRecording,recordStep,watchPainting,canRefresh,refreshCopy} from './extras.js'
 import {init,listWorks,loadSource,makePaper,loadPainting,checkpoint,fresh,savePreview,makeBackup,unpackBackup} from './storage.js'
@@ -17,14 +17,15 @@ renderIcons()
 $('#tools').innerHTML=toolButtons()
 const settings={side:'left',pen:'auto',seenPen:false,palette:0,color:'#e44760',end:'#f7c566',recent:[],
   ...pref('settings',{})}
+settings.intensity=Number.isInteger(settings.intensity)?clamp(settings.intensity,0,100):30
 settings.sizes={marker:38,pencil:22,wash:66,blend:58,eraser:42,...settings.sizes}
 const persist=()=>remember('settings',settings)
 let tool='marker',previous=tool,locked=true,gradient=false,session=null
-let pinning=false,pinned=0,shadeBase=null
+let pinning=false,pinned=0
 let marker=plainMarker
 let previewTimer,saveTimer,boundaryTime=-2000
 const isBusy=()=>!$('#busy').hidden||$('#panel').open
-const brushSize=(id=tool)=>Math.round(2+(settings.sizes[id]**1.43)*.305)
+const brushSize=(id=tool)=>id in settings.sizes?Math.round(2+(settings.sizes[id]**1.43)*.305):0
 const isPenMode=()=>settings.pen==='pen'||(settings.pen==='auto'&&settings.seenPen)
 const studio=new Studio($('#view'),{
   busy:isBusy,
@@ -33,7 +34,8 @@ const studio=new Studio($('#view'),{
   guidePaint:rect=>session.guide.reveal(rect),
   resumeGuide:()=>{if(tool==='pan'||tool==='eraser')useTool(['pan','eraser'].includes(previous)?'marker':previous)},
   style:()=>({tool,color:session?.guide?.color||settings.color,size:brushSize(),locked,pinned,pinning,onlyPen:isPenMode(),
-    guide:session?.guide?.scene.guide,number:session?.guide?.selected,fade:gradient?settings.end:null,
+    guide:session?.guide?.scene.guide,number:session?.guide?.selected,
+    intensity:settings.intensity,fade:tool==='gradient'||(tool==='fill'&&gradient)?settings.end:null,
     ...session?.material,...(tool==='marker'?marker:null)}),
   pin:region=>{
     if(!pinning||!region)return
@@ -55,7 +57,8 @@ const studio=new Studio($('#view'),{
   pen:seePen,
   commit:(ids,style)=>{
     if(!session.guide&&!['eraser','blend'].includes(style.tool)){
-      settings.recent=[style.color,...settings.recent.filter(c=>c!==style.color)].slice(0,12)
+      const used=style.fade?[style.color,style.fade]:[style.color]
+      settings.recent=[...new Set([...used,...settings.recent])].slice(0,12)
       persist()
     }
     commit(ids)
@@ -105,12 +108,13 @@ function brushButtons(){
 }
 function redraw(){
   document.documentElement.style.setProperty('--pigment',session?.guide?.color||settings.color)
+  document.documentElement.style.setProperty('--gradientEnd',settings.end)
   $('#editor').classList.toggle('right',settings.side==='right')
   brushButtons()
   const hasInk=!!studio.p?.ink
   $('#lockPair').hidden=!hasInk
   pinUI()
-  const fixed=tool==='fill'||tool==='blend'
+  const fixed=['fill','gradient','blend'].includes(tool)
   const clipped=locked||fixed
   $('#lock').innerHTML=icon(clipped?'lock':'unlock')+'<span>'+(clipped?'Stay in lines':'Freehand')+'</span>'
   $('#lock').setAttribute('aria-pressed',String(clipped))
@@ -120,6 +124,9 @@ function redraw(){
   $('#pan').setAttribute('aria-pressed',String(tool==='pan'))
   for(const button of $$('#tools [data-tool]'))button.setAttribute('aria-pressed',String(button.dataset.tool===tool))
   $('.sizeGroup').hidden=!(tool in settings.sizes)
+  $('#gradientOptions').hidden=tool!=='gradient'
+  $('#blendStrength').hidden=tool!=='blend'
+  if(tool==='blend')showIntensity()
   $('#fillOptions').hidden=tool!=='fill'
   $('#blend').setAttribute('aria-pressed',String(gradient))
   $('#flat').setAttribute('aria-pressed',String(!gradient))
@@ -134,22 +141,16 @@ function redraw(){
   }
   const p=palettes[settings.palette]
   $('#paletteName').textContent=p.name
-  const shades=!!shadeBase,tones=shadesOf(shadeBase||settings.color)
-  const strip=$('#swatches')
-  strip.classList.toggle('toneSet',shades)
-  strip.ariaLabel=shades?'Shadows and highlights':'Color swatches'
-  strip.innerHTML=(shades?tones:p.colors).map(c=>swatch(c,shades&&c===shadeBase)).join('')
-  const chooser=$('#shades')
-  chooser.setAttribute('aria-pressed',String(shades))
-  chooser.ariaLabel=chooser.title=shades?'Back to palette':'Shades of this color'
-  chooser.innerHTML=shades?icon('close')+'<span>Back</span>':'<i style="--shadowTone:'+tones[0]+';--lightTone:'+tones[4]+'"></i><span>Shades</span>'
-  $('#custom').classList.toggle('selected',!shades&&!p.colors.includes(settings.color))
+  const tones=shadesOf(settings.color)
+  $('#swatches').innerHTML=p.colors.map(swatch).join('')
+  $('#shades').innerHTML='<i style="--shadowTone:'+tones[0]+';--lightTone:'+tones[4]+'"></i><span>Shades</span>'
+  $('#custom').classList.toggle('selected',!p.colors.includes(settings.color))
   $('#heart').hidden=!hasInk
   $('#heart').setAttribute('aria-pressed',String(favorite(session?.scene.id)))
   historyUI()
 }
-function swatch(c,original=false){
-  return '<button data-color="'+c+'" style="--tone:'+c+'" aria-label="'+(original?'Original color ':'Color ')+c+'" aria-pressed="'+(c===settings.color)+'"><i></i></button>'
+function swatch(c){
+  return '<button data-color="'+c+'" style="--tone:'+c+'" aria-label="Color '+c+'" aria-pressed="'+(c===settings.color)+'"><i></i></button>'
 }
 function showSize(){
   const n=brushSize()
@@ -158,8 +159,15 @@ function showSize(){
   $('#size').setAttribute('aria-valuetext',n+' pixels')
   $('#size').style.setProperty('--progress',(Number($('#size').value)-1)*100/99+'%')
 }
-function selectColor(value,base=null){
-  shadeBase=base
+function showIntensity(){
+  const percent=settings.intensity+'%'
+  const slider=$('#intensity')
+  slider.value=settings.intensity
+  slider.style.setProperty('--progress',percent)
+  slider.setAttribute('aria-valuetext',percent)
+  $('#blendStrength output').value=percent
+}
+function selectColor(value){
   settings.color=value.toLowerCase()
   if(['eraser','pan','blend'].includes(tool))tool='marker'
   persist();redraw()
@@ -180,22 +188,8 @@ function palettePicker(){
     closePanel()
   }
 }
-function chooseColor(){
-  const color=settings.color
-  const content=panel('Choose a color','<div id="chosen"><label><input id="pick" type="color" value="'+color+'" aria-label="Choose a custom color"><span>Custom color</span></label><input id="code" type="text" maxlength="7" aria-label="Hex color" value="'+color+'" spellcheck="false"></div><h3>Recent colors</h3><div class="recent">'+
-    (settings.recent.map(swatch).join('')||'<small>Colors you paint with will appear here.</small>')+
-    '</div><div class="choices"><button data-close>Cancel</button><button class="primary" id="use">Use color</button></div>')
-  $('#pick').oninput=e=>{$('#code').value=e.target.value;$('#use').disabled=false}
-  $('#code').oninput=e=>{
-    const value=e.target.value.trim()
-    $('#use').disabled=!/^#?[0-9a-f]{6}$/i.test(value)
-    if(!$('#use').disabled)$('#pick').value='#'+value.replace('#','')
-  }
-  content.onclick=e=>{
-    const b=e.target.closest('[data-color]')
-    if(b){selectColor(b.dataset.color);closePanel()}
-  }
-  on('#use',()=>{selectColor($('#pick').value);closePanel()})
+function pickShade(seed=settings.color){
+  chooseColor(settings.color,settings.recent,selectColor,seed)
 }
 
 function state(message,error=false){
@@ -339,7 +333,7 @@ async function open(id,work=null,imported=null){
     $('#editor').classList.toggle('paired',paired)
     $('#reference').hidden=$('#guideBar').hidden=!guided
     tool=previous='marker';gradient=false;locked=!!source
-    pinning=false;pinned=0;shadeBase=null
+    pinning=false;pinned=0
     marker=plainMarker
     studio.attach(paper,restoreView(view,paper))
     studio.setSoftInk(session.softInk)
@@ -416,12 +410,12 @@ function help(){
     '<p>In <b>Paint by Colors</b>, tap a color below the picture. Brush inside a matching number. Each stroke stays in that shape until you lift. Tap another swatch to change colors. Find zooms to unfinished spots.</p>'+
     '<p><b>Stay in lines</b> holds your brush inside the shape where you touch down. Lift to pick another. Tap the lock to draw freely.</p>'+
     '<p><b>Pin shape</b> lets you shade one area with several strokes. Tap the shape once. Start each pass anywhere on the page, then tap Release when you’re done.</p>'+
-    '<p>Hold a swatch for five shades. Choose a shadow on the left or a highlight on the right. Tap × to return to your palette.</p>'+
-    '<p><b>Blend</b> softens colors you’ve already painted. Choose <b>Soft outlines</b> in Options to tint the outlines with nearby colors.</p>'+
-    '<p><b>Shapes &amp; effects</b> combines shapes, strokes and marker effects. Tap Use marker, then drag to size the shape. Tap <b>Default brush</b> beside the percentage to clear textures and effects while keeping your color and opacity.</p>'+
+    '<p>Tap <b>Shades</b> or hold a swatch. Slide the rainbow for hue, then drag across the square for saturation and up for brightness. Tap Use color to keep it.</p>'+
+    '<p><b>Blend</b> softens edges between colors. Adjust <b>Intensity</b> independently of brush size. Use a light touch of 10% for delicate work. Choose <b>Soft outlines</b> in Options to tint the outlines with nearby colors.</p>'+
+    '<p><b>Shapes &amp; effects</b> combines shapes, stroke patterns and effects. Try a trail of rain, snow, stars, fireflies, petals or leaves. Tap Use marker, then drag to size the shape. Tap <b>Default brush</b> beside the percentage to clear textures and effects while keeping your color and opacity.</p>'+
     '<p>Tap with two fingers to undo or three to redo. Pinch to zoom or move with two fingers. Tap the percentage to fit the page. The corner button hides the controls.</p>'+
     '<p>With an Apple Pencil, Auto keeps fingers for navigation after the first pen contact. For a stylus that acts as a finger, choose Pencil & touch in Options.</p>'+
-    '<p>Choose <b>Fill → Gradient</b> and set the second color. Drag in any direction to place the blend, or tap for a top-to-bottom gradient.</p>'+
+    '<p>Choose <b>Gradient</b> and tap either color to edit it. Drag a straight line and lift to apply the gradient inside the starting shape. Swap the colors with the arrows. For a vertical shortcut, tap a shape with the Gradient option in Fill.</p>'+
     '<p>Paintings save on this device. Use Export to save editable backups in Files before changing devices or clearing website data.</p>'+
     '<p>On iPad, open this site in Safari and tap Share, then Add to Home Screen. Turn on Open as Web App when offered. Open it online once from the new icon. Check Offline in the library before a trip.</p></div>')
 }
@@ -508,15 +502,33 @@ on('#tools',e=>{
   if(session.guide&&!['marker','pencil','wash','eraser'].includes(button.dataset.tool))return
   if(button.dataset.tool!=='dropper')marker=plainMarker
   useTool(button.dataset.tool)
-  if(tool==='blend')note('Blend · Brush over painted colors to soften them.',2000)
+  if(tool==='blend')note('Blend softly at low intensity, or increase it to mix more color.',2500)
+  else if(tool==='gradient')note('Drag from the first color to the second. Lift to apply.',2500)
   else note(toolNames[tool],900)
 })
-on('#palette',palettePicker);on('#custom',chooseColor)
-bindSwatches($('#swatches'),color=>selectColor(color,shadeBase),color=>selectColor(color,color))
-on('#shades',()=>{shadeBase=shadeBase?null:settings.color;redraw()})
+on('#palette',palettePicker)
+on('#custom',()=>pickShade())
+on('#shades',()=>pickShade())
+bindSwatches($('#swatches'),selectColor,pickShade)
+on('#gradientStart',()=>pickShade())
+on('#gradientEnd',()=>chooseColor(settings.end,settings.recent,color=>{
+  settings.end=color
+  persist();redraw()
+}))
+on('#reverseGradient',()=>{
+  const start=settings.color
+  settings.color=settings.end
+  settings.end=start
+  persist();redraw()
+})
+$('#intensity').oninput=e=>{settings.intensity=Number(e.target.value);showIntensity();persist()}
 on('#flat',()=>{gradient=false;redraw()})
 on('#blend',()=>{gradient=true;redraw();note('Drag to place the gradient, or tap for a vertical blend.',2500)})
-$('#endColor').oninput=e=>{settings.end=e.target.value;persist()}
+$('#endColor').oninput=e=>{
+  settings.end=e.target.value
+  document.documentElement.style.setProperty('--gradientEnd',settings.end)
+  persist()
+}
 $('#size').oninput=e=>{settings.sizes[tool]=Number(e.target.value);showSize();persist()}
 on('#panel [data-close]',closePanel)
 on('#panel',e=>{
@@ -528,7 +540,6 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(document.body.classList.contains('focus'))focus()
     else if(pinning||pinned)togglePin()
-    else if(shadeBase){shadeBase=null;redraw()}
   }
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();historyChange(e.shiftKey?'redo':'undo')}
 })

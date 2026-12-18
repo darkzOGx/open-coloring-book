@@ -24,6 +24,11 @@ def inspect(p,section):
       if(section==='fill'){
         for(const sel of ['#lock','#fillOptions','#endColor','#palette','#custom','#swatches'])bounds(sel)
       }
+      if(section==='gradient'||section==='blend'){
+        const controls=section==='blend'?['#size','#intensity','#blendStrength output']:['#gradientStart','#gradientEnd','#reverseGradient']
+        for(const sel of ['#lock','#pin','#palette','#shades','#custom','#swatches',...controls])bounds(sel)
+        if(document.querySelector('#swatches').clientWidth<74)errors.push('no color room')
+      }
       if(section==='library'){
         for(const key of ['.wordmark','.wordmark h1','#new','.libraryTop nav','#books','#filters','#searchBox','#levelBox'])bounds(key)
         const shelf=document.querySelector('#library')
@@ -37,8 +42,10 @@ def run(b,name,url):
     ctx=b.new_context(**{**IPAD,'device_scale_factor':1})
     p=open_book(ctx,url,errors)
     p.evaluate('document.fonts.ready')
-    for section in ['studio','fill','library']:
+    sections=['studio','fill','gradient','blend','library']
+    for section in sections:
         if section=='fill':p.click('button[data-tool=fill]');p.click('#blend')
+        if section in ['gradient','blend']:p.click(f'button[data-tool={section}]')
         if section=='library':p.click('#back');ready(p,'#library')
         for w,h in sizes:
             p.set_viewport_size(dict(width=w,height=h))
@@ -47,7 +54,7 @@ def run(b,name,url):
             if found:
                 issues.append([name,section,w,h,found])
                 print(issues[-1],flush=True)
-    print(name,len(sizes)*3,'layouts,',len(issues),'with issues',flush=True)
+    print(name,len(sizes)*len(sections),'layouts,',len(issues),'with issues',flush=True)
     assert not any(errors),errors
     return issues
 if __name__=='__main__':

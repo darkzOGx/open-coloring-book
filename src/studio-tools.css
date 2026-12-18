@@ -1,0 +1,31 @@
+/* The guide is separate from the paint layer until the pen lifts. */
+.gradientAxis{position:absolute;pointer-events:none;left:0;top:-2.5px;height:5px;transform-origin:0 50%;background:linear-gradient(to right,var(--from),var(--to));border-radius:4px;box-shadow:0 0 0 1px white,0 1px 5px 1px #21262088}
+.gradientAxis::before,.gradientAxis::after{content:"";position:absolute;top:50%;transform:translateY(-50%);width:14px;height:14px;border:2px solid white;border-radius:50%;box-shadow:0 1px 4px #21262099}
+.gradientAxis::before{background:var(--from);left:-8px}
+.gradientAxis::after{background:var(--to);right:-8px}
+#gradientOptions{display:flex;align-items:center;border-radius:26px;background:linear-gradient(to right,var(--pigment),var(--gradientEnd)) center/76% 9px no-repeat}
+#gradientOptions button{padding:0;width:46px;height:46px}
+#gradientOptions i{display:block;width:34px;height:34px;border:2px solid var(--paper);border-radius:50%;box-shadow:0 0 0 1px #29170a2b,inset 0 0 0 1px #29170a14}
+#gradientStart i{background:var(--pigment)}
+#gradientEnd i{background:var(--gradientEnd)}
+#reverseGradient .symbol{width:32px;height:32px;padding:5px;border-radius:50%;background:var(--paper);color:var(--pine);box-shadow:0 1px 4px #29170a26}
+
+#blendStrength{display:flex;align-items:center;gap:8px;color:var(--pine);font-size:14px}
+#blendStrength output{width:37px}
+#brushBar:has(#blendStrength:not([hidden])) input{width:clamp(100px,10vw,180px)}
+@media(max-width:1300px){
+ #brushBar:has(#blendStrength:not([hidden])) :is(.sizeDot,.lock span,#pin span){display:none}
+ #brushBar:has(#blendStrength:not([hidden])) :is(.lock,#pin){padding:0}
+}
+@media(max-width:600px){
+ #editor #desk #tools button{width:clamp(36px,calc((100vw - 26px)/8),55px);min-width:36px}
+}
+@media(max-width:600px),(max-height:600px) and (min-aspect-ratio:11/10){
+ #brushBar:has(#blendStrength:not([hidden])) :is(.sizeGroup,#blendStrength){position:relative;display:grid;grid-template-columns:1fr auto;gap:0;font-size:12px;align-content:start;height:44px}
+ #brushBar:has(#blendStrength:not([hidden])) .sizeGroup::before{content:"Size"}
+ #brushBar:has(#blendStrength:not([hidden])) input{grid-column:1/-1;grid-row:2;margin:-5px 0 0;height:34px;width:clamp(85px,29vw,144px)}
+ #brushBar:has(#blendStrength:not([hidden])) output{grid-column:2;grid-row:1;text-align:right;font-size:12px}
+}
+@media(max-height:600px) and (min-aspect-ratio:11/10){
+ #brushBar:has(#blendStrength:not([hidden])) input{width:88px}
+}

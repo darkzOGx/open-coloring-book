@@ -174,6 +174,45 @@ test('Blend carries paint within the original region, independent of event rate 
   assert.equal(trial('#00ff00',1),trial('#ffff00',112))
 })
 
+test('Gradient waits for lift and uses the final axis, even after leaving the shape',()=>{
+  const style={tool:'gradient',color:'#ff0000',fade:'#0000ff',locked:false}
+  const {p,studio,actions}=surface(style)
+  studio.pointerdown(pen(20,65));studio.pointerup(pen(22,65))
+  studio.pointerdown(pen(20,65));studio.pointermove(pen(92,65));studio.cancel()
+  assert.deepEqual(actions,[])
+  studio.pointerdown(pen(20,65));studio.pointermove(pen(50,10))
+  assert.equal(p.color(at(20,65)),'#ffffff')
+  assert.equal(p.active.base.size,0)
+  studio.pointerup(pen(140,65))
+  assert.deepEqual(actions,['commit'])
+  assert.equal(p.color(at(5,22)),style.color)
+  assert.equal(p.color(at(79,12)),'#81007e')
+  assert.equal(p.color(at(79,116)),p.color(at(79,12)))
+  assert.equal(p.color(at(102,65)),'#ffffff')
+  assert.equal(p.past.length,1)
+  p.undo()
+  assert.equal(p.color(at(79,12)),'#ffffff')
+  style.pinned=3
+  studio.pointerdown(pen(60,85));studio.pointerup(pen(60,30))
+  assert.equal(p.color(at(160,5)),style.fade)
+  assert.equal(p.color(at(160,100)),style.color)
+  assert.equal(p.color(at(60,85)),'#ffffff')
+  assert.equal(p.begin(at(30,10),{...style,guide:{cells:[[1]]},number:1}),false)
+})
+test('Blend intensity independently scales mixing from no change to the original strength',()=>{
+  function mixed(intensity){
+    const p=stripes()
+    p.begin(at(40,50),{...marker,color:'#000000'});p.finish()
+    p.begin(at(54,50),{tool:'blend',size:44,intensity,opacity:0})
+    p.extend(at(71,50))
+    const changed=p.finish()
+    if(intensity===0)assert.equal(changed.length,0)
+    return parseInt(p.color(at(55,50)).slice(1,3),16)
+  }
+  assert.equal(mixed(0),255)
+  assert.ok(mixed(30)<255&&mixed(30)>mixed(100))
+  assert.equal(mixed(100),mixed(undefined))
+})
 test('Gradient drag previews can reverse and cancel. A tap keeps the original vertical fill.',()=>{
   const style={tool:'fill',color:'#ff0000',fade:'#0000ff'}
   const {p,studio,actions}=surface(style)

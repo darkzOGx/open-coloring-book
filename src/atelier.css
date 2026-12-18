@@ -10,8 +10,6 @@ body.focus #editor #desk #navTools{flex-direction:row-reverse;align-items:center
 #view[data-tool="blend"]~#tools button[data-tool="blend"] svg{transform:scale(1.14)}
 #editor:has(#view[data-tool="blend"]) .sizeDot i{background:linear-gradient(135deg,#e78a87,#6695b4)}
 
-/* Replace the palette in its existing space so shadows and highlights stay
-   within reach and never cover the illustration or change the zoom. */
 #colorBar{--swatch:clamp(40px,3.75vw,55px)}
 #swatches{width:calc(var(--swatch)*12)}
 #swatches [data-color]{flex-shrink:1}
@@ -19,13 +17,6 @@ body.focus #editor #desk #navTools{flex-direction:row-reverse;align-items:center
 #shades{padding:0;border-radius:28px;gap:5px;width:44px;height:44px;font-size:14px;color:var(--pine)}
 #shades span{display:none}
 #shades i{display:block;border-radius:50%;width:16px;height:24px;transform:rotate(32deg);background:var(--pigment);box-shadow:-7px 1px 0 var(--shadowTone),7px -1px 0 var(--lightTone),0 0 0 1px #29170a18}
-#shades[aria-pressed=true]{color:var(--pine);background:var(--tint)}
-#shades .symbol{width:18px}
-#swatches.toneSet{display:flex;justify-content:center;gap:clamp(1px,.6vw,10px)}
-#swatches.toneSet::before,#swatches.toneSet::after{content:"Shadow";font-size:13px;width:70px;text-align:center;color:var(--muted)}
-#swatches.toneSet::after{content:"Light"}
-#swatches.toneSet [data-color]{width:clamp(44px,4.6vw,60px)}
-#swatches.toneSet [data-color] i{max-width:40px}
 #softInk i{display:block;flex:none;width:44px;height:26px;border-radius:16px;background:#d8d5ca;padding:3px}
 #softInk i::before{display:block;content:"";width:20px;height:20px;border-radius:50%;box-shadow:0 1px 2px #19302938;background:#fff}
 #softInk[aria-checked=true] i{background:var(--pine)}
@@ -61,7 +52,6 @@ body.focus #editor #desk #navTools{flex-direction:row-reverse;align-items:center
 }
 @media(max-width:760px){
  #swatches{width:auto}
- #swatches.toneSet [data-color]{max-width:53px}
 }
 @media(max-width:600px){
  #editor #desk #tools button{min-width:38px;width:clamp(38px,12.8vw,55px);height:clamp(42px,12.8vw,55px)}
@@ -71,8 +61,6 @@ body.focus #editor #desk #navTools{flex-direction:row-reverse;align-items:center
  #colorBar{gap:0}
  #shades{min-width:38px;width:40px}
  #swatches [data-color]{flex-shrink:0}
- #swatches.toneSet [data-color]{flex:1 1 44px;max-width:44px}
- #swatches.toneSet::before,#swatches.toneSet::after{display:none}
 }
 @media(max-width:470px){
  .lock span{display:none}
@@ -92,8 +80,6 @@ body.focus #editor #desk #navTools{flex-direction:row-reverse;align-items:center
  #colorBar{width:auto}
  #swatches{width:auto}
  #swatches [data-color]{flex-shrink:0}
- #swatches.toneSet [data-color]{flex:1 1 38px;max-width:44px}
- #swatches.toneSet::before,#swatches.toneSet::after{display:none}
  #shades{min-width:38px;width:38px}
 }
 @media(max-height:360px) and (min-aspect-ratio:11/10){

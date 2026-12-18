@@ -46,6 +46,7 @@ export class Studio{
     this.softInk=false
     this.pin=0
     this.ring=element.querySelector('.ring')
+    this.axis=element.querySelector('.gradientAxis')
     this.touches=new Map()
     this.zoom=1;this.dx=0;this.dy=0
     new ResizeObserver(()=>{
@@ -176,13 +177,27 @@ export class Studio{
   penDown(){return this.pointer?.type==='pen'}
   cursor(e){
     const {tool,color,size,pinning}=this.callbacks.style()
-    const hide=pinning||e.pointerType==='touch'||['fill','dropper','pan'].includes(tool)||this.p.index(...this.xy(e))<0
+    const hide=pinning||e.pointerType==='touch'||['fill','gradient','dropper','pan'].includes(tool)||this.p.index(...this.xy(e))<0
     this.ring.hidden=hide
     if(hide)return
     const {x,y}=this.local(e),r=Math.max(3,this.scale*size)
     Object.assign(this.ring.style,{width:r+'px',height:r+'px',transform:'translate3d('+(x-r/2)+'px,'+(y-r/2)+'px,0)',borderColor:['eraser','blend'].includes(tool)?'#46413c':color})
   }
   xy(e){const {x,y}=this.point(e);return [x,y]}
+  // Keep the ruler in screen space. It never enters the paint, recording or export.
+  gradientAxis(){
+    const s=this.p.active
+    if(!this.axis||!s)return
+    const {origin,last}=s
+    const dx=last.x-origin.x,dy=last.y-origin.y,length=Math.hypot(dx,dy)
+    this.axis.hidden=length<s.dragThreshold
+    if(this.axis.hidden)return
+    const x=this.left+origin.x*this.scale,y=this.top+origin.y*this.scale
+    this.axis.style.setProperty('--from',s.color)
+    this.axis.style.setProperty('--to',s.fade)
+    this.axis.style.width=length*this.scale+'px'
+    this.axis.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+Math.atan2(dy,dx)+'rad)'
+  }
   // A chord becomes a history gesture only after every finger is up. As soon
   // as any finger moves, leave the entire interaction to pan and pinch.
   touchStart(e){
@@ -318,6 +333,11 @@ export class Studio{
     if(s.style.tool==='dropper')return
     if(!s.started&&Math.hypot(pos.x-s.screen.x,pos.y-s.screen.y)<3)return
     this.startStroke()
+    if(s.style.tool==='gradient'){
+      this.advance(this.point(e))
+      this.gradientAxis()
+      return
+    }
     if(s.style.tool==='fill'||isShape(s.style)){
       // Redraw a dragged shape or full-page gradient at most once per frame.
       s.preview=this.point(e)
@@ -334,6 +354,7 @@ export class Studio{
     if(this.touches.has(e.pointerId))this.touchEnd(e)
     const s=this.pointer
     if(!s||s.id!==e.pointerId)return
+    if(this.axis)this.axis.hidden=true
     if(s.style.pinning){
       const point=this.point(e),id=this.p.region(point)
       this.pointer=null
@@ -378,6 +399,7 @@ export class Studio{
   lostpointercapture(e){this.pointercancel(e)}
   pointerleave(){this.ring.hidden=true}
   abortStroke(){
+    if(this.axis)this.axis.hidden=true
     this.p?.cancel()
     if(this.pointer?.region)this.callbacks.guideStroke(0,true)
     this.pointer=null;this.ring.hidden=true;this.bounds=null

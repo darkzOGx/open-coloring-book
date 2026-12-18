@@ -25,6 +25,9 @@
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="materials.css">
 <link rel="stylesheet" href="pair.css">
+<link rel="stylesheet" href="studio-tools.css">
+<link rel="stylesheet" href="weather.css">
+<link rel="stylesheet" href="shades.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -52,6 +55,7 @@
         <canvas class="ink" aria-hidden="true"></canvas>
       </div>
       <i class="ring" hidden></i>
+      <i class="gradientAxis" aria-hidden="true" hidden></i>
     </div>
     <div id="tools" role="group" aria-label="Tools"></div>
     <div id="navTools">
@@ -82,14 +86,20 @@
         <input aria-label="Brush size" type="range" id="size" min="1" max="100">
         <output for="size" id="widthValue"></output>
       </div>
+      <label id="blendStrength" hidden><span>Intensity</span><input type="range" id="intensity" min="0" max="100" aria-label="Blend intensity"><output for="intensity"></output></label>
       <div id="fillOptions" hidden><button id="flat" aria-pressed="true">Solid</button><button id="blend">Gradient</button><label id="stop" hidden>to <input type="color" id="endColor" aria-label="Second color"></label></div>
+      <div id="gradientOptions" role="group" aria-label="Gradient colors" hidden>
+        <button id="gradientStart" aria-label="Start color"><i></i></button>
+        <button id="reverseGradient" aria-label="Swap gradient colors" data-icon="swap"></button>
+        <button id="gradientEnd" aria-label="End color"><i></i></button>
+      </div>
       <span id="toolHint" hidden></span>
     </div>
     <div id="colorBar">
       <button id="palette" aria-label="Choose palette"><span data-icon="palette"></span><span id="paletteName"></span><span data-icon="down"></span></button>
       <div id="swatches" role="group" aria-label="Color swatches"></div>
-      <button id="shades" aria-label="Shades" aria-pressed="false" aria-controls="swatches" title="Shades of this color"></button>
-      <button id="custom" aria-label="Color picker"><i></i></button>
+      <button id="shades" aria-label="Shades" aria-haspopup="dialog" title="Shades of this color"></button>
+      <button id="custom" aria-label="Color picker" aria-haspopup="dialog"><i></i></button>
     </div>
   </footer>
 </main>

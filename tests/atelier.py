@@ -26,13 +26,14 @@ def pin_shape(p,name):
 def shades(p,ctx,name):
     buttons=p.locator('#swatches [data-color]')
     p.click('#shades')
-    assert buttons.count()==5
-    buttons.last.click()
-    highlight=buttons.last.get_attribute('data-color')
-    assert buttons.last.get_attribute('aria-pressed')=='true'
+    tones=p.locator('.shadeTones [data-color]')
+    assert tones.count()==5
+    highlight=tones.last.get_attribute('data-color')
+    tones.last.click()
+    assert p.input_value('#code')==highlight
+    p.click('#use')
     tap(p,RIGHT);wait_saved(p)
     assert pixel(p,RIGHT)==highlight
-    p.click('#shades')
     assert buttons.count()==12
     swatch=buttons.nth(6)
     color=swatch.get_attribute('data-color')
@@ -46,9 +47,17 @@ def shades(p,ctx,name):
         ready(p)
     else:
         swatch.click(delay=560)
-    assert buttons.count()==5
-    assert p.locator('#swatches [aria-pressed=true]').get_attribute('data-color')==color
+    assert p.input_value('#code')==color
+    p.locator('#hue').press('Home')
+    field=p.locator('#shadeField').bounding_box()
+    x,y=field['x'],field['y']
+    p.mouse.move(x+20,y+20);p.mouse.down()
+    p.mouse.move(x+field['width']+10,y-10,steps=5);p.mouse.up()
+    assert p.input_value('#code')=='#ff0000'
+    p.click('.shadeMenu .choices [data-close]')
     p.click('#shades')
+    assert p.input_value('#code')==highlight
+    p.click('#use')
 
 def brushes(p):
     prior=checksum(p)
