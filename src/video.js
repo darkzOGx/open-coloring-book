@@ -1,4 +1,6 @@
 // Encode only the saved artwork. No camera, microphone or display stream.
+import {encodeLoop} from './loop.js'
+
 export const frameDelay=count=>Math.min(800,Math.max(120,Math.round(5500/count)))
 const hold=1600
 
@@ -30,10 +32,12 @@ function wait(ms,signal){
   })
 }
 
-// Paint the first frame before opening the stream. Redraw the last frame
-// after the hold so change-driven encoders include its full duration.
-async function record(canvas,shots,mimeType,signal,progress){
-  await paint(canvas,shots[0],signal)
+function recordingType(canvas){
+  if(canvas.captureStream&&globalThis.MediaRecorder?.isTypeSupported)
+    return ['video/mp4;codecs=avc1.42001f','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))
+}
+// The first frame must be painted before opening the stream.
+async function record(canvas,mimeType,signal,play){
   const stream=canvas.captureStream(24),chunks=[]
   let recorder,timeout
   try{
@@ -44,15 +48,7 @@ async function record(canvas,shots,mimeType,signal,progress){
       recorder.onerror=()=>resolve(false)
     })
     recorder.start()
-    for(let i=0;i<shots.length;i++){
-      await paint(canvas,shots[i],signal)
-      progress(i)
-      await wait(i===shots.length-1?hold:frameDelay(shots.length),signal)
-      check(signal)
-      if(recorder.state!=='recording')throw Error('Recording interrupted')
-    }
-    await paint(canvas,shots.at(-1),signal)
-    await wait(90,signal)
+    await play(recorder)
     check(signal)
     recorder.stop()
     const ok=await Promise.race([stopped,new Promise(resolve=>{timeout=setTimeout(resolve,4000)})])
@@ -93,10 +89,9 @@ function element(id,...parts){
   while(payload.size>=2**(7*width)-1)width++
   return new Blob([uint(id),uint(2**(7*width)+payload.size,width),payload])
 }
-export function webm(frames,width,height){
-  const step=frameDelay(frames.length)
+export function webm(frames,width,height,step=frameDelay(frames.length),last=hold){
   const duration=new DataView(new ArrayBuffer(8))
-  duration.setFloat64(0,step*(frames.length-1)+hold)
+  duration.setFloat64(0,step*(frames.length-1)+last)
   const header=element(0x1a45dfa3,element(0x4282,'webm'),element(0x4287,uint(2)),element(0x4285,uint(2)))
   const info=element(0x1549a966,element(0x2ad7b1,uint(1000000)),element(0x4d80,'Canvas'),
     element(0x5741,'Canvas'),element(0x4489,duration))
@@ -105,7 +100,7 @@ export function webm(frames,width,height){
   // The entire sampled replay fits one cluster with signed 16-bit millisecond offsets.
   const blocks=frames.map((frame,i)=>element(0xa0,
     element(0xa1,uint(0x81),uint(i*step,2),uint(0),frame),
-    element(0x9b,uint(i===frames.length-1?hold:step))))
+    element(0x9b,uint(i===frames.length-1?last:step))))
   const cluster=element(0x1f43b675,element(0xe7,uint(0)),...blocks)
   const cues=offset=>element(0x1c53bb6b,element(0xbb,element(0xb3,uint(0)),
     element(0xb7,element(0xf7,uint(1)),element(0xf1,uint(offset,4)))))
@@ -113,27 +108,104 @@ export function webm(frames,width,height){
   return new Blob([header,element(0x18538067,info,tracks,index,cluster)],{type:'video/webm'})
 }
 
+async function webpFrame(canvas,quality){
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality))
+  if(!blob||blob.type!=='image/webp')throw Error('WebP unavailable')
+  return vp8(new Uint8Array(await blob.arrayBuffer()))
+}
+
 export async function makeVideo(shots,signal,progress){
   if(shots.length<2||shots.length>65)throw Error('Invalid replay length')
   const canvas=document.createElement('canvas')
   canvas.width=0
   try{
-    if(canvas.captureStream&&window.MediaRecorder?.isTypeSupported){
-      const type=['video/mp4;codecs=avc1.42001f','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))
-      if(type){
-        try{return await record(canvas,shots,type,signal,progress)}
-        catch{check(signal)}
-      }
+    const type=recordingType(canvas)
+    if(type){
+      try{
+        await paint(canvas,shots[0],signal)
+        return await record(canvas,type,signal,async recorder=>{
+          for(let i=0;i<shots.length;i++){
+            await paint(canvas,shots[i],signal)
+            progress(i)
+            await wait(i===shots.length-1?hold:frameDelay(shots.length),signal)
+            check(signal)
+            if(recorder.state!=='recording')throw Error('Recording interrupted')
+          }
+          // Include the final hold even on change-driven encoders.
+          await paint(canvas,shots.at(-1),signal)
+          await wait(90,signal)
+        })
+      }catch{check(signal)}
     }
     const frames=[]
     for(const [i,shot] of shots.entries()){
       await paint(canvas,shot,signal)
       progress(i)
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.94))
-      if(!blob||blob.type!=='image/webp')throw Error('WebP unavailable')
-      frames.push(vp8(new Uint8Array(await blob.arrayBuffer())))
+      frames.push(await webpFrame(canvas,.94))
     }
     check(signal)
     return webm(frames,canvas.width,canvas.height)
+  }finally{canvas.width=canvas.height=1}
+}
+
+export async function makeLoop(width,height,draw,signal,progress=()=>{}){
+  check(signal)
+  const canvas=document.createElement('canvas')
+  canvas.width=width
+  canvas.height=height
+  const ctx=canvas.getContext('2d',{alpha:false})
+  const step=50,count=6000/step
+  let renderFailed=false,completed=-1
+  function render(i){
+    check(signal)
+    ctx.save()
+    try{
+      draw(ctx,i/count)
+      check(signal)
+      if(ctx.isContextLost?.())throw Error('Canvas unavailable')
+      if(i>completed){progress(i/count);completed=i}
+    }catch(error){renderFailed=true;throw error}
+    finally{ctx.restore()}
+    check(signal)
+  }
+  // Only encoder failures can fall back. Never replay a failed drawing.
+  function canRetry(error){
+    check(signal)
+    if(renderFailed)throw error
+  }
+  try{
+    if(!ctx)throw Error('Canvas unavailable')
+    let result
+    try{result=await encodeLoop(canvas,count,step,render,signal)}
+    catch(error){canRetry(error)}
+    // Older tablets may support MP4 recording but lack WebCodecs. Pace
+    // against absolute deadlines so drawing time doesn't stretch the loop.
+    const type=!result&&recordingType(canvas)
+    if(type){
+      render(0)
+      try{
+        result=await record(canvas,type,signal,async recorder=>{
+          const start=performance.now()
+          for(let i=0;i<count;i++){
+            if(i)render(i)
+            const remaining=start+(i+1)*step-performance.now()
+            if(remaining < -step||recorder.state!=='recording')throw Error('Recording interrupted')
+            await wait(remaining,signal)
+          }
+        })
+      }catch(error){canRetry(error)}
+    }
+    if(!result){
+      const frames=[]
+      for(let i=0;i<count;i++){
+        render(i)
+        frames.push(await webpFrame(canvas,.9))
+      }
+      check(signal)
+      result=webm(frames,width,height,step,step)
+    }
+    check(signal)
+    progress(1)
+    return result
   }finally{canvas.width=canvas.height=1}
 }

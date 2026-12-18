@@ -17,6 +17,8 @@ The free coloring pages use AI-assisted line art compiled into ink and region
 maps. The icon and collection covers also use generated illustrations. The
 numbered drawings come from the vector compositions in `tools/paintbook/`.
 The meadow is an SVG, with animal cutouts derived from the farm pages.
+The three animated landscapes and nine characters are original Canvas
+drawings in `src/world-scenes.js` and `src/actors.js`.
 
 Fraunces and Nunito retain their own SIL Open Font Licenses. The notices are
 included alongside the font files.

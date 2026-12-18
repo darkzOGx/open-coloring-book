@@ -1,5 +1,10 @@
 // Original studio glyphs. All paths use the same 24-unit drawing grid.
 const paths={
+  butterfly:'<path d="M12 12C8 4 1 1 2 7q0 6 5 6c-6 4 1 12 5 2 4 10 11 2 5-2 5 0 5-6 5-6 1-6-6-3-10 5ZM12 16v-6q0-5 3-7m-3 7q0-5-3-7"/>',
+  pause:'<circle cx="12" cy="12" r="9.5"/><path d="M10 9v6m4-6v6"/>',
+  glow:'<path d="M8 15c-5-10 13-10 8 0s-8 0-8 0Zm0-1h8M9 9c-6-8-11 0-2 3m8-3c6-8 11 0 2 3M11 8 9 3m4 5 2-5"/>',
+  waves:'<path d="M2 7q2.5 3 5 0t5 0 5 0 5 0M2 12q2.5 3 5 0t5 0 5 0 5 0M2 17q2.5 3 5 0t5 0 5 0 5 0"/>',
+  rain:'<path d="M6 13C0 13 1 6 6 6c2-6 11-5 11 1 6-1 6 6 1 6H6Zm2 3-2 4m7-4-3 6m8-6-2 4"/>',
   texture:'<path d="M4 4h16v16H4zM4 12l8-8M4 18 18 4M8 20 20 8M14 20l6-6M4 6l2-2"/>',
   link:'<path d="m10 7 3-3a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 0 0 7 7l3-3M8.5 15.5l7-7"/>',
   light:'<circle cx="12" cy="12" r="4.6" fill="#ffc757"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',

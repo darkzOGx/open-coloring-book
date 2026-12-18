@@ -257,6 +257,7 @@ export async function unpackBackup(file,catalog){
   const header=JSON.parse(new TextDecoder().decode(data.slice(4,end)))
   const {w,h,id,sha}=header.scene
   const item=catalog.find(row=>row.id===id)
+  if(item?.world&&(sha!==item.sha||w!==item.w||h!==item.h))throw Error('Unknown world drawing')
   const validSize=item&&(item.theme==='Expert'||id==='blank'?w===item.w&&h===item.h:[2048,1536].includes(w)&&h===1536)
   const layered=header.format===magic+' layers'
   if((!layered&&header.format!==magic)||!validSize||!Number.isInteger(header.source)||header.source<0||header.source>3000000)throw Error('Unknown page format')

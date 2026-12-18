@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto'
 import {readFileSync,readdirSync} from 'node:fs'
 import {join,sep} from 'node:path'
 import {scenes} from '../dist/catalog.js'
+import {worldPages} from '../dist/world-pages.js'
 import {previousGuides} from '../dist/guide-history.js'
 
 const args=process.argv.slice(2)
@@ -47,11 +48,17 @@ assert.equal(adventures.filter(s=>s.group==='Farm Friends'&&s.id.startsWith('FRM
 assert.equal(adventures.filter(s=>s.group==='Around the World'&&s.id.startsWith('TRP-')).length,4)
 
 for(const [file,hash] of Object.entries(shell)){
-  assert.match(file,/^(?:[a-z-]+\.(?:js|css|svg|webmanifest)|index\.html|apple-touch-icon\.png|updates\/(?:along|materials|palettes|detail|brushes|swatches|layers|light|linked|ramp|surface|movie|book)\.webp|(?:icons|fonts|covers|farm|pages)\/[\w-]+\.(?:woff2|txt|png|webp|svg|bin))$/i)
+  assert.match(file,/^(?:[a-z-]+\.(?:js|css|svg|webmanifest)|index\.html|apple-touch-icon\.png|updates\/(?:along|materials|palettes|detail|brushes|swatches|layers|light|linked|ramp|surface|movie|book|garden|living|reef)\.webp|(?:icons|fonts|covers|farm|pages)\/[\w-]+\.(?:woff2|txt|png|webp|svg|bin))$/i)
   assert.equal(digest(get(file)),hash,file)
   valid.add(file)
 }
-for(const scene of scenes){
+assert.equal(worldPages.length,9)
+assert.equal(new Set([...scenes,...worldPages].map(page=>page.id)).size,692)
+for(const page of worldPages){
+  assert.equal(shell[page.src],page.sha)
+  assert.ok(shell[page.image])
+}
+for(const scene of [...scenes,...worldPages]){
   assert.match(scene.id,/^[A-Z]{3}-\d{2,3}$/)
   assert.equal(scene.src,'pages/'+scene.id+'-'+scene.sha.slice(0,12)+'.bin')
   const raw=get(scene.src)

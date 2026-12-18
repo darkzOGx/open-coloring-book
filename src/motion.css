@@ -1,0 +1,83 @@
+#worlds{border-radius:28px;background:var(--tint);color:var(--pine);gap:6px;padding:0 17px}
+#worlds .symbol{fill:#8ecfc0}
+@media(max-width:1020px){
+  .libraryTop .actions{gap:5px}
+  #worlds{padding:0 10px}
+  .wordmark{gap:8px}
+}
+@media(min-width:751px) and (max-width:940px){
+  .wordmark h1{font-size:23px}
+  #whatsNew{padding:0 6px;font-size:13px}
+  #new{padding:0 10px}
+}
+@media(max-width:580px){
+  #worlds{padding:0}
+  #worlds span:last-child,#new span:last-child{display:none}
+  .libraryTop #new{padding:0}
+}
+@media(max-width:390px){
+  .wordmark img{display:none}
+  .wordmark{grid-template-columns:1fr}
+  .wordmark h1{font-size:16px}
+  .libraryTop header{padding-left:calc(10px + var(--start));padding-right:calc(10px + var(--end))}
+}
+#panel.motion{width:min(794px,96vw);max-height:96dvh}
+#panel.motion header{padding-block:6px}
+.motion #panelContent{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:2px 18px 15px}
+.motionPicks,.cast,.motionBar,.motionProgress{display:flex;gap:6px;align-items:center;justify-content:center}
+.motionPicks{background:#f2efe7;padding:4px;border-radius:19px}
+.motionPicks button{flex:1 1 0;padding:0 4px;gap:6px;color:var(--muted)}
+.motionPicks button[aria-pressed=true]{background:var(--paper);color:var(--pine);box-shadow:0 2px 5px #5439201f}
+.motionPicks .symbol{width:19px;height:19px}
+.motionStage{position:relative;display:grid;place-items:center;width:min(100%,max(240px,calc((96dvh - 340px)*var(--ratio))));aspect-ratio:var(--ratio);border-radius:17px;background:#f1ede4;justify-self:center;box-shadow:inset 0 0 0 1px var(--line)}
+.living .motionStage{width:min(100%,max(240px,calc((96dvh - 256px)*var(--ratio))))}
+.stageMessage{padding:14px;text-align:center}
+#motionCanvas{border-radius:inherit;cursor:pointer;box-shadow:var(--shadow),0 0 0 1px #4a360c1c;touch-action:manipulation}
+.living #motionCanvas{cursor:crosshair;touch-action:none}
+#motionHint,#motionStatus{font-size:14px;text-align:center}
+#motionShapes{justify-self:center;gap:6px;background:var(--tint);color:var(--pine);border-radius:24px}
+.living:has(#motionShapes:not([hidden])) .motionStage{width:min(100%,max(240px,calc((96dvh - 302px)*var(--ratio))))}
+#motionStatus:empty{display:none}
+.cast{gap:9px}
+.cast button{flex:1 1 0;justify-content:center;padding:6px 8px;gap:9px;border:1px solid var(--line);border-radius:18px;text-align:left}
+.cast small{display:block;font-size:13px;color:var(--pine)}
+.cast canvas{position:static;width:50px;height:50px}
+.motionBar{gap:8px}
+#playMotion,#shareMotion{background:var(--tint);color:var(--pine);border-radius:24px}
+#playMotion{min-width:106px}
+.motionProgress progress{width:8em;accent-color:var(--pine)}
+@media(min-width:760px) and (max-height:860px){
+  #panel.motion{width:min(1060px,96vw)}
+  .motion #panelContent{grid-template-columns:minmax(0,1fr) 258px;grid-template-rows:auto 1fr auto auto auto;column-gap:18px;align-items:center}
+  .motion #panelContent .motionStage{grid-column:1;grid-row:1/6;align-self:center;width:min(100%,calc((96dvh - 90px)*var(--ratio)))}
+  .motionPicks,.cast,.motionBar,#motionHint,#motionStatus,#motionShapes{grid-column:2}
+  .motionPicks,.cast{flex-direction:column;align-items:stretch}
+  .motionPicks button,.cast button{justify-content:start;padding-left:16px;gap:12px}
+  .cast button{flex-basis:auto;padding-block:4px}
+  .cast canvas{width:44px;height:44px}
+  .motionBar{flex-wrap:wrap}
+  #playMotion{min-width:44px;font-size:0;gap:0;padding:0}
+  #saveMotion{padding:0 14px}
+}
+@media(max-width:759px){
+  .motion #panelContent{gap:8px;padding:0 10px 12px}
+  .motionPicks{gap:1px}
+  .motionPicks button{font-size:13px;flex-direction:column;gap:3px;padding:4px 1px}
+  .cast{gap:4px;align-items:stretch}
+  .cast button{gap:3px;padding:6px 1px;font-size:13px}
+}
+@media(max-width:560px){
+  .motion #panelContent{gap:7px}
+  .motionPicks button{font-size:clamp(10px,2.9vw,13px)}
+  .worlds .motionPicks button{font-size:13px}
+  .cast button{flex-direction:column;text-align:center;font-size:12px}
+  .cast canvas{width:41px;height:41px}
+  .cast small,#motionHint,#motionStatus{font-size:12px}
+  #playMotion{min-width:44px;font-size:0;gap:0;padding:0}
+  #saveMotion{padding:0 10px;font-size:14px}
+  .motionProgress progress{width:24vw}
+}
+@media(max-height:540px){
+  #panel.motion header{position:static}
+  .motion .motionStage{width:min(100%,calc(72dvh*var(--ratio)))}
+}

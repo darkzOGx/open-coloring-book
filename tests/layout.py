@@ -39,7 +39,7 @@ def inspect(p,section):
         if(document.querySelector('#swatches').clientWidth<74)errors.push('no color room')
       }
       if(section==='library'){
-        for(const key of ['.wordmark','.wordmark h1','#new','.libraryTop nav','#books','#filters','#searchBox','#levelBox'])bounds(key)
+        for(const key of ['.wordmark','.wordmark h1','#worlds','#new','.libraryTop nav','#books','#filters','#searchBox','#levelBox'])bounds(key)
         const shelf=document.querySelector('#library')
         if(shelf.scrollWidth>shelf.clientWidth+1)errors.push('library '+shelf.scrollWidth)
       }

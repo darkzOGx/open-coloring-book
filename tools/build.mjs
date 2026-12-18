@@ -32,7 +32,8 @@ function write(name,data,shell=true){
   writeFileSync(path,data)
   if(shell)core[name]=digest(data)
 }
-function addPage(entry,{id,title,theme,group,level,brief,guide,areas,starter}){
+const worldPages=[]
+function addPage(entry,{id,title,theme,group,level,brief,guide,areas,starter,world,actor}){
   if(!/^[A-Z]{3}-\d{2,3}$/.test(id)||ids.has(id)||!entry||!title||!theme||!group)throw Error('Missing or duplicate page '+id)
   ids.add(id)
   const {sha,thumb,w,h,bytes}=entry
@@ -40,10 +41,11 @@ function addPage(entry,{id,title,theme,group,level,brief,guide,areas,starter}){
   const preview=readFileSync('public/pages/'+id+'.webp')
   if(digest(binary)!==sha||digest(preview).slice(0,12)!==thumb||bytes!==binary.length||inflateSync(binary).length!==w*h*3)throw Error('Invalid page '+id)
   const image='pages/'+id+'-'+thumb+'.webp',src='pages/'+id+'-'+sha.slice(0,12)+'.bin'
-  const first=['FLR-01','SUN-02','SKY-03'].includes(id)||!!(guide&&starter)
+  const first=!!world||['FLR-01','SUN-02','SKY-03'].includes(id)||!!(guide&&starter)
   write(image,preview,first||id==='EXP-01')
   write(src,binary,first)
-  scenes.push({id,title,theme,group,level,brief,guide,areas,w,h,sha,bytes,src,image,previewBytes:preview.length,starter})
+  const collection=world?worldPages:scenes
+  collection.push({id,title,theme,group,level,brief,guide,areas,w,h,sha,bytes,src,image,previewBytes:preview.length,starter,world,actor})
 }
 let theme,group
 for(const line of readFileSync('docs/scene-book.md','utf8').split(/\r?\n/)){
@@ -64,7 +66,22 @@ for(const page of guides){
   addPage(page,{...page,theme:'Paint by Colors',starter})
 }
 if(guides.length!==100||expert.length!==50||scenes.length!==683||new Set(scenes.map(s=>s.title.toLowerCase())).size!==scenes.length)throw Error('Incomplete scene book or duplicate title')
+// The stage and the studio share the same silhouettes. Keep actor slots
+// stable even when the main library is reordered or filtered.
+const drawings=load('art/worlds.json')
+for(const [world,group,titles] of [
+  ['garden','Butterfly Garden',['Painted lady','Swallowtail','Luna moth']],
+  ['reef','Coral Cove',['Clownfish','Butterflyfish','Angelfish']],
+  ['sky','Balloon Valley',['Diamonds','Lantern','Starburst']]
+]){
+  for(const [actor,title] of titles.entries()){
+    const entry=drawings[worldPages.length]
+    if(entry?.id!=='LIV-0'+(worldPages.length+1)||entry.w!==1536||entry.h!==1536)throw Error('Missing world drawing '+title)
+    addPage(entry,{id:entry.id,title,theme:'Worlds',world,group,actor})
+  }
+}
 write('catalog.js','export const scenes='+JSON.stringify(scenes)+'\n')
+write('world-pages.js','export const worldPages='+JSON.stringify(worldPages)+'\n')
 // Older paintings carry their own ink and region maps. Cache just their
 // numbered keys so they can be reopened offline without a second download.
 write('guide-history.js','export const previousGuides='+JSON.stringify(load('art/guide-v1.json'))+'\n')
@@ -73,6 +90,7 @@ const assets=[
   'updates/detail.webp','updates/brushes.webp','updates/swatches.webp',
   'updates/layers.webp','updates/light.webp','updates/linked.webp','updates/ramp.webp',
   'updates/surface.webp','updates/movie.webp','updates/book.webp',
+  'updates/garden.webp','updates/living.webp','updates/reef.webp',
   'apple-touch-icon.png','paints.webmanifest','farm/meadow.svg',
   'fonts/Fraunces-OFL.txt','fonts/Nunito-OFL.txt','fonts/fraunces.woff2','fonts/nunito-750.woff2',
   ...[32,120,152,167,192,512].map(size=>'icons/ocb-'+size+'.png'),
@@ -95,4 +113,4 @@ for(const file of previous){
   }
   unlinkSync(join(base,file))
 }
-console.log(scenes.length+' pages · release '+version+' · '+Object.keys(core).length+' offline resources')
+console.log(scenes.length+' pages + '+worldPages.length+' world drawings · release '+version+' · '+Object.keys(core).length+' offline resources')

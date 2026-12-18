@@ -38,6 +38,7 @@ Each script starts a temporary loopback server and uses a disposable browser pro
 | Brushes, effects or outlines | `atelier.py` |
 | Detail window, area undo, recipes or custom palettes | `version12.py` |
 | Layers, linked coloring, lighting, gradients or layered backups | `version13.py` |
+| Worlds, Living Paintings or animated exports | `version20.py` |
 | Whole-sketchbook recovery, paper finishes or time-lapse export | `version14.py`, `video.py` |
 | Meadow, postcard or replay | `garden.py` |
 | Numbered drawings and guided painting | `paintbook.py` |
@@ -53,6 +54,8 @@ Browser tests simulate pen and touch input. For gesture changes, describe any ph
 The [scene book](docs/scene-book.md) supplies the descriptions, groups and detail levels of the free coloring pages. Keep its table structure intact. Titles live in `art/titles.json`. Each `.bin` page contains a deflated ink plane followed by a little-endian 16-bit region ID per pixel. `art/files.json` records dimensions and content hashes. The original raster masters are unnecessary for building the app.
 
 Numbered drawings are defined in [tools/paintbook](tools/paintbook). To regenerate the numbered or Expert artwork, install the optional development dependency with `npm ci`. Run `node tools/paintbook/compile.mjs --check` to validate the drawings without rewriting them. After editing a collection, run `npm run paintbook -- garden`, replacing `garden` with its module name. Check meadow cutouts with `node tools/portraits.mjs --check`.
+
+The nine Worlds drawings share vector paths with the moving characters in `src/actors.js`. The backgrounds and motion paths are in `src/world-scenes.js`. Run `python tools/compile-actors.py --check` with Playwright Chromium to check the maps and thumbnails. The build verifies the checked-in files against `art/worlds.json`. Keep published IDs and region boundaries stable so earlier paintings still match the moving parts.
 
 The 50 Expert drawings are original vectors in [tools/expert](tools/expert). Run `node tools/expert/compile.mjs --check prisms` to inspect the area counts and a contact sheet. The other sets are `motifs`, `towns` and `wilds`. Run `npm run expert` to regenerate the 2048 × 2048 maps, thumbnails and `art/expert.json`. Each connected space gets its own ID. The displayed lower bound counts spaces with an estimated interior radius of at least 11 pixels. Run `python tests/expert.py` to check painting, backups and offline access.
 

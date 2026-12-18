@@ -1,3 +1,5 @@
+import {worldPages} from './world-pages.js'
+import {showWorlds} from './motion.js'
 import {scenes} from './catalog.js'
 import {icon} from './icons.js'
 import {$,$$,on,note,panel,closePanel,pref,remember,row} from './ui.js'
@@ -16,7 +18,7 @@ const guided=scenes.filter(s=>s.guide).sort((a,b)=>position(a)-position(b))
 // The same offline drawing can be painted in two modes. Separate IDs keep
 // favorites, previous paintings and editable backups in the right studio.
 const references=guided.map(s=>({...s,id:s.id.replace('CLR-','REF-'),original:s.id}))
-export const catalog=[blank,...scenes,...references]
+export const catalog=[blank,...scenes,...references,...worldPages]
 export const findScene=id=>catalog.find(s=>s.id===id)
 const themes=featured.map(id=>findScene(id).theme)
 const expert=scenes.filter(s=>s.theme==='Expert').sort((a,b)=>Number(b.starter)-Number(a.starter))
@@ -43,7 +45,7 @@ const pages=scenes.filter(s=>!s.guide&&s.theme!=='Expert').sort((a,b)=>{
 const escapeText=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const date=time=>new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(time)
 const heart=id=>'<button data-heart="'+id+'" class="heart" aria-label="Favorite '+escapeText(findScene(id).title)+'" aria-pressed="'+favorite(id)+'">'+icon('heart')+'</button>'
-const status=s=>available.has(s.sha)
+const status=s=>!!s.world||available.has(s.sha)
 export const available=new Set()
 let activeDownload=false,tab='browse',theme='',query='',detail='',works=[],callbacks
 let family='',level=''
@@ -51,14 +53,14 @@ let starterDone=false,readyOnly=false,shelfTop=0,bookOffset=0
 const networkMessage='Reconnect to download this page.'
 function card(s,work){
   const title=escapeText(s.title),action=work?'data-work="'+work.uid+'"':'data-scene="'+s.id+'"'
-  const mode=s.original?'Paint Along':s.guide?'Paint by Colors':s.areas?'Expert':''
+  const mode=s.original?'Paint Along':s.guide?'Paint by Colors':s.areas?'Expert':s.world?s.group:''
   const subject=s.guide||s.areas||s.theme==='Animals'||s.theme===adventures?s.group:label(s.theme)
   const description=tab==='hearts'&&mode?mode:s.guide&&!s.original?s.guide.colors.length+' colors':''
   const line=work?(mode?mode+' · ':'')+date(work.time):[subject,s.areas?s.areas+'+ areas':s.level,description].filter(Boolean).join(' · ')
   const progress=s.guide&&!s.original&&(work||works.find(v=>v.scene.id===s.id))?.view?.progress
   const badge=progress?'<span class="guideBadge">'+(progress===100?icon('check')+'Finished':Number(progress)+'%')+'</span>':''
   const preview=work?.preview||s.image
-  return '<article class="card'+(s.guide||s.areas?' squareCard':'')+'"><button '+action+'><div class="proof">'+badge+
+  return '<article class="card'+(s.guide||s.areas||s.world?' squareCard':'')+'"><button '+action+'><div class="proof">'+badge+
     (preview?'<img loading="lazy" decoding="async" alt="" src="'+preview+'" data-thumb="'+s.id+'">':'')+
     (!work&&!status(s)?'<span class="need" data-need="'+s.id+'" aria-label="Download">'+icon('save')+'</span>':'')+
     '</div><h3>'+title+'</h3><small>'+line+'</small></button>'+
@@ -104,7 +106,7 @@ function render(){
       '<div class="offlineInfo"></div>'+packs.map((name,i)=>'<div class="pack"><img alt="" src="'+cover(i)+'"><div><h3>'+(name==='Paint by Colors'?'Paint by Colors &amp; Paint Along':label(name))+'</h3><small data-count="'+i+'"></small></div><button data-pack="'+i+'"></button></div>').join('')
     refreshOffline();return
   }
-  const source=detailed?expert:paired?references:colors?guided:tab==='hearts'?[...pages,...expert,...guided,...references]:pages
+  const source=detailed?expert:paired?references:colors?guided:tab==='hearts'?[...pages,...expert,...guided,...references,...worldPages]:pages
   const subject=$('#subject').value
   const results=work?works:source.filter(s=>
     (!level||s.level===level)&&(!subject||s.group===subject)&&
@@ -125,7 +127,36 @@ function changeTab(name,local=false){
   for(const e of $$('[data-theme]'))e.setAttribute('aria-pressed',String(!e.dataset.theme))
   $('#library').scrollTop=0;render()
 }
+export function worlds(kind){
+  showWorlds(works,available,(page,work)=>callbacks.open(page.id,work,null,page.world),kind)
+}
 function whatsNew(){
+  panel('New in version 2.0',`
+    <div class="newsLead">
+      <div>
+        <h3>Step into Worlds</h3>
+        <p>Tap a butterfly, fish or balloon to color it. Go back to see your own brushstrokes flutter, swim or float through the scene.</p>
+        <button class="primary" id="tryWorlds">Explore Worlds</button>
+      </div>
+      <img src="updates/garden.webp" alt="Three butterflies flying over the flower beds in Butterfly Garden">
+    </div>
+    <div class="newsTools">
+      <div>
+        <h3>Living Paintings</h3>
+        <p>In <b>Save &amp; share</b>, open <b>Living Painting</b>. Tap to place butterflies, fireflies, waves, stars or rain. Use <b>Choose shapes</b> to keep waves in a lake or stars in the sky.</p>
+        <img src="updates/living.webp" alt="Choosing an effect and positioning it on a painting">
+      </div>
+      <div>
+        <h3>Save a moving picture</h3>
+        <p>Tap <b>Save animation</b> in a world or a Living Painting to make a six-second video loop. Your original stays editable.</p>
+        <img src="updates/reef.webp" alt="The animation controls beneath the fish in Coral Cove">
+      </div>
+    </div>
+    <div class="choices"><button id="previous14">See version 1.4</button><button class="primary" data-close>Done</button></div>`,'news')
+  on('#tryWorlds',()=>worlds())
+  on('#previous14',news14)
+}
+function news14(){
   panel('New in version 1.4',`
     <div class="newsLead">
       <div>
@@ -266,6 +297,7 @@ export function initLibrary(options){
     return '<button data-theme="'+name+'" aria-pressed="'+!name+'">'+(i?'<img src="covers/'+featured[i-1]+'.webp" alt="">':'<i>'+icon('browse')+'</i>')+'<span>'+text+'</span></button>'
   }).join('')
   on('#whatsNew',whatsNew)
+  on('#worlds',()=>worlds())
   on('#librarySettings',callbacks.settings)
   on('#new',()=>callbacks.open('blank'))
   on('[data-import]',callbacks.importFile)

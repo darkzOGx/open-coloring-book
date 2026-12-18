@@ -3,7 +3,7 @@ WORKDIR /book
 COPY package.json LICENSE ARTWORK.md ./
 COPY tools/build.mjs tools/
 COPY docs/scene-book.md docs/
-COPY art/files.json art/guide-v1.json art/paintbook.json art/expert.json art/titles.json art/
+COPY art/files.json art/guide-v1.json art/paintbook.json art/expert.json art/titles.json art/worlds.json art/
 COPY src/ src/
 COPY public/ public/
 RUN node tools/build.mjs

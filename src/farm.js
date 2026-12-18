@@ -18,7 +18,7 @@ async function picture(url){
   await image.decode()
   return image
 }
-async function painted(work,scene,available){
+export async function painted(work,scene,available){
   if(!work)return null
   const source=await loadSource({...scene,...work.scene},available,true)
   const p=await makePaper(work.scene,source)

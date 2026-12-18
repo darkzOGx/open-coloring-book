@@ -6,6 +6,8 @@ import {recipePicker} from './recipes.js'
 import {Detail} from './detail.js'
 import {openShapeHistory} from './shape-history.js'
 import {Studio} from './studio.js'
+import {livingPainting} from './motion.js'
+import {motionSettings} from './living-effects.js'
 import {bookMenu,offerBook} from './book-menu.js'
 import {finishName,finishPicker} from './finishes.js'
 import {layerPicker,layerSize} from './layers.js'
@@ -16,7 +18,7 @@ import {bindSwatches,shadesOf,chooseColor} from './shades.js'
 import {chooseMarker,markerButton,plainMarker} from './effects.js'
 import {beginRecording,recordStep,watchPainting,canRefresh,refreshCopy} from './extras.js'
 import {init,listWorks,loadSource,makePaper,loadPainting,checkpoint,fresh,savePreview,makeBackup,unpackBackup,withGuide} from './storage.js'
-import {available,catalog,favorite,findScene,hideLibrary,initLibrary,showLibrary,startBook,toggleFavorite,reloadFavorites} from './library.js'
+import {available,catalog,favorite,findScene,hideLibrary,initLibrary,showLibrary,worlds,startBook,toggleFavorite,reloadFavorites} from './library.js'
 import {clamp,TILE} from './paint.js'
 import {ColorGuide} from './guide.js'
 import {previousGuides} from './guide-history.js'
@@ -231,6 +233,7 @@ function planPreview(){
 function saveView(){
   const {palette,color,end,sizes}=settings
   const view={...studio.view(),...session.material,softInk:session.softInk,finish:studio.finish,sizes:{...sizes}}
+  if(session.motion)view.motion=session.motion
   if(session.guide)return {...view,swatch:session.guide.selected,progress:session.guide.state.percent}
   return {...view,palette,color,end,gradientMode:settings.gradientMode,stops:settings.stops,
     layers:studio.p.stack?.metadata(),lighting:session.lighting,links:session.links}
@@ -320,7 +323,7 @@ async function readyToLeave(){
   await updatePreview().catch(()=>{})
   return true
 }
-async function leave(discard=false,to){
+async function leave(discard=false,to,world){
   if(isBusy()||studio.pointer)return
   busy('Opening your library…')
   try{
@@ -331,9 +334,10 @@ async function leave(discard=false,to){
     studio.reference?.dispose()
     session=null
     studio.release();state('')
+    if(world)worlds(world)
   }finally{busy('')}
 }
-async function open(id,work=null,imported=null){
+async function open(id,work=null,imported=null,returnWorld=null){
   if(studio.pointer)return
   const current=findScene(id)
   busy('Opening your page…')
@@ -355,11 +359,15 @@ async function open(id,work=null,imported=null){
     const links=guided||!source||!Array.isArray(view?.links)?[]:
       [...new Set(view.links.slice(0,linkLimit).filter(id=>Number.isInteger(id)&&id>0&&id<=65535&&paper.labels.includes(id)))]
     session={work:work||fresh(scene),source,scene,material:materialSettings(view),waiting:new Map(),saving:false,failure:null,pending:Promise.resolve(),pendingView:false,softInk:!!source&&view?.softInk===true}
+    session.motion=motionSettings(view?.motion)
+    session.returnWorld=returnWorld
     session.links=links.length>1?links:[]
     session.lighting=guided?null:lightingSettings(view?.lighting)
     clearTimeout(previewTimer);state('')
     hideLibrary();$('#editor').hidden=false
     $('#title').textContent=scene.title
+    $('#back').innerHTML=icon(returnWorld?'butterfly':'library')+'<span>'+(returnWorld?'Worlds':'Library')+'</span>'
+    $('#back').ariaLabel=returnWorld?'Back to '+current.group:'Library'
     $('#editor').classList.toggle('guided',guided)
     $('#editor').classList.toggle('paired',paired)
     $('#reference').hidden=$('#guideBar').hidden=!guided
@@ -390,6 +398,7 @@ async function open(id,work=null,imported=null){
     }
     if(!work&&!imported&&id!=='blank'&&!available.has(scene.sha))note('Local storage is unavailable. Export before closing.',5000)
     if(!work&&!source)note('A blank page for anything you imagine.')
+    if(!work&&current.world)note('Color the '+({garden:'wings',reef:'fish',sky:'balloon'})[current.world]+'. The paper around it stays out of the scene.',3500)
     if(!work&&scene.areas&&scene.brief&&available.has(scene.sha))note(scene.brief,3400)
     if(guided&&!session.guide.selected&&!session.guide.state.complete){
       note('Tap a color below, then brush inside its matching numbers.',3500)
@@ -440,12 +449,20 @@ async function exportFile(type){
 }
 function share(){
   const {w,h}=session.scene
+  const page=findScene(session.scene.id)
   panel('Save & share',row('png','art','Save image','PNG · '+w+' × '+h+' pixels')+
     (navigator.share?row('send','share','Share image','Send a copy or save to Photos.'):'')+
     row('finish','texture','Paper finish',finishName(studio.finish))+
+    (page.world?row('seeWorld','butterfly','Open '+page.group,'Return to the world with your latest colors.'):'')+
+    row('living','butterfly','Living Painting','Add motion and save a looping video.')+
     row('replay','play','Time-lapse','Watch your painting or save a video.')+
     row('book','library','Sketchbook backup','Save or restore all your paintings.')+
     row('backup','file','Save editable backup','Keep the outlines and your colors together in a .ocb file.'))
+  if(page.world)on('#seeWorld',()=>{closePanel();leave(false,null,page.world)})
+  on('#living',()=>livingPainting(studio,session.scene.title,session.motion,value=>{
+    session.motion=value
+    if(session.work.version||session.saving)planPreview()
+  }))
   on('#replay',()=>watchPainting(session,studio))
   on('#finish',()=>finishPicker(studio,value=>{
     if(value!==studio.finish){studio.setFinish(value);commit([],true)}
@@ -457,6 +474,8 @@ function share(){
 }
 function help(){
   panel('Make it yours','<div class="instructions">'+
+    '<p>In the library, tap <b>Worlds</b> and choose a butterfly, fish or balloon. Paint it, then go back to see the latest saved copy in motion. Tap the scenery for a surprise.</p>'+
+    '<p>On any page, tap <b>Save &amp; share</b> and choose <b>Living Painting</b>. Drag on the preview to place the effect. Tap <b>Save animation</b> to make a looping video. Your still picture stays the same.</p>'+
     '<p>In <b>Paint Along</b>, use the finished picture as a reference. Tap it to pick up a color or choose your own. Zoom or move the drawing to see the same detail in both pictures.</p>'+
     '<p>Tap the <b>texture percentage</b> to layer translucent strokes or add leather, stucco or fur. For animal coats, drag a freehand brush in the direction the hair grows. Each painting remembers its settings.</p>'+
     '<p>Tap the palette to explore <b>Pastels</b>, <b>Watercolors</b> and animal coats. Choose a dot to pick that color, or tap the palette name to start with its first color.</p>'+
@@ -500,7 +519,7 @@ function options(){
       commit([],true)
     })
     if($('#refresh'))on('#refresh',()=>refreshCopy(session,studio,saveView(),open))
-    on('#again',()=>{closePanel();open(session.scene.id)})
+    on('#again',()=>{closePanel();open(session.scene.id,null,null,session.returnWorld)})
     on('#sketch',()=>{closePanel();open('blank')})
     on('#offline',()=>{closePanel();leave(false,'offline')})
   }
@@ -519,7 +538,7 @@ function focus(){
   b.innerHTML=icon(hidden?'mini':'full')
   b.ariaLabel=b.title=hidden?'Show controls':'Hide controls'
 }
-on('#back',()=>leave())
+on('#back',()=>leave(false,null,session?.returnWorld))
 on('#heart',()=>{toggleFavorite(session.scene.id);redraw()})
 on('#saveState',unsaved)
 on('#lock',()=>{

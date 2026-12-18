@@ -5,6 +5,7 @@ import {materialSettings} from './materials.js'
 import {lightingSettings} from './lighting.js'
 import {normalizedGradient} from './gradients.js'
 import {linkLimit} from './linked.js'
+import {motionSettings} from './living-effects.js'
 import {finishId} from './finishes.js'
 
 // The file starts with a 4-byte signature, manifest length and SHA-256 in
@@ -94,6 +95,8 @@ export async function readBook(file,catalog){
 function restoreView(view,plan,scene,current){
   const out={...materialSettings(view),softInk:view.softInk===true,sizes:{}}
   out.finish=finishId(view.finish)
+  const motion=motionSettings(view.motion)
+  if(motion)out.motion=motion
   for(const id of ['marker','pencil','wash','blend','eraser']){
     const n=view.sizes?.[id]
     if(checkedSize(n,100))out.sizes[id]=n
