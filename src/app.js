@@ -6,6 +6,10 @@ import {recipePicker} from './recipes.js'
 import {Detail} from './detail.js'
 import {openShapeHistory} from './shape-history.js'
 import {Studio} from './studio.js'
+import {layerPicker,layerSize} from './layers.js'
+import {chooseLinks,linkLimit} from './linked.js'
+import {lightingPicker,lightingSettings,showLighting} from './lighting.js'
+import {gradientPicker,normalizedGradient,gradientCSS,reverseStops} from './gradients.js'
 import {bindSwatches,shadesOf,chooseColor} from './shades.js'
 import {chooseMarker,markerButton,plainMarker} from './effects.js'
 import {beginRecording,recordStep,watchPainting,canRefresh,refreshCopy} from './extras.js'
@@ -22,6 +26,7 @@ $('#tools').innerHTML=toolButtons()
 const settings={side:'left',pen:'auto',seenPen:false,palette:0,color:'#e44760',end:'#f7c566',recent:[],
   ...pref('settings',{})}
 settings.intensity=Number.isInteger(settings.intensity)?clamp(settings.intensity,0,100):30
+Object.assign(settings,normalizedGradient(settings))
 settings.sizes={marker:38,pencil:22,wash:66,blend:58,eraser:42,...settings.sizes}
 const persist=()=>remember('settings',settings)
 let tool='marker',previous=tool,locked=true,gradient=false,session=null
@@ -33,12 +38,15 @@ const brushSize=(id=tool)=>id in settings.sizes?Math.round(2+(settings.sizes[id]
 const isPenMode=()=>settings.pen==='pen'||(settings.pen==='auto'&&settings.seenPen)
 const studio=new Studio($('#view'),{
   busy:isBusy,
+  hiddenLayer:()=>note('This layer is hidden. Open Layers to show it or choose another.'),
   guideHint:id=>session.guide.hint(id),
   guideStroke:(id,canceled)=>session.guide.stroke(id,canceled),
   guidePaint:rect=>session.guide.reveal(rect),
   resumeGuide:()=>{if(tool==='pan'||tool==='eraser')useTool(['pan','eraser'].includes(previous)?'marker':previous)},
   style:()=>({tool,color:session?.guide?.color||settings.color,size:brushSize(),locked,pinned,pinning,onlyPen:isPenMode(),
     guide:session?.guide?.scene.guide,number:session?.guide?.selected,
+    links:session?.links,
+    ...(tool==='gradient'?{gradientMode:settings.gradientMode,stops:settings.stops}:null),
     intensity:settings.intensity,fade:tool==='gradient'||(tool==='fill'&&gradient)?settings.end:null,
     ...session?.material,...(tool==='marker'?marker:null)}),
   pin:region=>{
@@ -52,6 +60,7 @@ const studio=new Studio($('#view'),{
     $('#fit').textContent=Math.round(val*100)+'%'
     $('#in').disabled=val>=12
     $('#out').disabled=val<=1
+    showLighting(studio,session?.lighting)
     if(session?.work.version)planPreview()
   },
   boundary:()=>{
@@ -61,7 +70,7 @@ const studio=new Studio($('#view'),{
   pen:seePen,
   commit:(ids,style)=>{
     if(!session.guide&&!['eraser','blend'].includes(style.tool)){
-      const used=style.fade?[style.color,style.fade]:[style.color]
+      const used=style.fade?[style.color,...(style.stops||[]).map(stop=>stop.color),style.fade]:[style.color]
       settings.recent=[...new Set([...used,...settings.recent])].slice(0,12)
       persist()
     }
@@ -79,11 +88,12 @@ document.addEventListener('pointerdown',e=>{
   }
 },true)
 function historyUI(){
-  $('#undo').disabled=!studio.p?.past.length
-  $('#redo').disabled=!studio.p?.future.length
+  const hidden=studio.p?.stack?.paintable===false
+  $('#undo').disabled=hidden||!studio.p?.past.length
+  $('#redo').disabled=hidden||!studio.p?.future.length
 }
 function togglePin(){
-  if(studio.pointer||!studio.p?.ink)return
+  if(studio.pointer||!studio.p?.ink||session.links.length)return
   if(pinned||pinning){
     pinning=false;pinned=0
     $('#note').hidden=true
@@ -119,17 +129,35 @@ function redraw(){
   const hasInk=!!studio.p?.ink
   $('#lockPair').hidden=!hasInk
   pinUI()
-  const fixed=['fill','gradient','blend'].includes(tool)
+  const links=session?.links.length||0,stack=studio.p?.stack
+  $('#studioGroup').hidden=!!session?.guide
+  $('#links').hidden=!hasInk
+  $('#links').setAttribute('aria-pressed',String(!!links))
+  $('#links').title=links?links+' linked areas':'Linked coloring'
+  $('#layers').setAttribute('aria-pressed',String(!!stack?.current.slot))
+  $('#layers').title=stack?'Layers · '+stack.current.name:'Layers'
+  $('#layers').dataset.level=stack?.items.length>1?stack.items.indexOf(stack.current)+1:''
+  $('#lighting').setAttribute('aria-pressed',String(!!session?.lighting))
+  showLighting(studio,session?.lighting)
+  $('#pin').disabled=!!links
+  if(links)$('#pin').title='Clear linked areas to pin one shape'
+  const fixed=!!links||['fill','gradient','blend'].includes(tool)
   const clipped=locked||fixed
   $('#lock').innerHTML=icon(clipped?'lock':'unlock')+'<span>'+(clipped?'Stay in lines':'Freehand')+'</span>'
   $('#lock').setAttribute('aria-pressed',String(clipped))
   $('#lock').setAttribute('aria-label',clipped?'Stay in lines':'Freehand')
   $('#lock').disabled=fixed
-  $('#lock').title=fixed?toolNames[tool]+' always stays inside the lines':locked?'Unlock for freehand drawing':'Stay inside each shape'
+  $('#lock').title=links?'Linked coloring stays inside the lines':fixed?toolNames[tool]+' always stays inside the lines':locked?'Unlock for freehand drawing':'Stay inside each shape'
   $('#pan').setAttribute('aria-pressed',String(tool==='pan'))
   for(const button of $$('#tools [data-tool]'))button.setAttribute('aria-pressed',String(button.dataset.tool===tool))
   $('.sizeGroup').hidden=!(tool in settings.sizes)
   $('#gradientOptions').hidden=tool!=='gradient'
+  if(tool==='gradient'){
+    const edit=$('#gradientEdit'),radial=settings.gradientMode==='radial'
+    edit.style.setProperty('--ramp',gradientCSS({...settings,fade:settings.end}))
+    edit.querySelector('span').textContent=radial?'Radial':'Linear'
+    edit.title='Edit gradient · '+(settings.stops.length+2)+' colors'
+  }
   $('#blendStrength').hidden=tool!=='blend'
   if(tool==='blend')showIntensity()
   $('#fillOptions').hidden=tool!=='fill'
@@ -202,10 +230,12 @@ function saveView(){
   const {palette,color,end,sizes}=settings
   const view={...studio.view(),...session.material,softInk:session.softInk,sizes:{...sizes}}
   if(session.guide)return {...view,swatch:session.guide.selected,progress:session.guide.state.percent}
-  return {...view,palette,color,end}
+  return {...view,palette,color,end,gradientMode:settings.gradientMode,stops:settings.stops,
+    layers:studio.p.stack?.metadata(),lighting:session.lighting,links:session.links}
 }
 function restoreView(view,paper){
   if(!view)return
+  if(view.gradientMode)Object.assign(settings,normalizedGradient(view))
   if((Number.isInteger(view.palette)&&palettes[view.palette])||customPalette(view.palette))settings.palette=view.palette
   for(const key of ['color','end']){
     if(typeof view[key]==='string'&&/^#[0-9a-f]{6}$/i.test(view[key]))settings[key]=view[key].toLowerCase()
@@ -234,7 +264,8 @@ function commit(ids,viewChanged=false){
     recordStep(s,studio)
   }
   historyUI()
-  for(const id of ids)s.waiting.set(id,studio.p.tile(id))
+  const offset=(studio.p.stack?.current.slot||0)*layerSize
+  for(const id of ids)s.waiting.set(offset+id,studio.p.tile(id))
   if(s.failure)return
   if(!s.saving){
     s.saving=true
@@ -248,7 +279,10 @@ function commit(ids,viewChanged=false){
             await checkpoint(s.work,writing,saveView(),s.source)
           }catch(e){
             if(changed)s.pendingView=true
-            for(const [id,pixels] of writing)if(!s.waiting.has(id))s.waiting.set(id,pixels)
+            for(const [id,pixels] of writing){
+              if(typeof id==='number'&&s.waiting.has(String(Math.floor(id/layerSize))))continue
+              if(!s.waiting.has(id))s.waiting.set(id,pixels)
+            }
             throw e
           }
           if(s.scene.sha)available.add(s.scene.sha)
@@ -267,7 +301,7 @@ function unsaved(){
     row('retry','save','Retry save')+row('safeCopy','file','Download editable backup')+
     row('abandon','trash','Leave without unsaved changes'))
   on('#retry',async()=>{
-    closePanel();session.failure=null;commit([...session.waiting.keys()])
+    closePanel();session.failure=null;commit([],true)
     await session.pending
     if(session?.failure)note('Still unable to save. Download a backup to keep your work.',5000)
   })
@@ -320,7 +354,11 @@ async function open(id,work=null,imported=null){
     session?.guide?.dispose()
     studio.reference?.dispose()
     const guided=!!scene.guide&&!paired
+    const links=guided||!source||!Array.isArray(view?.links)?[]:
+      [...new Set(view.links.slice(0,linkLimit).filter(id=>Number.isInteger(id)&&id>0&&id<=65535&&paper.labels.includes(id)))]
     session={work:work||fresh(scene),source,scene,material:materialSettings(view),waiting:new Map(),saving:false,failure:null,pending:Promise.resolve(),pendingView:false,softInk:!!source&&view?.softInk===true}
+    session.links=links.length>1?links:[]
+    session.lighting=guided?null:lightingSettings(view?.lighting)
     clearTimeout(previewTimer);state('')
     hideLibrary();$('#editor').hidden=false
     $('#title').textContent=scene.title
@@ -343,7 +381,11 @@ async function open(id,work=null,imported=null){
     beginRecording(session,studio)
     redraw()
     if(imported){
-      commit(Array.from({length:paper.w*paper.h/(TILE*TILE)},(_,i)=>i))
+      const ids=Array.from({length:paper.w*paper.h/(TILE*TILE)},(_,i)=>i)
+      for(const item of paper.stack?.items||[])if(item!==paper.stack.current){
+        for(const id of ids)session.waiting.set(item.slot*layerSize+id,paper.tile(id,null,item.data))
+      }
+      commit(ids)
       await session.pending
       return !!session.work.version
     }
@@ -413,7 +455,10 @@ function help(){
     '<p><b>Shapes &amp; effects</b> combines shapes, stroke patterns and effects. Try a trail of rain, snow, stars, fireflies, petals or leaves. Tap Use marker, then drag to size the shape. Tap <b>Default brush</b> beside the percentage to clear textures and effects while keeping your color and opacity.</p>'+
     '<p>Tap with two fingers to undo or three to redo. Pinch to zoom or move with two fingers. Tap the percentage to fit the page. The corner button hides the controls.</p>'+
     '<p>With an Apple Pencil, Auto keeps fingers for navigation after the first pen contact. For a stylus that acts as a finger, choose Pencil & touch in Options.</p>'+
-    '<p>Choose <b>Gradient</b> and tap either color to edit it. Drag a straight line and lift to apply the gradient inside the starting shape. Swap the colors with the arrows. For a vertical shortcut, tap a shape with the Gradient option in Fill.</p>'+
+    '<p>Choose <b>Gradient</b>. Tap the ramp to choose Linear or Radial and add colors. Drag a line or radius and lift to apply. Swap all the colors with the arrows.</p>'+
+    '<p>Use <b>Layers</b> beside the zoom tools to add a clear sheet. Paint, erase and undo on the selected layer. Export an editable backup to keep the layers separate.</p>'+
+    '<p>Tap the chain for <b>Linked coloring</b>. Select matching shapes, then paint in any of them. Your stroke repeats in the others on lift. Clear the group to use Pin shape or Freehand again.</p>'+
+    '<p>Tap the sun for the <b>Light guide</b>. Place the light and target, then tap a suggested shade to paint with it. The guide stays out of exported images.</p>'+
     '<p>Paintings save on this device. Use Export to save editable backups in Files before changing devices or clearing website data.</p>'+
     '<p>On iPad, open this site in Safari and tap Share, then Add to Home Screen. Turn on Open as Web App when offered. Open it online once from the new icon. Check Offline in the library before a trip.</p></div>')
 }
@@ -445,6 +490,7 @@ function options(){
 }
 function historyChange(action){
   if(studio.pointer||!studio.p)return
+  if(studio.p.stack?.paintable===false)return studio.callbacks.hiddenLayer()
   const tiles=studio.p[action]()
   studio.draw();commit(tiles)
 }
@@ -463,6 +509,36 @@ on('#lock',()=>{
   redraw();note(locked?'Each stroke stays in one shape.':'Freehand · Draw across outlines.',1800)
 })
 on('#pin',togglePin);on('#focusPin',togglePin)
+on('#layers',()=>{
+  if(!session||session.guide||studio.pointer)return
+  layerPicker(studio,removed=>{
+    if(removed){
+      for(const key of session.waiting.keys())if(typeof key==='number'&&Math.floor(key/layerSize)===removed)session.waiting.delete(key)
+      session.waiting.set(String(removed),null)
+    }
+    studio.p.mark(0,0,studio.p.w,studio.p.h)
+    studio.flush();redraw();commit([],true)
+  })
+})
+on('#links',()=>{
+  if(!session||session.guide||studio.pointer)return
+  chooseLinks(studio,session.links,ids=>{
+    session.links=ids
+    if(ids.length){locked=true;pinning=false;pinned=0}
+    redraw()
+    if(session.work.version)planPreview()
+    note(ids.length?'Paint inside any linked area. Lift to repeat your stroke.':'Areas unlinked.')
+  })
+})
+on('#lighting',()=>{
+  if(!session||session.guide||studio.pointer)return
+  lightingPicker(studio,settings.color,session.lighting,(light,color)=>{
+    session.lighting=light
+    if(color){if(tool==='dropper')tool='marker';selectColor(color)}
+    else redraw()
+    if(session.work.version)planPreview()
+  })
+})
 function setMaterial(material){
   session.material=material
   if(session.work.version)planPreview()
@@ -510,6 +586,7 @@ on('#recipes',()=>{
   recipePicker(current,style=>{
     settings.color=style.color
     if(style.fade)settings.end=style.fade
+    if(style.tool==='gradient')Object.assign(settings,normalizedGradient(style))
     if(style.sizeValue)settings.sizes[style.tool]=style.sizeValue
     if(style.tool==='blend')settings.intensity=style.intensity
     gradient=style.tool==='fill'&&!!style.fade
@@ -524,6 +601,11 @@ on('#custom',()=>pickShade())
 on('#shades',()=>pickShade())
 bindSwatches($('#swatches'),selectColor,pickShade)
 on('#gradientStart',()=>pickShade())
+on('#gradientEdit',()=>gradientPicker({...settings,fade:settings.end},settings.recent,style=>{
+  Object.assign(settings,normalizedGradient(style),{color:style.color,end:style.fade})
+  persist();redraw()
+  if(session.work.version)planPreview()
+}))
 on('#gradientEnd',()=>chooseColor(settings.end,settings.recent,color=>{
   settings.end=color
   persist();redraw()
@@ -532,6 +614,7 @@ on('#reverseGradient',()=>{
   const start=settings.color
   settings.color=settings.end
   settings.end=start
+  settings.stops=reverseStops(settings.stops)
   persist();redraw()
 })
 $('#intensity').oninput=e=>{settings.intensity=Number(e.target.value);showIntensity();persist()}

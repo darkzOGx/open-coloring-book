@@ -36,6 +36,8 @@ Each script starts a temporary loopback server and uses a disposable browser pro
 | --- | --- |
 | Stylus input, pinch or interrupted gestures | `gestures.py` |
 | Brushes, effects or outlines | `atelier.py` |
+| Detail window, area undo, recipes or custom palettes | `version12.py` |
+| Layers, linked coloring, lighting, gradients or layered backups | `version13.py` |
 | Meadow, postcard or replay | `garden.py` |
 | Numbered drawings and guided painting | `paintbook.py` |
 | Paint Along, opacity, textures, fur and separate saves | `reference.py` |

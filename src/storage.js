@@ -1,4 +1,5 @@
 import {Paper,TILE,packTile,rgb} from './paint.js'
+import {LayerStack,layerSize,layerLimit,layerSpec} from './layers.js'
 
 let db
 const storeNames=['art','work','paint']
@@ -128,8 +129,14 @@ export function specOf(page){
   return {id,w,h,sha,bytes,title}
 }
 export async function loadPainting(work,paper){
+  if(work.view?.layers)new LayerStack(paper,work.view.layers)
   const parts=await read('paint','getAll',range(work.uid))
-  for(const {id,pixels} of parts)paper.tile(id,pixels)
+  for(const {id,pixels} of parts){
+    const slot=Math.floor(id/layerSize)
+    const target=paper.stack?paper.stack.items.find(layer=>layer.slot===slot)?.data:!slot&&paper.data
+    if(!target)throw Error('Missing layer')
+    paper.tile(id%layerSize,pixels,target)
+  }
   return paper
 }
 export function fresh(scene){
@@ -148,9 +155,16 @@ export function checkpoint(work,tiles,view,source){
         return
       }
       if(!work.version&&source)art.put(source,work.scene.sha)
+      // A removed slot can be reused while another checkpoint is pending.
+      // Clear it first, in the same transaction as the replacement pixels.
+      for(const [key,bytes] of tiles)if(bytes===null){
+        const start=Number(key)*layerSize
+        paint.delete(IDBKeyRange.bound([work.uid,start],[work.uid,start+layerSize-1]))
+      }
       for(const [id,bytes] of tiles){
+        if(bytes===null)continue
         const pixels=packTile(bytes)
-        if(pixels.length===2&&pixels[0]===TILE*TILE&&pixels[1]===0xffffffff)paint.delete([work.uid,id])
+        if(pixels.length===2&&pixels[0]===TILE*TILE&&pixels[1]===(id<layerSize?0xffffffff:0))paint.delete([work.uid,id])
         else paint.put({id,pixels},[work.uid,id])
       }
       works.put(next,work.uid)
@@ -170,29 +184,52 @@ export function savePreview(work,preview,view){
 }
 const magic='Open Coloring Book 1'
 export async function makeBackup(scene,paper,source,view){
-  const paint=await new Response(streamOf(paper.data).pipeThrough(new CompressionStream('deflate'))).arrayBuffer()
-  const header={format:magic,scene:specOf(scene),source:source?.byteLength||0,checksum:await digest(paint),view}
+  const layers=paper.stack?.metadata(),parts=[]
+  for(const {data} of paper.stack?.items||[paper]){
+    parts.push(await new Response(streamOf(data).pipeThrough(new CompressionStream('deflate'))).arrayBuffer())
+  }
+  const paint=layers?await new Blob(parts).arrayBuffer():parts[0]
+  const header={format:layers?magic+' layers':magic,scene:specOf(scene),source:source?.byteLength||0,
+    checksum:await digest(paint),view:layers?{...view,layers}:view}
+  if(layers)header.lengths=parts.map(part=>part.byteLength)
   const text=new TextEncoder().encode(JSON.stringify(header))
   const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,text.length)
   return new Blob([len,text,source||new Uint8Array(0),paint],{type:'application/octet-stream'})
 }
 export async function unpackBackup(file,catalog){
-  if(!file||file.size>24*1024*1024||file.size<16)throw Error('Invalid file size')
+  if(!file||file.size>(4+17*layerLimit)*1024*1024||file.size<16)throw Error('Invalid file size')
   const data=await file.arrayBuffer(),end=4+new DataView(data).getUint32(0)
-  if(end>3000||end>data.byteLength)throw Error('Invalid file header')
+  if(end>8192||end>data.byteLength)throw Error('Invalid file header')
   const header=JSON.parse(new TextDecoder().decode(data.slice(4,end)))
   const {w,h,id,sha}=header.scene
   const item=catalog.find(row=>row.id===id)
-  const validSize=item?.theme==='Expert'?w===item.w&&h===item.h:[2048,1536].includes(w)&&h===1536
-  if(header.format!==magic||!validSize||!Number.isInteger(header.source)||header.source<0||header.source>3000000)throw Error('Unknown page format')
+  const validSize=item&&(item.theme==='Expert'||id==='blank'?w===item.w&&h===item.h:[2048,1536].includes(w)&&h===1536)
+  const layered=header.format===magic+' layers'
+  if((!layered&&header.format!==magic)||!validSize||!Number.isInteger(header.source)||header.source<0||header.source>3000000)throw Error('Unknown page format')
   if(!item||((id==='blank')!==(!header.source)))throw Error('Unknown drawing')
+  if(layered&&item.guide&&!item.original)throw Error('Invalid numbered page')
+  const layers=layered?layerSpec(header.view?.layers):null
+  const lengths=layered?header.lengths:[data.byteLength-end-header.source]
+  if(!Array.isArray(lengths)||lengths.length!==(layers?.items.length||1)||
+    !lengths.every(n=>Number.isInteger(n)&&n>0&&n<=17*1024*1024)||
+    lengths.reduce((a,b)=>a+b,0)!==data.byteLength-end-header.source)throw Error('Invalid paint sizes')
   const source=header.source?data.slice(end,end+header.source):null
   if(source&&await digest(source)!==sha)throw Error('Damaged outlines')
-  const paint=data.slice(end+header.source)
+  const paint=new Uint8Array(data,end+header.source)
   if(await digest(paint)!==header.checksum)throw Error('Damaged paint')
   const scene={id,title:item.title,w,h,sha:source?sha:undefined,bytes:header.source}
   const paper=await makePaper(scene,source)
-  paper.data.set(new Uint8Array(await expand(paint,w*h*4)))
-  for(let i=3;i<paper.data.length;i+=4)paper.data[i]=255
-  return {scene,paper,source,view:header.view}
+  if(layers)new LayerStack(paper,layers)
+  const planes=paper.stack?.items||[paper]
+  let offset=0
+  for(const [i,n] of lengths.entries()){
+    const bytes=planes[i].data
+    bytes.set(new Uint8Array(await expand(paint.subarray(offset,offset+n),w*h*4)))
+    if(!i)for(let j=3;j<bytes.length;j+=4)bytes[j]=255
+    offset+=n
+  }
+  const view={...header.view}
+  if(layers)view.layers=layers
+  else delete view.layers
+  return {scene,paper,source,view}
 }

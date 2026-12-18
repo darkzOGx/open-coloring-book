@@ -4,7 +4,7 @@ import {$,note} from './ui.js'
 // Choose an interior point on a long unpainted run rather than a centroid
 // (which can fall outside a crescent). Only scan when Next is requested.
 export function nextDetail(p,center,visited,guide){
-  const {w,labels,ink,data}=p
+  const {w,labels,ink}=p,data=p.stack?.composite||p.data
   if(!labels)return
   const current=p.region(center)
   const spots=new Map()
@@ -71,6 +71,7 @@ export class Detail{
     $('#detailClose').onclick=()=>{if(!studio.pointer)this.close()}
     $('#detailUndo').onclick=()=>{
       if(studio.pointer)return
+      if(studio.p.stack?.paintable===false)return studio.callbacks.hiddenLayer()
       const id=studio.pin||studio.p.region(this.center)
       if(id)restore(id)
       else note('Tap inside a shape on the full page to select it.')

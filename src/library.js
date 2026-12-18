@@ -122,6 +122,38 @@ function changeTab(name,local=false){
   $('#library').scrollTop=0;render()
 }
 function whatsNew(){
+  panel('New in version 1.3',`
+    <div class="newsLead">
+      <div>
+        <h3>Paint a whole pattern</h3>
+        <p>Tap the chain beside the zoom tools. Pick matching petals, tiles or wings and tap <b>Link areas</b>. Lift your stylus to repeat a stroke in every linked shape.</p>
+        <p>Tap a selected shape to leave it out. Undo takes back the whole stroke.</p>
+      </div>
+      <img src="updates/linked.webp" width="850" height="724" alt="Four striped hibiscus petals selected for linked coloring">
+    </div>
+    <div class="newsTools">
+      <div>
+        <h3>Try shading on a layer</h3>
+        <p>Tap the stack beside the chain and choose <b>Add layer</b>. Brush in shadows, then adjust opacity or tap the eye to compare with your original.</p>
+        <img src="updates/layers.webp" width="460" height="653" alt="A translucent layer named Petal glow above the original painting">
+      </div>
+      <div>
+        <h3>Make a sunset or a glow</h3>
+        <p>Choose <b>Gradient</b> and tap the ramp beside the two colors. Add up to four more. For a radial glow, drag from the center to the edge and lift.</p>
+        <img src="updates/ramp.webp" width="452" height="553" alt="A radial gradient with a yellow center, apricot middle and berry edges">
+      </div>
+    </div>
+    <div class="newsLead">
+      <div>
+        <h3>Follow the light</h3>
+        <p>Tap the sun. Drag the light and its subject into place, then tap a suggested highlight or shadow to paint it yourself. The guide stays out of your finished image.</p>
+      </div>
+      <img src="updates/light.webp" width="830" height="425" alt="Light from the upper left with three suggested shades for a petal">
+    </div>
+    <div class="choices"><button id="previous12">See version 1.2</button><button class="primary" data-close>Done</button></div>`,'news')
+  on('#previous12',news12)
+}
+function news12(){
   panel('New in version 1.2',`
     <div class="newsLead">
       <div>

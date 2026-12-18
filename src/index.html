@@ -32,6 +32,10 @@
 <link rel="stylesheet" href="shape-history.css">
 <link rel="stylesheet" href="custom-palettes.css">
 <link rel="stylesheet" href="recipes.css">
+<link rel="stylesheet" href="layers.css">
+<link rel="stylesheet" href="linked.css">
+<link rel="stylesheet" href="lighting.css">
+<link rel="stylesheet" href="gradients.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -42,7 +46,7 @@
       <button id="effects" aria-label="Shapes &amp; effects" aria-haspopup="dialog" title="Shapes &amp; effects"></button>
       <button id="recipes" aria-label="Brush recipes" aria-haspopup="dialog" title="Brush recipes"><span data-icon="recipe"></span><span>Recipes</span></button>
       <button id="reference" aria-label="Reference and instructions" hidden><img alt=""><span>Reference</span></button>
-      <button id="materials" aria-label="Opacity and texture" aria-haspopup="dialog"><span data-icon="layers"></span><span class="finishName">Texture</span><span class="strength">100%</span></button>
+      <button id="materials" aria-label="Opacity and texture" aria-haspopup="dialog"><span data-icon="texture"></span><span class="finishName">Texture</span><span class="strength">100%</span></button>
       <button id="defaultBrush" hidden aria-label="Default brush" title="Return to a smooth, solid marker"><span data-icon="resetBrush"></span><span>Default<span> brush</span></span></button>
     </div>
     <div class="pageTitle"><h1 id="title"></h1><button id="heart" data-icon="heart" class="heart" aria-label="Favorite"></button></div>
@@ -81,6 +85,11 @@
     <div id="navTools">
       <button id="focus" data-icon="full" aria-label="Hide controls"></button>
       <button id="focusPin" hidden></button>
+      <div class="zoomBox" id="studioGroup" role="group" aria-label="Painting tools">
+        <button id="layers" data-icon="layers" aria-label="Layers" aria-haspopup="dialog"></button>
+        <button id="links" data-icon="link" aria-label="Linked coloring" aria-haspopup="dialog"></button>
+        <button id="lighting" data-icon="light" aria-label="Light guide" aria-haspopup="dialog"></button>
+      </div>
       <div class="zoomBox">
         <button id="in" data-icon="plus" aria-label="Zoom in"></button>
         <button id="fit" aria-label="Fit page">100%</button>
@@ -113,6 +122,7 @@
         <button id="gradientStart" aria-label="Start color"><i></i></button>
         <button id="reverseGradient" aria-label="Swap gradient colors" data-icon="swap"></button>
         <button id="gradientEnd" aria-label="End color"><i></i></button>
+        <button id="gradientEdit" aria-label="Edit gradient" aria-haspopup="dialog"><i></i><span>Linear</span></button>
       </div>
       <span id="toolHint" hidden></span>
     </div>
@@ -128,7 +138,7 @@
   <div class="libraryTop">
     <header>
       <div class="wordmark"><img src="icons/ocb-120.png" width="46" height="46" alt=""><h1>Open Coloring Book</h1>
-        <button id="whatsNew" aria-haspopup="dialog"><span data-icon="star"></span>New in version 1.2</button>
+        <button id="whatsNew" aria-haspopup="dialog"><span data-icon="star"></span>New in version 1.3</button>
       </div>
       <div class="actions">
         <button id="librarySettings" data-icon="menu" aria-label="Library options"></button>

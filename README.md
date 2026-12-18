@@ -1,6 +1,6 @@
 # Open Coloring Book
 
-**Start coloring** → [https://darkzogx.github.io/open-coloring-book/](https://darkzogx.github.io/open-coloring-book/) · [New in version 1.2](#new-in-version-12)
+**Start coloring** → [https://darkzogx.github.io/open-coloring-book/](https://darkzogx.github.io/open-coloring-book/) · [New in version 1.3](#new-in-version-13)
 
 > **For iPad users**
 >
@@ -38,6 +38,25 @@ Try *A Concert in Clover Park* and look for the cat. There’s one in every town
 
 Four Expert drawings are included in the starter download. To take all 50 offline, open **Library → Offline** and tap **Download** beside **Expert**. For numbered drawings, use the **Expert** difficulty in **Paint by Colors**.
 
+## New in version 1.3
+
+The stack, chain and sun sit beside the zoom controls. Try them on a flower or an Expert kaleidoscope.
+
+| Layers | Linear and radial gradients |
+| --- | --- |
+| ![Petal glow at 73% over the base](public/updates/layers.webp) | ![Three colors in a radial gradient](public/updates/ramp.webp) |
+| Tap the stack and **Add layer**. Paint a shadow, lower its opacity and tap the eye to compare. You can name and reorder up to four transparent layers above the base. Erasing on a clear layer reveals the paint below. Undo, redo and Undo area work on the selected layer. | Choose **Gradient** and tap the ramp beside the colors. Add up to four colors between the endpoints and slide each into place. Drag across a shape for a linear blend, or from the center out for a glow. Lift to apply. Save the combination in Recipes. |
+
+**Linked coloring** lets you paint matching areas together. Tap the chain and select 2–48 shapes. Tap again to exclude one. Start a stroke inside any linked shape and lift to repeat it across the group. The app scales and aligns the stroke, clipping each copy to its own outline. Matching shapes give the closest results. Undo reverses a whole linked stroke. Choose **Clear → Unlink** to use freehand drawing or pin a single shape again.
+
+![Four hibiscus petals selected for linked coloring](public/updates/linked.webp)
+
+**Light guide** suggests colors for highlights and shadows. Tap the sun, place the light and its subject, then tap a shade to paint with it. **Keep guide** leaves the current color alone.
+
+![Suggested highlight and shadow for light from the upper left](public/updates/light.webp)
+
+These tools work in free coloring and Paint Along. Blank pages also support layers, gradients and lighting. Paint by Colors keeps the numbered palette and manual strokes. Older paintings open as the base. **Save editable backup** preserves even hidden layers for version 1.3. PNG exports include only the visible artwork. Open **Library → New in version 1.3** for the illustrated guide.
+
 ## New in version 1.2
 
 **Hold still on a detail you want to paint.** You can also tap the magnifying glass near the zoom controls. Draw in the close-up and watch your strokes appear on the page. Tap the page to choose a different spot. Use the double arrow to move the window out of your way. Tap the magnification to switch between 2×, 4× and 8×, or tap **Next** to visit another unfinished area. On a numbered drawing, choose a color first to find matching areas. You still paint each stroke by hand.
@@ -49,11 +68,9 @@ Four Expert drawings are included in the starter download. To take all 50 offlin
 | Brush recipes | Custom palettes |
 | --- | --- |
 | ![Three saved brushes with previews](public/updates/brushes.webp) | ![Five colors in a custom palette](public/updates/swatches.webp) |
-| Tap the bookmark beside **Shapes & effects** to save the current brush, color, size, texture and opacity. A tap on a saved preview brings back the whole combination, including both colors of a gradient. | Open the palette menu and tap **New palette**. Choose up to 12 recent or custom colors. Give the palette a name and tap **Save & use**. The pencil beside its name lets you edit it. |
+| Tap the bookmark beside **Shapes & effects** to save the current brush, color, size, texture and opacity. A tap on a saved preview brings back the whole combination, including every color in a gradient. | Open the palette menu and tap **New palette**. Choose up to 12 recent or custom colors. Give the palette a name and tap **Save & use**. The pencil beside its name lets you edit it. |
 
 Recipes and custom palettes are available for free coloring, Paint Along and blank pages. They stay in the local app on this device and are separate from individual painting backups. Numbered pages keep their own assigned colors.
-
-Open **Library → New in version 1.2** for the illustrated guide. **See version 1.1** opens the previous guide.
 
 ## New in version 1.1
 

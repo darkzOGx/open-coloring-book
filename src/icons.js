@@ -1,5 +1,10 @@
 // Original studio glyphs. All paths use the same 24-unit drawing grid.
 const paths={
+  texture:'<path d="M4 4h16v16H4zM4 12l8-8M4 18 18 4M8 20 20 8M14 20l6-6M4 6l2-2"/>',
+  link:'<path d="m10 7 3-3a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 0 0 7 7l3-3M8.5 15.5l7-7"/>',
+  light:'<circle cx="12" cy="12" r="4.6" fill="#ffc757"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  visible:'<path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  invisible:'<path d="M2 10q10 13 20 0M6 14l-2 3m8-1v4m6-6 2 3"/>',
   swap:'<path d="M3 8h17l-4-4m5 12H4l4 4"/>',
   recipe:'<path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-4-7 4z"/><path d="M9 9h6m-3-3v6"/>',
   detail:'<circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M7 10h6m-3-3v6"/>',

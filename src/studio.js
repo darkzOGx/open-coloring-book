@@ -1,4 +1,6 @@
 import {clamp,isShape} from './paint.js'
+import {gradientCSS} from './gradients.js'
+import {finishLinked} from './linked.js'
 
 // Ink and the optional selection overlay never become part of editable paint.
 // Tinted lines use nearby pigments, leaving unpainted areas in graphite.
@@ -71,7 +73,7 @@ export class Studio{
     const {w,h,ink,data}=paper
     for(const c of [this.color,this.ink]){c.width=w;c.height=h}
     this.ctx=this.color.getContext('2d',{alpha:false})
-    this.image=new ImageData(data,w,h)
+    this.image=new ImageData(paper.stack?.flatten()||data,w,h)
     this.ctx.putImageData(this.image,0,0)
     if(ink)this.updateInk()
     this.ink.hidden=!ink
@@ -101,7 +103,7 @@ export class Studio{
       left:Math.max(0,dirty.left-reach),top:Math.max(0,dirty.top-reach),
       right:Math.min(this.p.w,dirty.right+reach),bottom:Math.min(this.p.h,dirty.bottom+reach)
     }
-    const image=makeInkImage(this.p,this.softInk,rect)
+    const image=makeInkImage({w:this.p.w,h:this.p.h,ink:this.p.ink,data:this.image.data},this.softInk,rect)
     this.ink.getContext('2d').putImageData(image,rect?.left||0,rect?.top||0)
   }
   setPin(id=0){
@@ -206,6 +208,8 @@ export class Studio{
     const x=left+origin.x*scale,y=top+origin.y*scale
     axis.style.setProperty('--from',s.color)
     axis.style.setProperty('--to',s.fade)
+    axis.style.background=gradientCSS(s,true)
+    axis.classList.toggle('radial',s.gradientMode==='radial')
     axis.style.width=length*scale+'px'
     axis.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+Math.atan2(dy,dx)+'rad)'
   }
@@ -289,6 +293,7 @@ export class Studio{
     const s=this.pointer
     if(!s||s.started)return
     s.started=true
+    if(this.p.stack&&!this.p.stack.paintable){this.callbacks.hiddenLayer();return}
     if(!this.beginAt(s.start)){
       // Only a start on ink may search for an interior. Starting on a wrong
       // number rejects the whole stroke, even if it later crosses a match.
@@ -307,6 +312,7 @@ export class Studio{
       s.region=this.p.active.target
       this.callbacks.guideStroke(s.region)
     }
+    if(s.style.links?.includes(this.p.active.target))s.linked=[pt]
     return true
   }
   advance(pt){
@@ -326,6 +332,7 @@ export class Studio{
       }
       if(s.waiting){s.waiting=pt;return}
     }
+    s.linked?.push(pt)
     this.p.extend(pt)
   }
   pair(){
@@ -408,7 +415,7 @@ export class Studio{
       s.preview=null
       this.advance(pt)
       if(s.waiting)this.callbacks.boundary()
-      const tiles=this.p.finish()
+      const tiles=s.linked?finishLinked(this.p,s.style,s.linked):this.p.finish()
       if(s.region)this.callbacks.guideStroke(0)
       this.draw()
       if(tiles.length)this.callbacks.commit(tiles,s.style)
@@ -459,6 +466,10 @@ export class Studio{
     }
     const d=this.p?.dirty
     if(d){
+      if(this.p.stack){
+        const data=this.p.stack.flatten(d)
+        if(this.image.data!==data)this.image=new ImageData(data,this.p.w,this.p.h)
+      }
       this.ctx.putImageData(this.image,0,0,d.left,d.top,d.right-d.left,d.bottom-d.top)
       if(this.pointer?.region)this.callbacks.guidePaint(d)
       if(this.softInk&&this.p.ink)this.updateInk(d)

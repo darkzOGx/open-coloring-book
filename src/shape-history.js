@@ -86,7 +86,7 @@ function preview(studio,history,canvas){
   const patch=document.createElement('canvas')
   patch.width=patch.height=TILE
   const brush=patch.getContext('2d'),image=brush.createImageData(TILE,TILE)
-  const mask=words(image.data),now=words(p.data)
+  const mask=words(image.data),now=words(p.stack?.composite||p.data)
   return index=>{
     const snapshot=history.at(index)
     ctx.fillStyle='white'
@@ -96,7 +96,10 @@ function preview(studio,history,canvas){
     ctx.fillRect(0,0,canvas.width,canvas.height)
     ctx.imageSmoothingEnabled=false
     for(const [tile,first] of tiles){
-      const old=snapshot.has(tile)?words(unpackTile(snapshot.get(tile))):null
+      const bytes=snapshot.has(tile)?unpackTile(snapshot.get(tile)):null
+      const left=first%w,top=Math.floor(first/w)
+      if(bytes&&p.stack)p.stack.flatten({left,top,right:left+TILE,bottom:top+TILE},{bytes,out:image.data})
+      const old=bytes&&(p.stack?mask:words(bytes))
       for(let y=0,k=0;y<TILE;y++)for(let i=first+y*w,end=i+TILE;i<end;i++,k++){
         mask[k]=labels[i]===id?(old?old[k]:now[i]):0
       }

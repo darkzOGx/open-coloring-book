@@ -3,11 +3,23 @@
 .gradientAxis::before,.gradientAxis::after{content:"";position:absolute;top:50%;transform:translateY(-50%);width:14px;height:14px;border:2px solid white;border-radius:50%;box-shadow:0 1px 4px #21262099}
 .gradientAxis::before{background:var(--from);left:-8px}
 .gradientAxis::after{background:var(--to);right:-8px}
-#gradientOptions{display:flex;align-items:center;border-radius:26px;background:linear-gradient(to right,var(--pigment),var(--gradientEnd)) center/76% 9px no-repeat}
+#gradientOptions{display:flex;align-items:center;border-radius:26px}
+.gradientAxis.radial::before{width:200%;height:auto;aspect-ratio:1;left:-100%;border:1px dashed #fff;background:none;box-shadow:0 0 0 1px #233e3955}
 #gradientOptions button{padding:0;width:46px;height:46px}
 #gradientOptions i{display:block;width:34px;height:34px;border:2px solid var(--paper);border-radius:50%;box-shadow:0 0 0 1px #29170a2b,inset 0 0 0 1px #29170a14}
 #gradientStart i{background:var(--pigment)}
 #gradientEnd i{background:var(--gradientEnd)}
+#gradientOptions #gradientEdit{margin-left:5px;width:auto;padding:4px 12px 4px 5px;gap:6px;color:var(--pine);background:#f3efe7;border-radius:23px;font-size:14px}
+#gradientEdit i{background:var(--ramp)}
+@media(max-width:1230px){
+ #brushBar:has(#gradientOptions:not([hidden])) :is(.lock span,#pin span){display:none}
+ #brushBar:has(#gradientOptions:not([hidden])) :is(.lock,#pin){padding:0}
+}
+@media(max-width:430px),(max-height:600px) and (min-aspect-ratio:11/10){
+ #gradientOptions #gradientEdit{padding:0;width:44px;margin:0}
+ #gradientOptions #gradientEdit span{display:none}
+ #brushBar:has(#gradientOptions:not([hidden])){gap:3px}
+}
 #reverseGradient .symbol{width:32px;height:32px;padding:5px;border-radius:50%;background:var(--paper);color:var(--pine);box-shadow:0 1px 4px #29170a26}
 
 #blendStrength{display:flex;align-items:center;gap:8px;color:var(--pine);font-size:14px}

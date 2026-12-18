@@ -17,6 +17,7 @@
 .newsLead,.newsTools{display:grid;align-items:center;gap:clamp(16px,3vw,26px)}
 .newsLead{grid-template-columns:2fr 3fr;border-radius:22px;padding:18px;background:#e4f2e8}
 .newsLead h3{font-size:30px;color:var(--pine)}
+.newsTools+.newsLead{margin-top:24px}
 #tryAlong .symbol{width:15px}
 .newsTools{margin:24px 4px 0;grid-template-columns:1fr 1fr;align-items:start}
 @media(min-width:681px){

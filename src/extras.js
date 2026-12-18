@@ -1,4 +1,5 @@
 import {panel,note,busy,closePanel} from './ui.js'
+import {LayerStack} from './layers.js'
 import {loadReplay,saveReplay,loadSource,makePaper} from './storage.js'
 import {findScene,available} from './library.js'
 
@@ -98,7 +99,12 @@ export async function refreshCopy(s,studio,view,open){
       note('These outlines have changed. Your original is safe.',5000)
       return
     }
-    paper.data.set(original.data)
+    if(original.stack){
+      const copy=new LayerStack(paper,original.stack.metadata())
+      copy.items.forEach((item,i)=>item.data.set(original.stack.items[i].data))
+    }else paper.data.set(original.data)
+    // Regions may have new IDs in the updated artwork.
+    delete view.links
     const saved=await open(scene.id,null,{scene,source,paper,view})
     if(saved)note('Updated copy opened. Both versions are in My work.',4200)
   }catch{note('Couldn’t make the copy. Check your connection and available space.',5000)}

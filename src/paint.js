@@ -90,6 +90,13 @@ function cost(tiles){
 // Light the pigment first, then glaze over the snapshot taken at pen-down.
 // Revisiting a pixel during one stroke never multiplies its opacity.
 function glaze(data,dst,base,src,r,g,b,alpha,tone){
+  // Straight-alpha source over. A clear sheet stores the pigment itself,
+  // so lowering its opacity or changing the layers below it stays lossless.
+  if(base[src+3]!==255){
+    const out=alpha+(1-alpha)*base[src+3]/255
+    data[dst+3]=Math.round(255*out)
+    alpha=out?alpha/out:0
+  }
   const scale=1-Math.abs(tone),light=Math.max(0,tone)*255
   data[dst]=base[src]+(r*scale+light-base[src])*alpha
   data[dst+1]=base[src+1]+(g*scale+light-base[src+1])*alpha
@@ -113,7 +120,7 @@ export class Paper {
   }
   color({x,y}){
     const i=this.index(x,y)
-    return i<0?null:hex(this.data.subarray(4*i,4*i+3))
+    return i<0?null:hex((this.stack?.composite||this.data).subarray(4*i,4*i+3))
   }
   region({x,y}){
     const i=this.index(x,y)
@@ -126,15 +133,15 @@ export class Paper {
     d.right=Math.max(d.right,right); d.bottom=Math.max(d.bottom,bottom)
   }
   // Whole rows of a tile are contiguous, so no individual pixel readback.
-  tile(id,put){
+  tile(id,put,data=this.data){
     if(!Number.isInteger(id)||id<0||id>=this.data.length/(4*TILE*TILE))throw Error('Unknown tile')
     const x=id%this.cols*TILE,y=Math.floor(id/this.cols)*TILE
     const bytes=put?unpackTile(put):new Uint8ClampedArray(TILE*TILE*4)
     if(bytes.length!==TILE*TILE*4)throw Error('Incomplete tile')
     for(let j=0;j<TILE;j++){
       const start=4*((y+j)*this.w+x),local=4*j*TILE
-      if(put)this.data.set(bytes.subarray(local,local+4*TILE),start)
-      else bytes.set(this.data.subarray(start,start+4*TILE),local)
+      if(put)data.set(bytes.subarray(local,local+4*TILE),start)
+      else bytes.set(data.subarray(start,start+4*TILE),local)
     }
     if(put)this.mark(x,y,x+TILE,y+TILE)
     return bytes
@@ -142,7 +149,8 @@ export class Paper {
   begin(p,style){
     if(this.active)return false
     const i=this.index(p.x,p.y)
-    if(i<0)return false
+    if(i<0&&!(style.pinned&&style.linkCopy&&this.labels))return false
+    if(this.stack&&!this.stack.paintable)return false
     // Gradient reuses the fill spans, with an explicit axis committed on lift.
     if(style.tool==='gradient'){
       if(!style.fade)return false
@@ -200,7 +208,15 @@ export class Paper {
       s.previewTiles?.add(id)
       if(s.grain)tone=clamp(tone+toneAt(s.grain,x,y),-1,1)
       // Fibres and overlapping motifs share one translucent brush layer.
-      const src=4*((y&127)*TILE+(x&127)),j=4*i,strength=s.strength*pressure
+      const src=4*((y&127)*TILE+(x&127)),j=4*i
+      let strength=s.strength*pressure
+      if(base[src+3]!==255){
+        const coat=strength+(1-strength)*base[src+3]/255
+        const out=alpha*coat+(1-alpha)*data[j+3]/255
+        data[j+3]=Math.round(out*255)
+        strength=coat?strength/coat:0
+        alpha=out?alpha*coat/out:0
+      }
       const scale=1-Math.abs(tone),light=Math.max(0,tone)*255
       data[j]+=(base[src]+(r*scale+light-base[src])*strength-data[j])*alpha
       data[j+1]+=(base[src+1]+(g*scale+light-base[src+1])*strength-data[j+1])*alpha
@@ -220,7 +236,7 @@ export class Paper {
       }
     }
     s.previewTiles.clear()
-    const pts=outline(s.shape,s.origin,p,s.size)
+    const pts=s.linkCopy?.outline?s.linkCopy.outline(outline):outline(s.shape,s.origin,p,s.size)
     if(s.weather)return s.weather.shape(pts)
     s.travel=0
     s.period=period(s)
@@ -325,16 +341,18 @@ export class Paper {
   // Build the run list once per fill so moving a gradient only visits its shape.
   spans(s){
     const {w,h,labels}=this,runs=[]
+    // Linked copies already know the full pixel bounds of their own label.
+    const {x0=0,y0=0,x1=w,y1=h}=s.linkCopy?.bounds||{}
     let left=w,right=0
-    for(let y=0;y<h;y++){
+    for(let y=y0;y<y1;y++){
       const row=y*w
       if(!s.target){runs.push(y,0,w);left=0;right=w;continue}
-      let x=0
-      while(x<w){
-        while(x<w&&labels[row+x]!==s.target)x++
-        if(x===w)break
+      let x=x0
+      while(x<x1){
+        while(x<x1&&labels[row+x]!==s.target)x++
+        if(x===x1)break
         const first=x
-        while(x<w&&labels[row+x]===s.target)x++
+        while(x<x1&&labels[row+x]===s.target)x++
         runs.push(y,first,x)
         left=Math.min(left,first);right=Math.max(right,x)
       }
@@ -342,8 +360,7 @@ export class Paper {
     return {runs,left,right}
   }
   fill(s,p=s.origin){
-    const {w,data}=this,[r,g,b]=s.pigment
-    const [r2,g2,b2]=s.fade?rgb(s.fade):s.pigment
+    const {w,data}=this,end=s.fade?rgb(s.fade):s.pigment
     const dx=p.x-s.origin.x,dy=p.y-s.origin.y,len=dx*dx+dy*dy
     const drag=s.fade&&len>=(s.dragThreshold??4)**2
     if(s.area&&!drag&&!s.drag)return
@@ -354,14 +371,28 @@ export class Paper {
     const first=runs[0],last=runs[runs.length-3]
     const composite=s.grain||s.strength<1
     const step=drag?dx/len:0,down=drag?dy/len:1/Math.max(1,last-first)
+    // The quick Fill shortcut stays two-color. Only a dragged Gradient
+    // has a radius or additional stops. Decode those pigments just once.
+    const radial=s.directional&&drag&&s.gradientMode==='radial'
+    const stops=s.directional&&s.stops?.length?[
+      {at:0,pigment:s.pigment},...s.stops.map(({at,color})=>({at,pigment:rgb(color)})),{at:1,pigment:end}
+    ]:null
     for(let k=0;k<runs.length;k+=3){
       const y=runs[k],x0=runs[k+1],x1=runs[k+2]
       const start=drag?(x0+.5-s.origin.x)*step+(y+.5-s.origin.y)*down:(y-first)*down
       let tile=-1,base
       for(let x=x0,j=4*(y*w+x);x<x1;x++,j+=4){
-        const t=clamp(start+(x-x0)*step,0,1)
-        const R=Math.round(r+(r2-r)*t),G=Math.round(g+(g2-g)*t),B=Math.round(b+(b2-b)*t)
-        if(!composite&&data[j]===R&&data[j+1]===G&&data[j+2]===B)continue
+        let t=clamp(radial?Math.sqrt(((x+.5-s.origin.x)**2+(y+.5-s.origin.y)**2)/len):start+(x-x0)*step,0,1)
+        let a=s.pigment,b=end
+        if(stops){
+          let n=1
+          while(t>stops[n].at)n++
+          const lo=stops[n-1],hi=stops[n]
+          a=lo.pigment;b=hi.pigment
+          t=(t-lo.at)/(hi.at-lo.at)
+        }
+        const R=Math.round(a[0]+(b[0]-a[0])*t),G=Math.round(a[1]+(b[1]-a[1])*t),B=Math.round(a[2]+(b[2]-a[2])*t)
+        if(!composite&&data[j+3]===255&&data[j]===R&&data[j+1]===G&&data[j+2]===B)continue
         const id=(y>>7)*this.cols+(x>>7)
         if(id!==tile){
           tile=id
@@ -369,7 +400,7 @@ export class Paper {
           if(!base){base=this.tile(id);s.base.set(id,base)}
         }
         if(composite)glaze(data,j,base,4*((y&127)*TILE+(x&127)),R,G,B,s.strength,toneAt(s.grain,x,y))
-        else{data[j]=R;data[j+1]=G;data[j+2]=B}
+        else{data[j]=R;data[j+1]=G;data[j+2]=B;data[j+3]=255}
       }
     }
     this.mark(left,first,right,last+1)
@@ -425,7 +456,7 @@ export class Paper {
     for(let y=y0;y<y1;y+=step)for(let x=x0;x<x1;x+=step){
       const i=y*w+x
       if(s.target&&labels[i]!==s.target)continue
-      const weight=1-((x+.5-cx)**2+(y+.5-cy)**2)/(radius*radius)
+      const weight=(1-((x+.5-cx)**2+(y+.5-cy)**2)/(radius*radius))*(data[4*i+3]/255)
       if(weight<=0)continue
       r+=data[4*i]*weight;g+=data[4*i+1]*weight;b+=data[4*i+2]*weight;total+=weight
     }
@@ -473,7 +504,11 @@ export class Paper {
           if(!base){base=this.tile(id);s.base.set(id,base)}
         }
         const src=4*((y&127)*TILE+(x&127)),dst=4*i,alpha=level/255
-        if(blend){
+        if(s.tool==='eraser'&&this.transparent){
+          data[dst+3]=Math.round(base[src+3]*(1-alpha))
+          coverage[i]=level
+        }else if(blend){
+          if(!data[dst+3])continue
           data[dst]+=(red-data[dst])*alpha
           data[dst+1]+=(green-data[dst+1])*alpha
           data[dst+2]+=(blue-data[dst+2])*alpha
@@ -513,7 +548,18 @@ export class Paper {
     return changed
   }
   cancel(){this.finish(true)}
+  beginGroup(){this.group=new Map()}
+  endGroup(){
+    const tiles=this.group
+    this.group=null
+    if(tiles.size)this.record(tiles)
+    return [...tiles.keys()]
+  }
   record(tiles){
+    if(this.group){
+      for(const [id,pixels] of tiles)if(!this.group.has(id))this.group.set(id,pixels)
+      return
+    }
     for(const group of this.future)this.cost-=cost(group)
     this.future=[]
     this.pushHistory(this.past,tiles)
@@ -521,7 +567,8 @@ export class Paper {
   pushHistory(to,tiles){
     to.push(tiles)
     this.cost+=cost(tiles)
-    while(this.cost>memoryBudget||this.past.length+this.future.length>100){
+    const budget=memoryBudget/(this.stack?.items.length||1)
+    while((this.cost>budget&&this.past.length+this.future.length>1)||this.past.length+this.future.length>100){
       // Never drop the immediately available redo/undo. Discard the furthest state.
       const older=this.past.length>=this.future.length?this.past:this.future
       this.cost-=cost(older.shift())

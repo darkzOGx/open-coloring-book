@@ -1,0 +1,27 @@
+dialog.linkMenu{width:min(850px,94vw);max-height:94dvh}
+.linkMenu #panelContent{padding-bottom:14px}
+#linkHint{display:block;margin:0 6px 12px}
+.linkPage{position:relative;display:flex;height:clamp(145px,calc(93dvh - 210px),730px);overflow:auto;overscroll-behavior:contain;background:var(--cream);border:1px solid var(--line);border-radius:15px;touch-action:pan-x pan-y}
+.linkPage canvas{position:relative;inset:auto;flex:none;margin:auto;cursor:crosshair;box-shadow:0 1px 6px #44352222}
+.linkControls,.linkActions,.linkZoom{display:flex;align-items:center}
+.linkControls{margin-top:12px;justify-content:space-between;gap:8px}
+.linkZoom{background:var(--cream);border-radius:30px}
+#linkZoomFit{padding:0 5px;font-variant-numeric:tabular-nums}
+#linkZoomFit:disabled{opacity:1}
+#linkCount{color:var(--pine);text-align:center;width:auto}
+#linkClear{color:var(--muted)}
+.linkActions{gap:8px}
+@media(max-width:605px){
+ .linkMenu #panelContent{padding:0 12px 12px}
+ .linkControls{flex-wrap:wrap}
+ .linkPage{height:clamp(150px,calc(93dvh - 275px),640px)}
+ #linkCount{flex:1;font-size:14px}
+ .linkActions{width:100%;justify-content:flex-end}
+ #linkApply{flex:1}
+}
+@media(max-height:490px) and (min-width:606px){
+ .linkMenu header{padding-block:3px}
+ #linkHint{margin-bottom:6px}
+ .linkPage{height:calc(93dvh - 165px)}
+ .linkControls{margin-top:5px}
+}

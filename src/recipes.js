@@ -4,6 +4,7 @@ import {textures} from './textures.js'
 import {isWeather} from './weather.js'
 import {toolNames,icon} from './icons.js'
 import {closePanel,panel,pref,remember} from './ui.js'
+import {normalizedGradient} from './gradients.js'
 
 const colorCode=value=>typeof value==='string'&&/^#[a-f0-9]{6}$/i.test(value)
 const percent=value=>Number.isInteger(value)&&value>=0&&value<=100
@@ -22,6 +23,7 @@ export function recipeStyle(value){
   if(!fill&&(!percent(sizeValue)||!sizeValue))return null
   if((tool==='gradient'||fade!==null)&&!colorCode(fade))return null
   const style={tool,color,opacity,texture,sizeValue,intensity,fade,...plainMarker}
+  if(tool==='gradient')Object.assign(style,normalizedGradient(value))
   if(tool==='marker'){
     for(const key of Object.keys(plainMarker)){
       if(value[key]===undefined)continue
@@ -56,8 +58,9 @@ export function recipeSample(style){
     brush.size*=2
   }else pixels.fill(dark?0xff383122:0xffe6f1f6)
   if(style.tool==='fill'||style.tool==='gradient'){
-    p.begin({x:18,y:97},brush)
-    if(style.tool==='gradient')p.extend({x:238,y:31})
+    const radial=style.tool==='gradient'&&style.gradientMode==='radial'
+    p.begin(radial?{x:128.5,y:64.5}:{x:18,y:97},brush)
+    if(style.tool==='gradient')p.extend(radial?{x:231,y:64.5}:{x:238,y:31})
   }else if(isShape(style)){
     const span=style.shape==='line'?91:['heart','star'].includes(style.shape)?46:67
     p.begin({x:128-span,y:103},brush)
@@ -74,6 +77,7 @@ export function recipeSample(style){
 function describe(style){
   if(style.tool==='blend')return 'Blend · '+style.intensity+'% intensity'
   const parts=[toolNames[style.tool]]
+  if(style.tool==='gradient')parts.push(style.gradientMode==='radial'?'Radial':'Linear',((style.stops?.length||0)+2)+' colors')
   if(style.tool==='fill'&&style.fade)parts.push('Gradient')
   for(const key of ['effect','pattern','shape']){
     if(style[key]!==plainMarker[key])parts.push(options[key][style[key]])
