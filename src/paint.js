@@ -339,14 +339,14 @@ export class Paper {
     }
   }
   // Build the run list once per fill so moving a gradient only visits its shape.
-  spans(s){
+  spans(s,bounds=s.linkCopy?.bounds){
     const {w,h,labels}=this,runs=[]
     // Linked copies already know the full pixel bounds of their own label.
-    const {x0=0,y0=0,x1=w,y1=h}=s.linkCopy?.bounds||{}
+    const {x0=0,y0=0,x1=w,y1=h}=bounds||{}
     let left=w,right=0
     for(let y=y0;y<y1;y++){
       const row=y*w
-      if(!s.target){runs.push(y,0,w);left=0;right=w;continue}
+      if(!s.target){runs.push(y,x0,x1);left=x0;right=x1;continue}
       let x=x0
       while(x<x1){
         while(x<x1&&labels[row+x]!==s.target)x++
@@ -365,14 +365,21 @@ export class Paper {
     const drag=s.fade&&len>=(s.dragThreshold??4)**2
     if(s.area&&!drag&&!s.drag)return
     s.drag=drag
-    s.area??=this.spans(s)
+    // A short Gradient gesture stamps the ramp from center to rim. Limit
+    // the scan to this dot, including on a blank page. Fill keeps its
+    // original whole-shape shortcut. Never use the jitter as an axis.
+    const radius=s.directional&&!drag?Math.max(1,(s.size||56)/2):0
+    const cx=Math.floor(s.origin.x)+.5,cy=Math.floor(s.origin.y)+.5
+    s.area??=this.spans(s,radius?{
+      x0:Math.max(0,Math.floor(cx-radius)),x1:Math.min(w,Math.ceil(cx+radius)),
+      y0:Math.max(0,Math.floor(cy-radius)),y1:Math.min(this.h,Math.ceil(cy+radius))
+    }:undefined)
     const {runs,left,right}=s.area
     if(!runs.length)return
     const first=runs[0],last=runs[runs.length-3]
-    const composite=s.grain||s.strength<1
+    const composite=radius||s.grain||s.strength<1
     const step=drag?dx/len:0,down=drag?dy/len:1/Math.max(1,last-first)
-    // The quick Fill shortcut stays two-color. Only a dragged Gradient
-    // has a radius or additional stops. Decode those pigments just once.
+    // Decode the gradient stops once for both dots and dragged gradients.
     const radial=s.directional&&drag&&s.gradientMode==='radial'
     const stops=s.directional&&s.stops?.length?[
       {at:0,pigment:s.pigment},...s.stops.map(({at,color})=>({at,pigment:rgb(color)})),{at:1,pigment:end}
@@ -382,7 +389,13 @@ export class Paper {
       const start=drag?(x0+.5-s.origin.x)*step+(y+.5-s.origin.y)*down:(y-first)*down
       let tile=-1,base
       for(let x=x0,j=4*(y*w+x);x<x1;x++,j+=4){
-        let t=clamp(radial?Math.sqrt(((x+.5-s.origin.x)**2+(y+.5-s.origin.y)**2)/len):start+(x-x0)*step,0,1)
+        let t,opacity=s.strength
+        if(radius){
+          const d=Math.hypot(x+.5-cx,y+.5-cy)
+          if(d>=radius+.5)continue
+          opacity*=Math.min(1,radius+.5-d)
+          t=Math.min(1,d/radius)
+        }else t=clamp(radial?Math.sqrt(((x+.5-s.origin.x)**2+(y+.5-s.origin.y)**2)/len):start+(x-x0)*step,0,1)
         let a=s.pigment,b=end
         if(stops){
           let n=1
@@ -399,7 +412,7 @@ export class Paper {
           base=s.base.get(id)
           if(!base){base=this.tile(id);s.base.set(id,base)}
         }
-        if(composite)glaze(data,j,base,4*((y&127)*TILE+(x&127)),R,G,B,s.strength,toneAt(s.grain,x,y))
+        if(composite)glaze(data,j,base,4*((y&127)*TILE+(x&127)),R,G,B,opacity,toneAt(s.grain,x,y))
         else{data[j]=R;data[j+1]=G;data[j+2]=B;data[j+3]=255}
       }
     }
@@ -522,7 +535,7 @@ export class Paper {
   finish(cancel=false){
     const s=this.active
     if(!s)return []
-    if(!cancel&&s.strength&&s.directional&&Math.hypot(s.last.x-s.origin.x,s.last.y-s.origin.y)>=(s.dragThreshold??4)){
+    if(!cancel&&s.strength&&s.directional){
       this.fill(s,s.last)
     }
     if(!cancel)s.hair?.tap()

@@ -1,7 +1,7 @@
 """Check the new tools with actual canvas pixels and a fresh browser profile."""
 from functional import (
     IPAD, LEFT, RIGHT, WHITE, checksum, launch, open_book, pixel, ready,
-    server, stroke, sync_playwright, tap, wait_saved,
+    server, stroke, sync_playwright, tap, wait_saved, xy,
 )
 
 def run(browser,name,url):
@@ -9,7 +9,6 @@ def run(browser,name,url):
     with browser.new_context(**IPAD) as ctx:
         p=open_book(ctx,url,errors)
         pen=ctx.new_cdp_session(p) if name=='chromium' else None
-        blank=checksum(p)
         p.click('button[data-tool=gradient]')
         assert p.is_disabled('#lock')
         for button,color in [('#gradientStart','#9033bd'),('#gradientEnd','#119977')]:
@@ -18,13 +17,37 @@ def run(browser,name,url):
         p.click('#gradientStart')
         assert p.input_value('#code')=='#119977'
         p.click('#use')
-        tap(p,LEFT)
-        assert checksum(p)==blank and p.is_disabled('#undo')
+        # Press and lift without a move, then make a short mark just inside
+        # the same petal's left outline. Both marks must remain local.
+        if pen:
+            x,y=xy(p,LEFT)
+            for event,held in [('mousePressed',1),('mouseReleased',0)]:
+                pen.send('Input.dispatchMouseEvent',dict(type=event,x=x,y=y,button='left',
+                         buttons=held,pointerType='pen',force=.8*held,clickCount=1))
+        else:tap(p,LEFT)
+        wait_saved(p)
+        edge=(.098,.4)
+        center=pixel(p,LEFT)
+        assert center!=WHITE and pixel(p,edge)==WHITE
+        assert any(pixel(p,point) not in (center,WHITE) for point in [(.194,.4),(.19,.406)])
+        first=checksum(p)
+        stroke(p,edge,(.098,.406),pen);wait_saved(p)
+        assert pixel(p,edge)!=WHITE and pixel(p,LEFT)==center
+        assert all(pixel(p,point)==WHITE for point in [(.086,.4),(.09,.4),(.15,.4),RIGHT])
+        dots=checksum(p)
+        p.click('#undo');wait_saved(p)
+        assert checksum(p)==first
+        p.click('#redo');wait_saved(p)
+        assert checksum(p)==dots
+        p.click('#back');ready(p,'#library')
+        p.click('#continue button');ready(p)
+        assert checksum(p)==dots
+        p.click('button[data-tool=gradient]')
 
         def before_release():
             ready(p)
             assert p.is_visible('.gradientAxis')
-            assert checksum(p)==blank
+            assert checksum(p)==dots
 
         stroke(p,LEFT,RIGHT,pen,before_release)
         wait_saved(p)
@@ -32,7 +55,7 @@ def run(browser,name,url):
         assert pixel(p,(.25,.4))!=pixel(p,LEFT) and pixel(p,RIGHT)==WHITE
         shaded=checksum(p)
         p.click('#undo');wait_saved(p)
-        assert checksum(p)==blank
+        assert checksum(p)==dots
         p.click('#redo');wait_saved(p)
         assert checksum(p)==shaded
 
@@ -70,7 +93,7 @@ def run(browser,name,url):
         assert p.input_value('#code')=='#9033bd'
         assert p.locator('.recent [data-color]').evaluate_all('nodes=>nodes.map(n=>n.dataset.color)')[:2]==['#119977','#9033bd']
         assert not any(errors),errors
-        print(name,'gradient, blend, six effects, clipping, undo and reload passed',flush=True)
+        print(name,'gradient taps, tiny movements, long drags, blend, six effects, clipping, undo and reload passed',flush=True)
 
 if __name__=='__main__':
     with server() as url,sync_playwright() as pw:

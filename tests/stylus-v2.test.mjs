@@ -177,7 +177,11 @@ test('Blend carries paint within the original region, independent of event rate 
 test('Gradient waits for lift and uses the final axis, even after leaving the shape',()=>{
   const style={tool:'gradient',color:'#ff0000',fade:'#0000ff',locked:false}
   const {p,studio,actions}=surface(style)
-  studio.pointerdown(pen(20,65));studio.pointerup(pen(22,65))
+  studio.pointerdown(pen(20,65));studio.pointerup(pen(27,65))
+  assert.deepEqual(actions,['commit'])
+  assert.equal(p.color(at(20,65)),style.color)
+  assert.equal(p.color(at(79,65)),'#ffffff')
+  p.undo();actions.length=0
   studio.pointerdown(pen(20,65));studio.pointermove(pen(92,65));studio.cancel()
   assert.deepEqual(actions,[])
   studio.pointerdown(pen(20,65));studio.pointermove(pen(50,10))

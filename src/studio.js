@@ -302,7 +302,10 @@ export class Studio{
     if(type==='touch'&&style.onlyPen&&style.tool!=='pan'&&!style.pinning&&!locate)return
     const start=this.point(e,lens||this)
     if(this.p.index(start.x,start.y)<0&&style.tool!=='pan')return
-    const s=this.pointer={id,type,lens,style:{...style,dragThreshold:5/(lens||this).scale},start,screen:this.local(e)}
+    // A pen can drift slightly on lift. The same screen-space threshold
+    // drives both the visible axis and the dot / whole-shape decision.
+    const threshold=style.tool==='gradient'?9:5
+    const s=this.pointer={id,type,lens,style:{...style,dragThreshold:threshold/(lens||this).scale},start,screen:this.local(e)}
     if(!style.pinning&&style.tool!=='pan'&&this.detail&&!lens){
       if(locate){s.locate=true;return}
       // A hold never writes to the page. Start a stroke on the first

@@ -47,7 +47,7 @@ const studio=new Studio($('#view'),{
   guideStroke:(id,canceled)=>session.guide.stroke(id,canceled),
   guidePaint:rect=>session.guide.reveal(rect),
   resumeGuide:()=>{if(tool==='pan'||tool==='eraser')useTool(['pan','eraser'].includes(previous)?'marker':previous)},
-  style:()=>({tool,color:session?.guide?.color||settings.color,size:brushSize(),locked,pinned,pinning,onlyPen:isPenMode(),
+  style:()=>({tool,color:session?.guide?.color||settings.color,size:brushSize(tool==='gradient'?'marker':tool),locked,pinned,pinning,onlyPen:isPenMode(),
     guide:session?.guide?.scene.guide,number:session?.guide?.selected,
     links:session?.links,
     ...(tool==='gradient'?{gradientMode:settings.gradientMode,stops:settings.stops}:null),
@@ -501,7 +501,7 @@ function help(){
     '<p><b>Shapes &amp; effects</b> combines shapes, stroke patterns and effects. Try a trail of rain, snow, stars, fireflies, petals or leaves. Tap Use marker, then drag to size the shape. Tap <b>Default brush</b> beside the percentage to clear textures and effects while keeping your color and opacity.</p>'+
     '<p>Tap with two fingers to undo or three to redo. Pinch to zoom or move with two fingers. Tap the percentage to fit the page. The corner button hides the controls.</p>'+
     '<p>With an Apple Pencil, Auto keeps fingers for navigation after the first pen contact. For a stylus that acts as a finger, choose Pencil & touch in Options.</p>'+
-    '<p>Choose <b>Gradient</b>. Tap the ramp to choose Linear or Radial and add colors. Drag a line or radius and lift to apply. Swap all the colors with the arrows.</p>'+
+    '<p>Choose <b>Gradient</b>. Tap to add individual dots at the current Marker size. Drag a line or radius to shade the whole shape. Tap the ramp to choose Linear or Radial and add colors.</p>'+
     '<p>Use <b>Layers</b> beside the zoom tools to add a clear sheet. Paint, erase and undo on the selected layer. Export an editable backup to keep the layers separate.</p>'+
     '<p>Tap the chain for <b>Linked coloring</b>. Select matching shapes, then paint in any of them. Your stroke repeats in the others on lift. Clear the group to use Pin shape or Freehand again.</p>'+
     '<p>Tap the sun for the <b>Light guide</b>. Place the light and target, then tap a suggested shade to paint with it. The guide stays out of exported images.</p>'+
@@ -626,7 +626,7 @@ on('#tools',e=>{
   if(button.dataset.tool!=='dropper')marker=plainMarker
   useTool(button.dataset.tool)
   if(tool==='blend')note('Blend softly at low intensity, or increase it to mix more color.',2500)
-  else if(tool==='gradient')note('Drag from the first color to the second. Lift to apply.',2500)
+  else if(tool==='gradient')note('Tap for dots. Drag to shade the whole shape.',2500)
   else note(toolNames[tool],900)
 })
 on('#recipes',()=>{

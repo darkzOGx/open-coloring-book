@@ -60,11 +60,17 @@ test('Every replay stays in its own label, including shape, texture, pressure an
   }
 })
 
-test('Linear and radial gradient stops map with the stroke. Short taps remain no-ops.',()=>{
+test('Gradient dots and dragged ramps repeat in linked shapes as a single undo step',()=>{
   for(const gradientMode of ['linear','radial']){
     const p=motif(),start=at(13,12),middle=at(13,30),end=at(13,48)
     const gradient={tool:'gradient',gradientMode,fade:'#000011',stops:[{at:.5,color:'#00ff00'}]}
-    assert.deepEqual(paint(p,gradient,start,at(13,14)),[])
+    assert.deepEqual(paint(p,gradient,start,at(13,14)).sort(),[0,1])
+    for(const copy of [q=>q,mirror,turn]){
+      assert.equal(p.color(copy(start)),pen.color)
+      assert.equal(p.color(copy(middle)),'#ffffff')
+    }
+    p.undo()
+    assert.ok(p.data.every(v=>v===255))
     assert.deepEqual(paint(p,gradient,start,end).sort(),[0,1])
     for(const copy of [q=>q,mirror,turn]){
       assert.equal(p.color(copy(start)),pen.color)

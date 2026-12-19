@@ -39,8 +39,13 @@ def run(browser,name,url):
         p.click('#applyGradient');p.click('#reverseGradient')
         p.click('#recipes');p.fill('#recipeName','Blue iris');p.click('#saveRecipe')
         p.click('#panel header [data-close]')
-        gesture(p,pen,xy(p,LEFT))
-        assert checksum(p)==original
+        gesture(p,pen,xy(p,LEFT));wait_saved(p)
+        # The linked petal is rotated. A dot lands at the corresponding
+        # point inside it, leaving the rest of both petals alone.
+        assert pixel(p,LEFT)!=RED and pixel(p,(.651,.573))!=WHITE
+        assert pixel(p,(.17,.49))==WHITE and pixel(p,RIGHT)==WHITE
+        p.click('#undo');wait_saved(p)
+        assert checksum(p)==original and p.is_disabled('#undo')
         gesture(p,pen,xy(p,LEFT),xy(p,(.33,.58)));wait_saved(p)
         painted=checksum(p)
         assert painted!=original and pixel(p,RIGHT)!=WHITE and pixel(p,LEFT)!=RED

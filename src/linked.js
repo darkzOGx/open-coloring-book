@@ -107,7 +107,7 @@ export function finishLinked(p,style,points){
   const start=points[0],end=points.at(-1)
   const distance=Math.hypot(end.x-start.x,end.y-start.y)
   const dragged=distance>=(stroke.dragThreshold??4)
-  if(!stroke.strength||stroke.directional&&!dragged)return p.finish()
+  if(!stroke.strength)return p.finish()
   const shapes=frames(p,ids),source=shapes.find(s=>s.id===stroke.target)
   if(!source||shapes.length<2)return p.finish()
   p.beginGroup()
