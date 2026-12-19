@@ -8,7 +8,7 @@ const style={tool:'marker',texture:'linen',color:'#cc1155',opacity:75,sizeValue:
 const recipe={name:'Ink',style}
 const catalog=[{id:'FLR-01'},{id:'CLR-001'},{id:'REF-001'}]
 const settings={pen:'touch',side:'right',seenPen:true,palette:palette.id,color:'#ffeebb',end:'#122334',
-  recent:['#ffeebb'],intensity:0,sizes:{wash:32},gradientMode:'radial',stops:[{at:.6,color:'#66ee77'}]}
+  recent:['#ffeebb'],intensity:0,sizes:{wash:32,gradient:57},gradientMode:'radial',stops:[{at:.6,color:'#66ee77'}]}
 const incoming={settings,favorites:['REF-001','CLR-001'],palettes:[palette],recipes:[recipe]}
 
 function storage(t){

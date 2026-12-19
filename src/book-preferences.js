@@ -40,7 +40,7 @@ function portable(value){
   if('sizes' in value){
     check(record(value.sizes))
     settings.sizes={}
-    for(const tool of ['marker','wash','pencil','eraser','blend']){
+    for(const tool of ['marker','wash','pencil','eraser','blend','gradient']){
       if(!Object.hasOwn(value.sizes,tool))continue
       const n=value.sizes[tool]
       check(Number.isInteger(n)&&n>=1&&n<=100)

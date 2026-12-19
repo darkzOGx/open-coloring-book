@@ -14,7 +14,7 @@ test('A recipe keeps the selected brush but cannot carry pins, guides or page lo
     assert.equal(style.pattern,'solid')
     assert.equal(style.effect,'normal')
     assert.equal(style.fade,fill?'#ffee00':null)
-    assert.equal(style.sizeValue,fill?null:47)
+    assert.equal(style.sizeValue,tool==='fill'?null:47)
     assert.equal(style.intensity,0)
     assert.equal(style.opacity,0)
   }

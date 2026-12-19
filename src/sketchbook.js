@@ -97,7 +97,7 @@ function restoreView(view,plan,scene,current){
   out.finish=finishId(view.finish)
   const motion=motionSettings(view.motion)
   if(motion)out.motion=motion
-  for(const id of ['marker','pencil','wash','blend','eraser']){
+  for(const id of ['marker','pencil','wash','blend','eraser','gradient']){
     const n=view.sizes?.[id]
     if(checkedSize(n,100))out.sizes[id]=n
   }

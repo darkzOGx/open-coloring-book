@@ -9,8 +9,11 @@ def run(browser,name,url):
     with browser.new_context(**IPAD) as ctx:
         p=open_book(ctx,url,errors)
         pen=ctx.new_cdp_session(p) if name=='chromium' else None
+        marker_size=p.input_value('#size')
         p.click('button[data-tool=gradient]')
         assert p.is_disabled('#lock')
+        assert p.is_visible('#size') and p.get_attribute('#size','aria-label')=='Dot size'
+        p.fill('#size','38')
         for button,color in [('#gradientStart','#9033bd'),('#gradientEnd','#119977')]:
             p.click(button);p.fill('#code',color);p.click('#use')
         p.click('#reverseGradient')
@@ -39,10 +42,29 @@ def run(browser,name,url):
         assert checksum(p)==first
         p.click('#redo');wait_saved(p)
         assert checksum(p)==dots
+
+        # Measure the painted width across each center in the same petal.
+        def diameter(point):
+            return p.eval_on_selector('canvas.paint',"""(c,[x,y])=>{
+                const row=c.getContext('2d').getImageData(Math.floor(x*c.width)-80,Math.floor(y*c.height),161,1)
+                return row.data.filter((v,i)=>i%4===0&&v<255).length
+            }""",list(point))
+        small=diameter(LEFT)
+        p.fill('#size','68')
+        large=(.295,.4)
+        stroke(p,large,large,pen);wait_saved(p)
+        assert 0<small==diameter(LEFT) and diameter(large)>small*1.5
+        assert pixel(p,edge)!=WHITE and pixel(p,LEFT)==center
+        dots=checksum(p)
+        p.click('button[data-tool=marker]')
+        assert p.input_value('#size')==marker_size and p.get_attribute('#size','aria-label')=='Brush size'
+        p.click('button[data-tool=gradient]')
+        assert p.input_value('#size')=='68'
         p.click('#back');ready(p,'#library')
         p.click('#continue button');ready(p)
         assert checksum(p)==dots
         p.click('button[data-tool=gradient]')
+        assert p.input_value('#size')=='68'
 
         def before_release():
             ready(p)
@@ -89,7 +111,9 @@ def run(browser,name,url):
         assert checksum(p)==shaded
         p.click('button[data-tool=blend]')
         assert p.input_value('#intensity')=='100'
-        p.click('button[data-tool=gradient]');p.click('#gradientEnd')
+        p.click('button[data-tool=gradient]')
+        assert p.input_value('#size')=='68'
+        p.click('#gradientEnd')
         assert p.input_value('#code')=='#9033bd'
         assert p.locator('.recent [data-color]').evaluate_all('nodes=>nodes.map(n=>n.dataset.color)')[:2]==['#119977','#9033bd']
         assert not any(errors),errors

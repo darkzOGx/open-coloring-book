@@ -32,6 +32,8 @@ const settings={side:'left',pen:'auto',seenPen:false,palette:0,color:'#e44760',e
 settings.intensity=Number.isInteger(settings.intensity)?clamp(settings.intensity,0,100):30
 Object.assign(settings,normalizedGradient(settings))
 settings.sizes={marker:38,pencil:22,wash:66,blend:58,eraser:42,...settings.sizes}
+// Existing installations used Marker size for gradient dots.
+settings.sizes.gradient??=settings.sizes.marker
 const persist=()=>remember('settings',settings)
 let tool='marker',previous=tool,locked=true,gradient=false,session=null
 let pinning=false,pinned=0
@@ -47,7 +49,7 @@ const studio=new Studio($('#view'),{
   guideStroke:(id,canceled)=>session.guide.stroke(id,canceled),
   guidePaint:rect=>session.guide.reveal(rect),
   resumeGuide:()=>{if(tool==='pan'||tool==='eraser')useTool(['pan','eraser'].includes(previous)?'marker':previous)},
-  style:()=>({tool,color:session?.guide?.color||settings.color,size:brushSize(tool==='gradient'?'marker':tool),locked,pinned,pinning,onlyPen:isPenMode(),
+  style:()=>({tool,color:session?.guide?.color||settings.color,size:brushSize(),locked,pinned,pinning,onlyPen:isPenMode(),
     guide:session?.guide?.scene.guide,number:session?.guide?.selected,
     links:session?.links,
     ...(tool==='gradient'?{gradientMode:settings.gradientMode,stops:settings.stops}:null),
@@ -155,10 +157,13 @@ function redraw(){
   $('#pan').setAttribute('aria-pressed',String(tool==='pan'))
   for(const button of $$('#tools [data-tool]'))button.setAttribute('aria-pressed',String(button.dataset.tool===tool))
   $('.sizeGroup').hidden=!(tool in settings.sizes)
+  $('#dotLabel').hidden=tool!=='gradient'
+  $('#size').setAttribute('aria-label',tool==='gradient'?'Dot size':'Brush size')
   $('#gradientOptions').hidden=tool!=='gradient'
   if(tool==='gradient'){
     const edit=$('#gradientEdit'),radial=settings.gradientMode==='radial'
     edit.style.setProperty('--ramp',gradientCSS({...settings,fade:settings.end}))
+    $('.sizeDot i').style.setProperty('--dotRamp',gradientCSS({...settings,gradientMode:'radial',fade:settings.end}))
     edit.querySelector('span').textContent=radial?'Radial':'Linear'
     edit.title='Edit gradient · '+(settings.stops.length+2)+' colors'
   }
@@ -501,7 +506,7 @@ function help(){
     '<p><b>Shapes &amp; effects</b> combines shapes, stroke patterns and effects. Try a trail of rain, snow, stars, fireflies, petals or leaves. Tap Use marker, then drag to size the shape. Tap <b>Default brush</b> beside the percentage to clear textures and effects while keeping your color and opacity.</p>'+
     '<p>Tap with two fingers to undo or three to redo. Pinch to zoom or move with two fingers. Tap the percentage to fit the page. The corner button hides the controls.</p>'+
     '<p>With an Apple Pencil, Auto keeps fingers for navigation after the first pen contact. For a stylus that acts as a finger, choose Pencil & touch in Options.</p>'+
-    '<p>Choose <b>Gradient</b>. Tap to add individual dots at the current Marker size. Drag a line or radius to shade the whole shape. Tap the ramp to choose Linear or Radial and add colors.</p>'+
+    '<p>Choose <b>Gradient</b>. Adjust <b>Dot size</b> and tap to add individual dots. Drag a line or radius to shade the whole shape. Tap the ramp to choose Linear or Radial and add colors.</p>'+
     '<p>Use <b>Layers</b> beside the zoom tools to add a clear sheet. Paint, erase and undo on the selected layer. Export an editable backup to keep the layers separate.</p>'+
     '<p>Tap the chain for <b>Linked coloring</b>. Select matching shapes, then paint in any of them. Your stroke repeats in the others on lift. Clear the group to use Pin shape or Freehand again.</p>'+
     '<p>Tap the sun for the <b>Light guide</b>. Place the light and target, then tap a suggested shade to paint with it. The guide stays out of exported images.</p>'+

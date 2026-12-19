@@ -17,10 +17,12 @@ export function recipeStyle(value){
   const {tool,color,opacity,texture,intensity=30}=value
   const fill=tool==='gradient'||tool==='fill'
   const fade=fill?value.fade??null:null
-  const sizeValue=fill?null:value.sizeValue
+  // Gradient recipes saved before dot sizing leave the current size alone.
+  const sizeValue=tool==='fill'?null:value.sizeValue??null
   if(!colorCode(color)||!percent(opacity)||!percent(intensity))return null
   if(typeof texture!=='string'||!Object.hasOwn(textures,texture))return null
-  if(!fill&&(!percent(sizeValue)||!sizeValue))return null
+  if(!fill&&sizeValue===null)return null
+  if(sizeValue!==null&&(!percent(sizeValue)||!sizeValue))return null
   if((tool==='gradient'||fade!==null)&&!colorCode(fade))return null
   const style={tool,color,opacity,texture,sizeValue,intensity,fade,...plainMarker}
   if(tool==='gradient')Object.assign(style,normalizedGradient(value))

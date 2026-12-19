@@ -34,7 +34,7 @@ def inspect(p,section):
         }
       }
       if(section==='gradient'||section==='blend'){
-        const controls=section==='blend'?['#size','#intensity','#blendStrength output']:['#gradientStart','#gradientEnd','#reverseGradient','#gradientEdit']
+        const controls=section==='blend'?['#size','#intensity','#blendStrength output']:['#dotLabel','#size','#widthValue','#gradientStart','#gradientEnd','#reverseGradient','#gradientEdit']
         for(const sel of ['#lock','#pin','#palette','#shades','#custom','#swatches',...controls])bounds(sel)
         if(document.querySelector('#swatches').clientWidth<74)errors.push('no color room')
       }
