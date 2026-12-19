@@ -2,12 +2,13 @@ import {pref,remember} from './ui.js'
 import {palettes as builtIn} from './palettes.js'
 import {savedPalettes} from './custom-palettes.js'
 import {readRecipes} from './recipes.js'
+import {readPresets} from './motion-presets.js'
 import {normalizedGradient} from './gradients.js'
 
 const color=c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)
 const record=v=>v&&typeof v==='object'&&!Array.isArray(v)
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
-const snapshot=()=>Object.fromEntries(['palettes','recipes','favorites','settings'].map(key=>[key,pref(key)]))
+const snapshot=()=>Object.fromEntries(['palettes','recipes','favorites','settings','motionPresets','worldLoops'].map(key=>[key,pref(key)]))
 function check(valid){
   if(!valid)throw Error('Invalid sketchbook preferences.')
 }
@@ -54,20 +55,42 @@ function validated(data){
   const {favorites}=data,palettes=savedPalettes(data.palettes),recipes=readRecipes(data.recipes)
   check(palettes.length===data.palettes.length&&recipes.length===data.recipes.length)
   check(favorites.every(id=>typeof id==='string'&&/^[A-Z]{3}-\d{2,3}$/.test(id)))
-  return {settings:portable(data.settings),favorites,palettes,recipes}
+  // Sketchbooks made before 2.1 have neither saved effect presets nor worlds.
+  const {motionPresets:presets=[],worldLoops={}}=data
+  const motionPresets=readPresets(presets)
+  check(Array.isArray(presets)&&presets.length===motionPresets.length)
+  check(record(worldLoops)&&Object.entries(worldLoops).every(([world,speed])=>
+    ['garden','reef','sky'].includes(world)&&[.5,1,2].includes(speed)))
+  return {settings:portable(data.settings),favorites,palettes,recipes,motionPresets,worldLoops}
 }
-function current({settings={},favorites=[],palettes=[],recipes=[]}){
-  return validated({settings,favorites,palettes,recipes})
+function current({settings={},favorites=[],palettes=[],recipes=[],motionPresets,worldLoops}){
+  return validated({settings,favorites,palettes,recipes,motionPresets,worldLoops})
 }
 export function bookPreferences(){
   return current(snapshot())
 }
 
+// Brush recipes and motion presets both use case-insensitive names. Find a
+// renamed copy on reimport before adding another one.
+function mergeNamed(local,incoming){
+  const names=new Map(local.map(r=>[r.name.toLowerCase(),r.style]))
+  for(const {name,style} of incoming){
+    let title=name
+    for(let n=2;names.has(title.toLowerCase())&&!same(names.get(title.toLowerCase()),style);n++){
+      const suffix=' ('+n+')'
+      title=name.slice(0,40-suffix.length)+suffix
+    }
+    if(names.has(title.toLowerCase()))continue
+    local.push({name:title,style})
+    names.set(title.toLowerCase(),style)
+  }
+}
 export function planPreferences(incoming,catalog){
-  const {settings,palettes:colors,recipes:brushes}=validated(incoming)
+  const {settings,palettes:colors,recipes:brushes,motionPresets:presets,worldLoops:loops}=validated(incoming)
   const ids=new Set(catalog.map(page=>page.id))
   check(incoming.favorites.every(id=>ids.has(id)))
-  const previous=snapshot(),local=current(previous),{palettes,recipes}=local
+  const previous=snapshot(),local=current(previous),{palettes,recipes,motionPresets}=local
+  const worldLoops={...loops,...local.worldLoops}
   const favorites=[...new Set([...local.favorites,...incoming.favorites])]
 
   // A palette can have diverged on another device. Retain both versions
@@ -87,24 +110,13 @@ export function planPreferences(incoming,catalog){
   const paletteId=id=>Number.isInteger(id)&&builtIn[id]?id:redirects.get(id)??0
   if('palette' in settings)settings.palette=paletteId(settings.palette)
 
-  // Recipe names are unique ignoring case. Re-importing a renamed recipe
-  // must find the earlier copy instead of adding another one.
-  const names=new Map(recipes.map(r=>[r.name.toLowerCase(),r.style]))
-  for(const {name,style} of brushes){
-    let title=name
-    for(let n=2;names.has(title.toLowerCase())&&!same(names.get(title.toLowerCase()),style);n++){
-      const suffix=' ('+n+')'
-      title=name.slice(0,40-suffix.length)+suffix
-    }
-    if(names.has(title.toLowerCase()))continue
-    recipes.push({name:title,style})
-    names.set(title.toLowerCase(),style)
-  }
+  mergeNamed(recipes,brushes)
+  mergeNamed(motionPresets,presets)
 
   // IndexedDB publication may still fail. Restore only our own changes,
   // leaving edits made meanwhile in another window alone.
   function apply(useSettings=false){
-    const next={palettes,recipes,favorites},written=[]
+    const next={palettes,recipes,favorites,motionPresets,worldLoops},written=[]
     if(useSettings&&Object.keys(settings).length){
       next.settings={...local.settings,...settings}
       if(settings.sizes)next.settings.sizes={...local.settings.sizes,...settings.sizes}
@@ -116,7 +128,7 @@ export function planPreferences(incoming,catalog){
     try{
       for(const [key,value] of Object.entries(next)){
         if(!same(pref(key),previous[key]))throw Error('Preferences changed in another window. Try again.')
-        if(same(previous[key]??[],value))continue
+        if(same(previous[key]??(key==='worldLoops'?{}:[]),value))continue
         remember(key,value)
         if(!same(pref(key),value))throw Error('Could not restore preferences. Check device storage.')
         written.push(key)
@@ -124,5 +136,5 @@ export function planPreferences(incoming,catalog){
     }catch(error){rollback();throw error}
     return rollback
   }
-  return {settings,favorites,palettes,recipes,paletteId,apply}
+  return {settings,favorites,palettes,recipes,motionPresets,worldLoops,paletteId,apply}
 }

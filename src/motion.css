@@ -29,14 +29,38 @@
 .motionPicks button{flex:1 1 0;padding:0 4px;gap:6px;color:var(--muted)}
 .motionPicks button[aria-pressed=true]{background:var(--paper);color:var(--pine);box-shadow:0 2px 5px #5439201f}
 .motionPicks .symbol{width:19px;height:19px}
-.motionStage{position:relative;display:grid;place-items:center;width:min(100%,max(240px,calc((96dvh - 340px)*var(--ratio))));aspect-ratio:var(--ratio);border-radius:17px;background:#f1ede4;justify-self:center;box-shadow:inset 0 0 0 1px var(--line)}
-.living .motionStage{width:min(100%,max(240px,calc((96dvh - 256px)*var(--ratio))))}
+.motionStage{position:relative;display:grid;place-items:center;width:min(100%,max(210px,calc((96dvh - 394px)*var(--ratio))));aspect-ratio:var(--ratio);border-radius:17px;background:#f1ede4;justify-self:center;box-shadow:inset 0 0 0 1px var(--line)}
+.living .motionStage,.gallery .motionStage{width:min(100%,max(210px,calc((96dvh - 328px)*var(--ratio))))}
 .stageMessage{padding:14px;text-align:center}
 #motionCanvas{border-radius:inherit;cursor:pointer;box-shadow:var(--shadow),0 0 0 1px #4a360c1c;touch-action:manipulation}
 .living #motionCanvas{cursor:crosshair;touch-action:none}
 #motionHint,#motionStatus{font-size:14px;text-align:center}
-#motionShapes{justify-self:center;gap:6px;background:var(--tint);color:var(--pine);border-radius:24px}
-.living:has(#motionShapes:not([hidden])) .motionStage{width:min(100%,max(240px,calc((96dvh - 302px)*var(--ratio))))}
+.motionTools,.motionTools label{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.motionTools button,.motionTools label{padding:0 12px;gap:6px;font-size:14px;border:1px solid var(--line);border-radius:15px;background:var(--paper);color:var(--pine)}
+.motionTools label{color:var(--muted);padding-right:5px}
+.motionTools select{border:none;min-height:42px;color:var(--pine);font-weight:800}
+.motionTools button[aria-pressed=true],#gallery{background:var(--tint);border-color:transparent;color:var(--pine)}
+.motionTools .symbol{width:18px;height:18px}
+#gallery{gap:6px}
+.galleryStart{text-align:center;padding:10px}
+.galleryStart>.symbol{margin:0 auto 14px;color:var(--pine);width:45px;height:45px}
+.galleryStart .choices{flex-wrap:wrap;justify-content:center}
+.gallery #motionHint{display:none}
+.galleryHeading{flex:1;text-align:center;min-width:0}
+.galleryHeading b,.galleryHeading small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.galleryHeading b{font:600 16px/1.2 Fraunces,serif;white-space:normal;overflow-wrap:anywhere}
+.gallery .motionPicks button{flex:none;background:var(--paper);color:var(--pine)}
+#prevMotion svg{transform:rotate(180deg)}
+.gallery #motionCanvas{cursor:default}
+.gallery .cast{justify-content:start;overflow:auto;min-width:0;gap:4px;overscroll-behavior:contain;padding:3px}
+.gallery .cast button{border:2px solid transparent;border-radius:14px;flex:none;padding:3px}
+.gallery .cast button[aria-pressed=true]{background:var(--tint);border-color:var(--pine)}
+.gallery .cast span{display:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.gallery .cast :is(img,i,canvas){width:74px;height:52px;border-radius:9px;object-fit:contain;background:#fff;flex:none}
+.gallery .cast i{display:grid;place-items:center;color:var(--pine)}
+.gallery [data-landscape=garden] canvas{background:linear-gradient(#bce9ef,#fff2ac,#7bbb65)}
+.gallery [data-landscape=reef] canvas{background:linear-gradient(#d4f8bf,#55d7dc,#245fa4)}
+.gallery [data-landscape=sky] canvas{background:linear-gradient(#946cbd,#ffb290,#ffdf88)}
 #motionStatus:empty{display:none}
 .cast{gap:9px}
 .cast button{flex:1 1 0;justify-content:center;padding:6px 8px;gap:9px;border:1px solid var(--line);border-radius:18px;text-align:left}
@@ -48,9 +72,19 @@
 .motionProgress progress{width:8em;accent-color:var(--pine)}
 @media(min-width:760px) and (max-height:860px){
   #panel.motion{width:min(1060px,96vw)}
-  .motion #panelContent{grid-template-columns:minmax(0,1fr) 258px;grid-template-rows:auto 1fr auto auto auto;column-gap:18px;align-items:center}
-  .motion #panelContent .motionStage{grid-column:1;grid-row:1/6;align-self:center;width:min(100%,calc((96dvh - 90px)*var(--ratio)))}
-  .motionPicks,.cast,.motionBar,#motionHint,#motionStatus,#motionShapes{grid-column:2}
+  .motion #panelContent{grid-template-columns:minmax(0,1fr) 278px;grid-template-rows:auto 1fr auto auto auto auto;column-gap:16px;align-items:center}
+  .motion #panelContent .motionStage{grid-column:1;grid-row:1/7;align-self:center;width:min(100%,calc((96dvh - 90px)*var(--ratio)))}
+  .motionPicks,.cast,.motionBar,#motionHint,#motionStatus,.motionTools{grid-column:2}
+  .motionTools{display:grid;grid-template-columns:1fr 1.2fr;gap:6px}
+  .motionTools button,.motionTools label{padding-inline:2px;gap:3px;font-size:13px}
+  .motionTools label{font-size:0}
+  .motionTools select{font-size:14px}
+  .motionTools button:nth-child(3):last-child,.motionTools button:has(+[hidden]),#editMotion{grid-column:1/-1}
+  .gallery .motionPicks{flex-direction:row}
+  .gallery .cast{max-height:clamp(150px,96dvh - 350px,388px);align-self:stretch}
+  .gallery .cast span{display:block;font-size:14px}
+  .gallery .cast button{flex-direction:row;justify-content:start;gap:9px}
+  .gallery .cast :is(img,i,canvas){width:63px;height:44px}
   .motionPicks,.cast{flex-direction:column;align-items:stretch}
   .motionPicks button,.cast button{justify-content:start;padding-left:16px;gap:12px}
   .cast button{flex-basis:auto;padding-block:4px}
@@ -65,8 +99,19 @@
   .motionPicks button{font-size:13px;flex-direction:column;gap:3px;padding:4px 1px}
   .cast{gap:4px;align-items:stretch}
   .cast button{gap:3px;padding:6px 1px;font-size:13px}
+  .motionTools{gap:5px}
+  .motionTools button,.motionTools label{padding-inline:7px;font-size:13px}
+  .motionTools select{font-size:14px}
 }
 @media(max-width:560px){
+  #gallery,[data-import]{font-size:13px;padding-inline:8px}
+  .living .motionTools{display:grid;grid-template-columns:1fr 1.2fr}
+  .motionTools label{font-size:0;gap:0}
+  .motionTools button{gap:4px;padding-inline:5px}
+  .motionTools button:has(+[hidden]){grid-column:1/-1}
+  .galleryHeading b{font-size:16px}
+  .galleryHeading small{font-size:12px}
+  .living .motionStage{width:min(100%,max(200px,calc((96dvh - 363px)*var(--ratio))))}
   .motion #panelContent{gap:7px}
   .motionPicks button{font-size:clamp(10px,2.9vw,13px)}
   .worlds .motionPicks button{font-size:13px}

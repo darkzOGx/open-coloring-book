@@ -38,6 +38,24 @@ export function makeInkImage({w,h,data,ink},soft=false,rect){
   return image
 }
 
+// Use the same sampling and paper coordinates for a saved picture as for
+// the open studio. Compositing at full size first would change fine ink.
+export function renderPage(p,color,ink,width,finish){
+  const canvas=document.createElement('canvas')
+  canvas.width=width||p.w;canvas.height=Math.round(p.h*canvas.width/p.w)
+  const c=canvas.getContext('2d',{alpha:false})
+  c.imageSmoothingQuality='high'
+  c.drawImage(color,0,0,canvas.width,canvas.height)
+  if(finish){
+    c.save()
+    c.scale(canvas.width/p.w,canvas.height/p.h)
+    drawFinish(c,finish,p)
+    c.restore()
+  }
+  if(p.ink)c.drawImage(ink,0,0,canvas.width,canvas.height)
+  return canvas
+}
+
 // A single coordinate transform serves ink, paint, hit tests, pen size and pinches.
 export class Studio{
   constructor(element,callbacks){
@@ -492,19 +510,7 @@ export class Studio{
   }
   render(width,finished=true){
     this.flush()
-    const canvas=document.createElement('canvas')
-    canvas.width=width||this.p.w;canvas.height=Math.round(this.p.h*canvas.width/this.p.w)
-    const c=canvas.getContext('2d',{alpha:false})
-    c.imageSmoothingQuality='high'
-    c.drawImage(this.color,0,0,canvas.width,canvas.height)
-    if(finished&&this.surface){
-      c.save()
-      c.scale(canvas.width/this.p.w,canvas.height/this.p.h)
-      drawFinish(c,this.finish,this.p)
-      c.restore()
-    }
-    if(this.p.ink)c.drawImage(this.ink,0,0,canvas.width,canvas.height)
-    return canvas
+    return renderPage(this.p,this.color,this.ink,width,finished&&this.surface&&this.finish)
   }
   preview(){
     const canvas=this.render(360)

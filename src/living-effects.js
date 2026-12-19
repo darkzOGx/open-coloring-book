@@ -15,6 +15,9 @@ export const canMask=effect=>effect==='waves'||effect==='stars'
 export function motionSettings(value){
   if(!effects.some(([id])=>value?.effect===id)||![value.x,value.y].every(Number.isFinite))return null
   const out={effect:value.effect,x:clamp(value.x,0,1),y:clamp(value.y,0,1)}
+  if(value.speed===.5||value.speed===2)out.speed=value.speed
+  // 2.0 paintings with a saved effect already belong in the gallery.
+  if(value.listed===false)out.listed=false
   if(canMask(value.effect)&&Array.isArray(value.regions)){
     const ids=value.regions.slice(0,shapeLimit).filter(id=>Number.isInteger(id)&&id>0&&id<=65535)
     if(ids.length)out.regions=[...new Set(ids)]

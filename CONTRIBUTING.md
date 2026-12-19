@@ -38,6 +38,7 @@ Each script starts a temporary loopback server and uses a disposable browser pro
 | Brushes, effects or outlines | `atelier.py` |
 | Detail window, area undo, recipes or custom palettes | `version12.py` |
 | Layers, linked coloring, lighting, gradients or layered backups | `version13.py` |
+| Gallery, presets, playback speeds and backup recovery | `version21.py` |
 | Worlds, Living Paintings or animated exports | `version20.py` |
 | Whole-sketchbook recovery, paper finishes or time-lapse export | `version14.py`, `video.py` |
 | Meadow, postcard or replay | `garden.py` |

@@ -1,0 +1,32 @@
+#panel.motion:has(#presetPicker){width:min(468px,96vw)}
+#panel.motion #panelContent:has(>#presetPicker){display:block;padding-top:0}
+#panel.motion #panelContent:has(>#presetPicker)>:not(#presetPicker){display:none}
+.presetHead,.presetCurrent form,#presetList>div,#presetPreview,[data-preset]{display:flex;align-items:center;gap:8px}
+.presetHead{justify-content:space-between;margin-bottom:8px}
+.presetHead h3{font-size:18px}
+#presetDone{color:var(--pine);background:var(--tint);border-radius:24px;padding:0 18px}
+.presetCurrent{background:#f3efe5;padding:12px;border-radius:18px}
+.presetCurrent form{margin-top:12px}
+#presetName{flex:1;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:16px;user-select:text;-webkit-user-select:text}
+#presetStatus{display:block;color:var(--pine);margin:12px 5px 0}
+#presetStatus:empty{display:none}
+#presetList{margin-top:5px}
+#presetList>div+div{border-top:1px solid var(--line)}
+#presetList>div:has(#deletePreset){min-height:76px;background:#f9eee7;border-radius:14px;padding:8px}
+#presetPicker span{flex:1;min-width:0;overflow-wrap:anywhere}
+#presetPicker b{display:block;font-size:16px}
+#presetPicker small{display:block}
+#presetPicker [data-preset]{text-align:left;justify-content:start;flex:1;padding:10px 5px;min-width:0}
+#presetPicker [data-remove-preset]{padding:0;color:var(--muted)}
+#presetPicker [data-remove-preset] .symbol{width:19px}
+#presetPicker i{width:66px;height:49px;border-radius:12px;position:relative;display:grid;place-items:center;background:linear-gradient(#c9efec,#ffefba 58%,#93c79f);color:#185e50}
+#presetPicker i[data-effect=stars]{background:linear-gradient(#292e66,#8367aa);color:#fff3c9}
+#presetPicker i[data-effect=fireflies]{background:linear-gradient(#215259,#3d7862);color:#ffe592}
+#presetPicker i[data-effect=rain]{background:linear-gradient(#b6c8d8,#d8efef);color:#31566e}
+#presetPicker i[data-effect=waves]{background:linear-gradient(#ffe1b1,#b7e8e9 45%,#4fadc9);color:#145562}
+#presetPicker i::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--pink);border:1.5px solid white;top:clamp(2px,var(--y) - 5px,100% - 12px);left:clamp(2px,var(--x) - 5px,100% - 12px)}
+@media(max-width:420px){
+  #presetPicker button.primary,#presetPicker button.danger{padding:0 14px}
+  #presetList>div:has(#deletePreset){flex-wrap:wrap;justify-content:end}
+  #presetList>div>span{flex:0 0 100%}
+}

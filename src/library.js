@@ -1,5 +1,6 @@
 import {worldPages} from './world-pages.js'
 import {showWorlds} from './motion.js'
+import {showGallery} from './gallery.js'
 import {scenes} from './catalog.js'
 import {icon} from './icons.js'
 import {$,$$,on,note,panel,closePanel,pref,remember,row} from './ui.js'
@@ -97,7 +98,7 @@ function render(){
   $('#offlineOnly').hidden=!local||work||offline
   $('#offlineOnly').disabled=!navigator.onLine
   $('#offlineOnly').innerHTML='On this device'+(navigator.onLine?icon('close'):'')
-  $('[data-import]').hidden=!work
+  $('#gallery').hidden=$('[data-import]').hidden=!work
   $('#libraryTitle').textContent=showMeadow?'Around the World':browse?(theme?label(theme):'All scenes'):({expert:'Expert',reference:'Paint Along',colors:'Paint by Colors',hearts:'Favorites',work:'My work',offline:'Offline library'})[tab]
   const root=$('#cards')
   root.className=offline?'downloads':''
@@ -130,7 +131,36 @@ function changeTab(name,local=false){
 export function worlds(kind){
   showWorlds(works,available,(page,work)=>callbacks.open(page.id,work,null,page.world),kind)
 }
+function openGallery(){
+  showGallery(works,available,findScene,callbacks.animate,worlds)
+}
 function whatsNew(){
+  panel('New in version 2.1',`
+    <div class="newsLead">
+      <div>
+        <h3>Animated gallery</h3>
+        <p>In a Living Painting or a world, tap <b>Save to gallery</b>. Open <b>My work → Animated gallery</b> to watch it again. Your latest colors appear automatically.</p>
+        <button class="primary" id="tryGallery">Open gallery</button>
+      </div>
+      <img src="updates/gallery.webp" alt="Watching a painting in the animated gallery">
+    </div>
+    <div class="newsTools">
+      <div>
+        <h3>Keep a favorite effect</h3>
+        <p>Open <b>Presets</b> in a Living Painting. Name the effect, then tap it on another page to use the same placement and speed. Choose shapes separately for each drawing.</p>
+        <img src="updates/presets.webp" alt="Named motion presets with effect and speed">
+      </div>
+      <div>
+        <h3>Set the pace</h3>
+        <p>Choose half, normal or double speed. The preview and the video share the same timing, from a slow 12-second drift to a quick 3-second loop.</p>
+        <img src="updates/speed.webp" alt="A world playing at half speed with a twelve-second loop">
+      </div>
+    </div>
+    <div class="choices"><button id="previous20">See version 2.0</button><button class="primary" data-close>Done</button></div>`,'news')
+  on('#tryGallery',()=>{changeTab('work');openGallery()})
+  on('#previous20',news20)
+}
+function news20(){
   panel('New in version 2.0',`
     <div class="newsLead">
       <div>
@@ -148,7 +178,7 @@ function whatsNew(){
       </div>
       <div>
         <h3>Save a moving picture</h3>
-        <p>Tap <b>Save animation</b> in a world or a Living Painting to make a six-second video loop. Your original stays editable.</p>
+        <p>Tap <b>Save animation</b> in a world or a Living Painting to make a video loop. Your original stays editable.</p>
         <img src="updates/reef.webp" alt="The animation controls beneath the fish in Coral Cove">
       </div>
     </div>
@@ -270,8 +300,10 @@ function previousNews(){
 }
 function details(work){
   panel(work.scene.title,row('openIt','art','Open painting')+row('another','copy','Color again','Start a separate copy of this page.')+
+    row('animateIt','butterfly','Living Painting','Edit motion or save to the animated gallery.')+
     row('deleteIt','trash','Delete painting'))
   on('#openIt',()=>{closePanel();callbacks.open(work.scene.id,work)})
+  on('#animateIt',()=>{closePanel();callbacks.animate(work)})
   on('#another',()=>{closePanel();callbacks.open(work.scene.id)})
   on('#deleteIt',()=>{
     panel('Delete this painting?','<p>This removes the saved colors from this device. The original page stays in the library.</p><div class="choices"><button data-close>Cancel</button><button id="confirmDelete" class="danger">Delete</button></div>')
@@ -298,6 +330,7 @@ export function initLibrary(options){
   }).join('')
   on('#whatsNew',whatsNew)
   on('#worlds',()=>worlds())
+  on('#gallery',openGallery)
   on('#librarySettings',callbacks.settings)
   on('#new',()=>callbacks.open('blank'))
   on('[data-import]',callbacks.importFile)

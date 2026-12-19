@@ -26,7 +26,10 @@ function summary(n,prefs,previews){
   info.append(strip)
   const heading=document.createElement('h3'),detail=document.createElement('small')
   heading.textContent=count(n,'painting')
-  detail.textContent=[count(prefs.favorites.length,'favorite'),count(prefs.palettes.length,'custom palette'),count(prefs.recipes.length,'recipe')].join(' · ')
+  const parts=[count(prefs.favorites.length,'favorite'),count(prefs.palettes.length,'custom palette'),count(prefs.recipes.length,'recipe')]
+  if(prefs.motionPresets?.length)parts.push(count(prefs.motionPresets.length,'motion preset'))
+  if(Object.keys(prefs.worldLoops||{}).length)parts.push(count(Object.keys(prefs.worldLoops).length,'world'))
+  detail.textContent=parts.join(' · ')
   info.append(heading,detail)
   return info
 }
@@ -50,7 +53,7 @@ export async function bookMenu(ready,chooseFile){
     if(!await ready())return
     const works=await listWorks(),prefs=bookPreferences()
     const body=panel('Sketchbook backup',
-      '<p>Save your paintings, layers and time-lapses together with your favorites, palettes, brush recipes and settings.</p>'+
+      '<p>Save your paintings, layers, animated gallery, motion presets and time-lapses along with your favorites, palettes, brush recipes and settings.</p>'+
       '<div class="bookButtons"><button class="primary" id="saveBook"><span data-icon="save"></span>Save sketchbook</button>'+
       '<button id="loadBook"><span data-icon="import"></span>Restore from a file</button></div>'+
       '<small>Keep a copy in Files before switching devices or clearing browser data. This file includes your artwork and personal settings.</small>','bookMenu')
@@ -78,7 +81,7 @@ export async function offerBook(file,ready,opened){
   if(!book)return false
   if(!await ready())return true
   const body=panel('Restore sketchbook?',
-    '<p>This adds a copy of each painting and merges your favorites, palettes and recipes. Existing paintings stay as they are.</p>'+
+    '<p>This adds a copy of each painting and merges your gallery, motion presets, favorites, palettes and recipes. Existing paintings stay as they are.</p>'+
     '<label class="bookSettings"><input type="checkbox" id="bookSettings">Use the saved brush and device settings</label>'+
     '<div class="choices"><button data-close>Cancel</button><button class="primary" id="restoreBook">Restore</button></div>','bookMenu')
   const info=summary(book.entries.length,book.preferences,[])

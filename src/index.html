@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="video.css">
 <link rel="stylesheet" href="book-menu.css">
 <link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="motion-presets.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -142,7 +143,7 @@
   <div class="libraryTop">
     <header>
       <div class="wordmark"><img src="icons/ocb-120.png" width="46" height="46" alt=""><h1>Open Coloring Book</h1>
-        <button id="whatsNew" aria-haspopup="dialog"><span data-icon="star"></span>New in version 2.0</button>
+        <button id="whatsNew" aria-haspopup="dialog"><span data-icon="star"></span>New in version 2.1</button>
       </div>
       <div class="actions">
         <button id="librarySettings" data-icon="menu" aria-label="Library options"></button>
@@ -170,6 +171,7 @@
         <label id="searchBox"><span data-icon="search"></span><input id="search" aria-label="Search scenes" type="search" placeholder="Search" maxlength="70"></label>
         <label id="levelBox"><select id="level" aria-label="Level of detail"><option value="">All details</option><option>Open</option><option>Balanced</option><option>Intricate</option></select><span data-icon="down"></span></label>
         <select id="subject" aria-label="Category" hidden><option value="">All categories</option></select>
+        <button id="gallery" aria-haspopup="dialog" hidden><span data-icon="play"></span>Animated gallery</button>
         <button data-import hidden>Import backup</button>
       </div>
     </div>

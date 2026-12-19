@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {makeLoop} from '../src/video.js'
+import {loopDuration,makeLoop} from '../src/video.js'
 
 // A real 16×16 VP8 keyframe, wrapped in its WebP container.
 const webp=Buffer.from('52494646240000005745425056503820180000003001009d012a1000100001402625a400037000fefd366800','hex')
@@ -12,17 +12,28 @@ function canvas(t){
   return ctx.canvas
 }
 
-test('The WebM loop wraps without a duplicate endpoint or time-lapse hold',async t=>{
-  const surface=canvas(t),phases=[],progress=[]
-  const blob=await makeLoop(16,16,(_,phase)=>phases.push(phase),new AbortController().signal,v=>progress.push(v))
-  assert.equal(blob.type,'video/webm')
-  assert.deepEqual(phases,Array.from({length:120},(_,i)=>i/120))
-  assert.deepEqual(progress,[...phases,1])
-  const bytes=Buffer.from(await blob.arrayBuffer())
-  assert.equal(bytes.readDoubleBE(bytes.indexOf(Buffer.from([0x44,0x89,0x88]))+3),6000)
-  assert.equal(bytes.at(-1),50)
-  assert.deepEqual([surface.width,surface.height],[1,1])
+test('Saved speeds accept only the three playback rates',()=>{
+  assert.equal(loopDuration(.5),12000)
+  assert.equal(loopDuration(1),6000)
+  assert.equal(loopDuration(2),3000)
+  for(const speed of [undefined,null,0,-1,.00001,1.5,Infinity,NaN,'2'])assert.equal(loopDuration(speed),6000)
 })
+
+const timings=[[.5,12],[undefined,6],[2,3]]
+for(const [speed,seconds] of timings){
+  test('The '+seconds+'-second WebM loop wraps without a duplicate endpoint or time-lapse hold',async t=>{
+    const surface=canvas(t),phases=[],progress=[]
+    const count=seconds*20
+    const blob=await makeLoop(16,16,(_,phase)=>phases.push(phase),new AbortController().signal,v=>progress.push(v),speed)
+    assert.equal(blob.type,'video/webm')
+    assert.deepEqual(phases,Array.from({length:count},(_,i)=>i/count))
+    assert.deepEqual(progress,[...phases,1])
+    const bytes=Buffer.from(await blob.arrayBuffer())
+    assert.equal(bytes.readDoubleBE(bytes.indexOf(Buffer.from([0x44,0x89,0x88]))+3),seconds*1000)
+    assert.equal(bytes.at(-1),50)
+    assert.deepEqual([surface.width,surface.height],[1,1])
+  })
+}
 
 test('A canceled draw or renderer error stops immediately and releases the canvas',async t=>{
   const surface=canvas(t),controller=new AbortController()
@@ -52,17 +63,20 @@ test('WebCodecs packets get a matching MP4 sample table and every raw frame is c
     close(){closed=true}
   }
   t.after(()=>{delete globalThis.VideoFrame;delete globalThis.VideoEncoder})
-  const blob=await makeLoop(768,576,()=>{},new AbortController().signal)
-  assert.equal(blob.type,'video/mp4')
-  const bytes=Buffer.from(await blob.arrayBuffer())
-  const entry=(box,offset)=>bytes.readUInt32BE(bytes.indexOf(box)+offset)
-  assert.equal(entry('mvhd',20),6000)
-  assert.equal(entry('stts',12),120)
-  assert.equal(entry('stts',16),50)
-  assert.equal(entry('stco',12),bytes.indexOf('mdat')+4)
-  assert.equal(entry('stss',8),6)
-  assert.equal(entry('stss',12),1)
-  assert.equal(entry('stss',32),101)
-  assert.equal(frames,0)
-  assert.equal(closed,true)
+  for(const [speed,seconds] of timings){
+    closed=false
+    const blob=await makeLoop(768,576,()=>{},new AbortController().signal,undefined,speed)
+    assert.equal(blob.type,'video/mp4')
+    const bytes=Buffer.from(await blob.arrayBuffer())
+    const entry=(box,offset)=>bytes.readUInt32BE(bytes.indexOf(box)+offset)
+    assert.equal(entry('mvhd',20),seconds*1000)
+    assert.equal(entry('stts',12),seconds*20)
+    assert.equal(entry('stts',16),50)
+    assert.equal(entry('stco',12),bytes.indexOf('mdat')+4)
+    assert.equal(entry('stss',8),seconds)
+    assert.equal(entry('stss',12),1)
+    assert.equal(entry('stss',8+seconds*4),(seconds-1)*20+1)
+    assert.equal(frames,0)
+    assert.equal(closed,true)
+  }
 })

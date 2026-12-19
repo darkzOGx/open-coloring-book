@@ -148,13 +148,17 @@ export async function makeVideo(shots,signal,progress){
   }finally{canvas.width=canvas.height=1}
 }
 
-export async function makeLoop(width,height,draw,signal,progress=()=>{}){
+// A fixed cadence keeps slow motion smooth. Only the supported rates
+// change the number of frames, even when settings come from an old backup.
+export const loopDuration=(speed=1)=>speed===.5?12000:speed===2?3000:6000
+
+export async function makeLoop(width,height,draw,signal,progress=()=>{},speed=1){
   check(signal)
   const canvas=document.createElement('canvas')
   canvas.width=width
   canvas.height=height
   const ctx=canvas.getContext('2d',{alpha:false})
-  const step=50,count=6000/step
+  const step=50,count=loopDuration(speed)/step
   let renderFailed=false,completed=-1
   function render(i){
     check(signal)
@@ -199,7 +203,8 @@ export async function makeLoop(width,height,draw,signal,progress=()=>{}){
       const frames=[]
       for(let i=0;i<count;i++){
         render(i)
-        frames.push(await webpFrame(canvas,.9))
+        // Let go of the raw WebP buffers as the longer loops accumulate.
+        frames.push(new Blob([await webpFrame(canvas,.9)]))
       }
       check(signal)
       result=webm(frames,width,height,step,step)

@@ -1,6 +1,6 @@
 # Open Coloring Book
 
-**Start coloring** → [https://darkzogx.github.io/open-coloring-book/](https://darkzogx.github.io/open-coloring-book/) · [New in version 2.0](#new-in-version-20)
+**Start coloring** → [https://darkzogx.github.io/open-coloring-book/](https://darkzogx.github.io/open-coloring-book/) · [New in version 2.1](#new-in-version-21)
 
 > **For iPad users**
 >
@@ -38,6 +38,19 @@ Try *A Concert in Clover Park* and look for the cat. There’s one in every town
 
 Four Expert drawings are included in the starter download. To take all 50 offline, open **Library → Offline** and tap **Download** beside **Expert**. For numbered drawings, use the **Expert** difficulty in **Paint by Colors**.
 
+## New in version 2.1
+
+**My work → Animated gallery** plays your saved Living Paintings and Worlds. Tap **Save to gallery** in either player. Swipe through the thumbnails or use the arrows to choose a loop. The gallery follows changes to each painting and the latest colors in each world. Tap **Edit animation** or **Open world**, then **In gallery** to remove an entry and keep the artwork.
+
+![Animated gallery showing fireflies over a painted hibiscus and three saved worlds](public/updates/gallery.webp)
+
+| Motion presets | Loop speed |
+| --- | --- |
+| ![Named presets for fireflies, stars and waves](public/updates/presets.webp) | ![Balloon Valley saved at half speed](public/updates/speed.webp) |
+| In **Save & share → Living Painting**, choose an effect and position it. Open **Presets**, enter a name and save. Tap that preset on another picture to use its effect, position and speed. Shape selections stay with the original drawing. | Choose **0.5×** for 12 seconds, **1×** for 6 seconds or **2×** for 3 seconds. The preview and exported video use the same speed. |
+
+Existing paintings with saved motion from version 2.0 appear automatically. A whole-sketchbook backup includes your gallery and named presets. The gallery uses your saved artwork, so use **Save animation** to keep a separate video of a particular version.
+
 ## New in version 2.0
 
 **Library → Worlds** opens Butterfly Garden, Coral Cove and Balloon Valley. Tap a moving butterfly, fish or balloon, or choose its name. Paint in the usual studio, then tap **Worlds** to see it move. Each world uses your latest saved copy of each character, including visible layers, outlines and paper finish. Only the character travels into the scene. Tap the scenery to stir up petals, bubbles or sparks.
@@ -47,7 +60,7 @@ Four Expert drawings are included in the starter download. To take all 50 offlin
 | Living Paintings | Animated exports |
 | --- | --- |
 | ![Butterflies with wings colored from a finished hibiscus](public/updates/living.webp) | ![Moving fish and the Save animation button in Coral Cove](public/updates/reef.webp) |
-| Open **Save & share → Living Painting** on any drawing or sketch. Drag to place butterflies, fireflies, waves, stars or rain. For waves and stars, tap **Choose shapes** and select areas inside the outlines. Tap a shape again to remove it. | Tap **Save animation** in a world or a Living Painting for a six-second video made on your device. Keep the window open until the download starts. The app saves MP4 when supported and WebM otherwise. Turn on repeat in your player to keep the loop going. |
+| Open **Save & share → Living Painting** on any drawing or sketch. Drag to place butterflies, fireflies, waves, stars or rain. For waves and stars, tap **Choose shapes** and select areas inside the outlines. Tap a shape again to remove it. | Tap **Save animation** in a world or a Living Painting for a looping video made on your device. Keep the window open until the download starts. The app saves MP4 when supported and WebM otherwise. Turn on repeat in your player to keep the loop going. |
 
 The nine new drawings come with the offline app, separate from the 683 library pages. Motion starts paused when your device requests reduced motion. Editable backups remember your effect and placement. PNGs keep the original still picture.
 
@@ -64,7 +77,7 @@ The nine new drawings come with the offline app, separate from the 683 library p
 
 The video uses up to 64 recorded snapshots and ends on the current painting. Recording and export happen on the device. A sketchbook includes editable paintings, outlines, hidden layers, finishes, saved replays, favorites, recipes, palettes and preferences. Restore adds copies and merges collections. Selecting the same book again adds another copy of each painting. Unpainted offline packs can be downloaded again.
 
-Open **Library → New in version 2.0 → See version 1.4** for the illustrated guide.
+Open **Library → New in version 2.1 → See version 2.0 → See version 1.4** for the illustrated guide.
 
 ## New in version 1.3
 

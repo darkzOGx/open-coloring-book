@@ -337,7 +337,7 @@ async function leave(discard=false,to,world){
     if(world)worlds(world)
   }finally{busy('')}
 }
-async function open(id,work=null,imported=null,returnWorld=null){
+async function open(id,work=null,imported=null,returnWorld=null,animate=false){
   if(studio.pointer)return
   const current=findScene(id)
   busy('Opening your page…')
@@ -387,6 +387,7 @@ async function open(id,work=null,imported=null,returnWorld=null){
     })
     beginRecording(session,studio)
     redraw()
+    if(animate)animatePage()
     if(imported){
       const ids=Array.from({length:paper.w*paper.h/(TILE*TILE)},(_,i)=>i)
       for(const item of paper.stack?.items||[])if(item!==paper.stack.current){
@@ -447,6 +448,18 @@ async function exportFile(type){
   }catch{note('Could not export. Check available storage and try again.',5000)}
   finally{busy('')}
 }
+function animatePage(){
+  const s=session
+  livingPainting(studio,s.scene.title,s.motion,async (value,pin)=>{
+    s.motion=value
+    if(pin){
+      commit([],true)
+      await s.pending
+      return !s.failure
+    }
+    if(s.work.version||s.saving)planPreview()
+  })
+}
 function share(){
   const {w,h}=session.scene
   const page=findScene(session.scene.id)
@@ -459,10 +472,7 @@ function share(){
     row('book','library','Sketchbook backup','Save or restore all your paintings.')+
     row('backup','file','Save editable backup','Keep the outlines and your colors together in a .ocb file.'))
   if(page.world)on('#seeWorld',()=>{closePanel();leave(false,null,page.world)})
-  on('#living',()=>livingPainting(studio,session.scene.title,session.motion,value=>{
-    session.motion=value
-    if(session.work.version||session.saving)planPreview()
-  }))
+  on('#living',animatePage)
   on('#replay',()=>watchPainting(session,studio))
   on('#finish',()=>finishPicker(studio,value=>{
     if(value!==studio.finish){studio.setFinish(value);commit([],true)}
@@ -476,6 +486,7 @@ function help(){
   panel('Make it yours','<div class="instructions">'+
     '<p>In the library, tap <b>Worlds</b> and choose a butterfly, fish or balloon. Paint it, then go back to see the latest saved copy in motion. Tap the scenery for a surprise.</p>'+
     '<p>On any page, tap <b>Save &amp; share</b> and choose <b>Living Painting</b>. Drag on the preview to place the effect. Tap <b>Save animation</b> to make a looping video. Your still picture stays the same.</p>'+
+    '<p>Choose a speed and tap <b>Save to gallery</b>. Find your loops in <b>My work → Animated gallery</b>. Tap <b>In gallery</b> to remove one without deleting the painting. <b>Presets</b> saves an effect, its placement and its speed for other drawings. Select shapes separately on each page.</p>'+
     '<p>In <b>Paint Along</b>, use the finished picture as a reference. Tap it to pick up a color or choose your own. Zoom or move the drawing to see the same detail in both pictures.</p>'+
     '<p>Tap the <b>texture percentage</b> to layer translucent strokes or add leather, stucco or fur. For animal coats, drag a freehand brush in the direction the hair grows. Each painting remembers its settings.</p>'+
     '<p>Tap the palette to explore <b>Pastels</b>, <b>Watercolors</b> and animal coats. Choose a dot to pick that color, or tap the palette name to start with its first color.</p>'+
@@ -684,7 +695,7 @@ window.addEventListener('beforeunload',e=>{
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){studio.cancel();updatePreview().catch(()=>{})}
 })
-initLibrary({open,settings:options,importFile})
+initLibrary({open,animate:work=>open(work.scene.id,work,null,null,true),settings:options,importFile})
 async function boot(){
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>note('Offline installation failed. Reopen online to retry.',5000))
   try{
