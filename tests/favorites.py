@@ -1,4 +1,4 @@
-"""Favorites collections, saved hearts, stylus boundaries and offline access."""
+"""Our Collection, saved hearts, stylus boundaries and offline access."""
 from functional import (IPAD, WORK, checksum, count_art, launch, open_book,
                         pixel, ready, server, stroke, sync_playwright, until, wait_saved)
 
@@ -11,7 +11,9 @@ def check(engine, name, url):
         page.click('#back')
         ready(page, '#library')
         count_art(page, 53)
+        assert page.locator('.libraryTop nav button').all_text_contents()[:2] == ['Browse', 'Our Collection']
         page.click('[data-tab=hearts]')
+        assert page.locator('#libraryTitle').text_content() == 'Our Collection'
         drawings = page.locator('[data-scene^="FAV-"]')
         assert drawings.count() == 50
         assert page.locator('.favoriteHeading').count() == 5
@@ -20,6 +22,8 @@ def check(engine, name, url):
             page.set_viewport_size(dict(width=width, height=height))
             ready(page, '#library')
             assert page.locator('#library').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+            assert page.locator('.libraryTop nav').evaluate(
+                'nav=>[nav,...nav.children].every(el=>el.scrollWidth<=el.clientWidth+1)')
             assert drawings.first.evaluate('e=>Math.abs(e.firstChild.clientWidth-e.firstChild.clientHeight)<3')
         page.evaluate('document.fonts.ready')
         until(page, """()=>Array.from(document.querySelectorAll('.proof img')).slice(0,4)
@@ -56,11 +60,12 @@ def check(engine, name, url):
         page.click('#back')
         ready(page, '#library')
         page.click('[data-tab=offline]')
-        pack = page.locator('.pack').filter(has_text='Favorites')
+        pack = page.locator('.pack').filter(has_text='Our Collection')
         pack.locator('button').click()
         until(page, """()=>Array.from(document.querySelectorAll('.pack')).some(el=>
-          el.querySelector('h3').textContent==='Favorites' &&
+          el.querySelector('h3').textContent==='Our Collection' &&
           el.querySelector('small').textContent==='50 of 50 pages')""", timeout=70000)
+        assert page.locator('[data-open-ready=hearts]').text_content() == 'Our Collection'
         page.click('[data-open-ready=hearts]')
         assert drawings.count() == 50
         ctx.set_offline(True)
@@ -74,7 +79,7 @@ def check(engine, name, url):
         ready(page)
         assert page.locator('#title').text_content() == 'Home Before Dark'
         assert not any(errors), errors
-        print(name, 'Favorites, heart, umbrella stroke, undo and offline pack passed', flush=True)
+        print(name, 'Our Collection, heart, umbrella stroke, undo and offline pack passed', flush=True)
     finally:
         ctx.close()
 

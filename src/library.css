@@ -41,7 +41,8 @@
 @media(max-width:610px){
   #library .libraryTop nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 2px}
   #library .libraryTop nav button{grid-column:span 3;justify-self:stretch;font-size:clamp(12px,3.3vw,14px);min-height:42px}
-  #library .libraryTop nav button:nth-child(-n+3){grid-column:span 4}
+  #library .libraryTop nav button:nth-child(-n+4){grid-column:span 4}
+  #library .libraryTop nav button[data-tab=expert]{grid-column:span 2}
 }
 #panel.cinema{width:min(720px,94vw)}
 .film img{display:block;background:white;max-height:57svh;max-width:100%;margin:auto;border-radius:6px}

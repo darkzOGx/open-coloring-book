@@ -27,7 +27,8 @@ const favoritePages=scenes.filter(s=>s.theme==='Favorites')
 const packs=[...themes,'Paint by Colors','Expert','Favorites']
 const cover=i=>featured[i]?'covers/'+featured[i]+'.webp':scenes.find(s=>s.theme===packs[i]&&s.starter).image
 const adventures='Little Adventures'
-const label=theme=>theme==='Suburban neighborhoods'?'Neighborhoods':theme
+const names={Favorites:'Our Collection','Suburban neighborhoods':'Neighborhoods'}
+const label=theme=>names[theme]||theme
 const favorites=new Set(pref('favorites',[]))
 export function reloadFavorites(){
   favorites.clear()
@@ -111,7 +112,7 @@ function render(){
   $('#offlineOnly').disabled=!navigator.onLine
   $('#offlineOnly').innerHTML='On this device'+(navigator.onLine?icon('close'):'')
   $('#gallery').hidden=$('[data-import]').hidden=!work
-  $('#libraryTitle').textContent=showMeadow?'Around the World':browse?(theme?label(theme):'All scenes'):({expert:'Expert',reference:'Paint Along',colors:'Paint by Colors',hearts:'Favorites',work:'My work',offline:'Offline library'})[tab]
+  $('#libraryTitle').textContent=showMeadow?'Around the World':browse?(theme?label(theme):'All scenes'):({expert:'Expert',reference:'Paint Along',colors:'Paint by Colors',hearts:label('Favorites'),work:'My work',offline:'Offline library'})[tab]
   const root=$('#cards')
   root.className=offline?'downloads':''
   if(offline){
@@ -125,7 +126,7 @@ function render(){
     (!level||s.level===level)&&(!subject||s.group===subject)&&
     (!local||status(s))&&(tab!=='hearts'||s.theme==='Favorites'||favorite(s.id))&&(!theme||s.theme===theme)&&(!detail||s.level===detail)&&
     (!family||s.group===family)&&(!showMeadow||!s.id.startsWith('FRM-'))&&
-    (!query||[s.title,s.brief,s.theme,s.group].join(' ').toLowerCase().includes(query)))
+    (!query||[s.title,s.brief,s.theme,s.group,label(s.theme)].join(' ').toLowerCase().includes(query)))
   const filtered=query||detail||level||subject||family
   if(tab==='hearts'&&results.length){root.innerHTML=favoriteShelf(results);return}
   root.innerHTML=results.map(entry=>work?card(findScene(entry.scene.id),entry):card(entry)).join('')||
@@ -470,7 +471,7 @@ function refreshOffline(){
   const info=$('.offlineInfo')
   if(!info.childElementCount)info.innerHTML='<div><strong></strong><small></small></div>'+
     '<button data-stop-download>Pause</button><button class="primary" data-download-all></button>'+
-    '<button data-open-ready>Browse</button><button data-open-ready="reference">Paint Along</button><button data-open-ready="colors">Paint by Colors</button><button data-open-ready="expert">Expert</button><button data-open-ready="hearts">Favorites</button>'
+    '<button data-open-ready>Browse</button><button data-open-ready="hearts">'+label('Favorites')+'</button><button data-open-ready="reference">Paint Along</button><button data-open-ready="colors">Paint by Colors</button><button data-open-ready="expert">Expert</button>'
   $('.offlineInfo strong').textContent=total+' of '+scenes.length+' pages'
   $('.offlineInfo small').textContent=shell?'Offline app installed':location.protocol==='https:'?'Preparing offline app…':'Waiting for offline app'
   $('[data-stop-download]').hidden=!activeDownload
