@@ -22,7 +22,10 @@ if(args.length){
 const get=path=>readFileSync(join('dist',path))
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
 const worker=get('sw.js').toString()
+const release=worker.match(/^const release='([0-9a-f]{16})'$/m)?.[1]
+assert.ok(release&&get('index.html').includes('data-release="'+release+'"'),'Page and worker releases must match')
 const shell=JSON.parse(worker.match(/^const files=(.+)$/m)[1])
+assert.ok(shell['updates.js'],'The update listener must work offline')
 const valid=new Set(['sw.js','robots.txt','licenses.txt'])
 assert.match(get('index.html').toString(),/<title>Open Coloring Book<\/title>/)
 assert.match(get('index.html').toString(),/<meta name="referrer" content="no-referrer">/)

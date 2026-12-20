@@ -106,10 +106,12 @@ const assets=[
 for(const path of assets)write(path,readFileSync('public/'+path))
 for(const file of readdirSync('src').sort()){
   if(!/^(?:[a-z-]+\.(?:css|js|svg)|index.html)$/.test(file))throw Error('Unknown source '+file)
-  if(file!=='sw.js')write(file,readFileSync('src/'+file))
+  if(file!=='sw.js'&&file!=='index.html')write(file,readFileSync('src/'+file))
 }
+const html=readFileSync('src/index.html','utf8')
 const worker=readFileSync('src/sw.js','utf8')
-const version=digest(JSON.stringify(core)+worker).slice(0,16)
+const version=digest(JSON.stringify(core)+html+worker).slice(0,16)
+write('index.html',html.replace('__VERSION__',version))
 write('sw.js',worker.replace('__VERSION__',version).replace('__SHELL__',JSON.stringify(core)),false)
 write('robots.txt','User-agent: *\nAllow: /\n',false)
 write('licenses.txt',readFileSync('LICENSE','utf8')+'\n'+readFileSync('ARTWORK.md','utf8'),false)

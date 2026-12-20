@@ -134,18 +134,29 @@ function render(){
     (work?'Your paintings will appear here':filtered?'No matching scenes':local?'No pages saved here yet':'Tap a heart to save a favorite')+'</h3>'+
     (filtered?'<button data-reset>Clear filters</button>':'<button data-browse>Browse scenes</button>')+'</div>'
 }
-function changeTab(name,local=false){
-  tab=name;theme=query=detail=family='';readyOnly=local
+export function libraryPosition(){
+  if(activeDownload||$('#library').hidden)return null
+  return {tab,theme,detail,level,family,readyOnly,search:$('#search').value,subject:$('#subject').value,
+    top:$('#library').scrollTop,left:$('#books').scrollLeft}
+}
+function changeTab(name,local=false,view={}){
+  tab=name;readyOnly=local
+  theme=themes.includes(view.theme)?view.theme:''
+  family=view.family||''
+  level=view.level||''
   if(tab==='expert'||tab==='hearts'){
     const kinds=$('#expertKinds'),groups=new Set((tab==='expert'?expert:favoritePages).map(s=>s.group))
     kinds.innerHTML=['',...groups].map(kind=>'<button data-kind="'+escapeText(kind)+'">'+(escapeText(kind)||'All')+'</button>').join('')
     kinds.scrollLeft=0
   }
-  $('#level').value='';$('#search').value=''
-  level=$('#subject').value=''
-  $('#books').scrollLeft=0
-  for(const e of $$('[data-theme]'))e.setAttribute('aria-pressed',String(!e.dataset.theme))
-  $('#library').scrollTop=0;render()
+  $('#level').value=detail=view.detail||''
+  $('#search').value=view.search||''
+  query=$('#search').value.trim().toLowerCase()
+  $('#subject').value=view.subject||''
+  for(const e of $$('[data-theme]'))e.setAttribute('aria-pressed',String(e.dataset.theme===theme))
+  render()
+  $('#library').scrollTop=view.top||0
+  $('#books').scrollLeft=view.left||0
 }
 export function worlds(kind){
   showWorlds(works,available,(page,work)=>callbacks.open(page.id,work,null,page.world),kind)
@@ -440,10 +451,10 @@ export function hideLibrary(){
     $('#library').hidden=true
   }
 }
-export async function showLibrary(to){
+export async function showLibrary(to,view){
   try{works=await listWorks()}catch{works=[];note('Device storage unavailable. Export your picture before closing.')}
   $('#editor').hidden=true;$('#library').hidden=false
-  if(to)changeTab(to)
+  if(to)changeTab(to,view?.readyOnly,view)
   else{
     render()
     $('#library').scrollTop=shelfTop

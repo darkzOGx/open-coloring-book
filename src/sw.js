@@ -1,5 +1,5 @@
-// Keep the current book running until every tab using its predecessor closes.
-const scope=self.registration.scope,prefix='ocb:'+scope+':',cacheName=prefix+'__VERSION__'
+const release='__VERSION__'
+const scope=self.registration.scope,prefix='ocb:'+scope+':',cacheName=prefix+release
 const files=__SHELL__
 const absolute=path=>new URL(path,scope).href
 const sha=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('')
@@ -18,7 +18,12 @@ self.addEventListener('install',event=>{
     }
     try{await Promise.all(Array.from({length:5},next))}
     catch(e){pending.length=0;await caches.delete(cacheName);throw e}
+    // Never take over until every offline resource has passed its hash check.
+    await self.skipWaiting()
   })())
+})
+self.addEventListener('message',event=>{
+  if(event.data==='book-release')event.source?.postMessage({type:'book-release',release})
 })
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{

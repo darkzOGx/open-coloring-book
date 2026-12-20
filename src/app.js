@@ -18,7 +18,8 @@ import {bindSwatches,shadesOf,chooseColor} from './shades.js'
 import {chooseMarker,markerButton,plainMarker} from './effects.js'
 import {beginRecording,recordStep,watchPainting,canRefresh,refreshCopy} from './extras.js'
 import {init,listWorks,loadSource,makePaper,loadPainting,checkpoint,fresh,savePreview,makeBackup,unpackBackup,withGuide} from './storage.js'
-import {available,catalog,favorite,findScene,hideLibrary,initLibrary,showLibrary,worlds,startBook,toggleFavorite,reloadFavorites} from './library.js'
+import {available,catalog,favorite,findScene,hideLibrary,initLibrary,libraryPosition,showLibrary,worlds,startBook,toggleFavorite,reloadFavorites} from './library.js'
+import {watchUpdates} from './updates.js'
 import {clamp,TILE} from './paint.js'
 import {ColorGuide} from './guide.js'
 import {previousGuides} from './guide-history.js'
@@ -416,9 +417,11 @@ async function open(id,work=null,imported=null,returnWorld=null,animate=false){
     note(navigator.onLine?'Couldn’t open that page. Try again or choose another.':'Reconnect to download this page.',5000)
   }finally{busy('')}
 }
+let choosingFile=false
 function importFile(){
-  closePanel();$('#file').click()
+  closePanel();choosingFile=true;$('#file').click()
 }
+$('#file').oncancel=()=>{choosingFile=false}
 function sketchbook(){
   bookMenu(readyToLeave,importFile)
 }
@@ -429,6 +432,7 @@ async function restoredBook(preferences){
   else await showLibrary('work')
 }
 $('#file').onchange=async e=>{
+  choosingFile=false
   const file=e.target.files[0]
   e.target.value=''
   if(!file)return
@@ -702,13 +706,20 @@ document.addEventListener('visibilitychange',()=>{
 })
 initLibrary({open,animate:work=>open(work.scene.id,work,null,null,true),settings:options,importFile})
 async function boot(){
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>note('Offline installation failed. Reopen online to retry.',5000))
+  const {bookUpdate:view,...rest}=history.state||{}
+  if(view)history.replaceState(rest,'')
+  // Leave the editor only via its normal save path, including on an update.
+  watchUpdates(()=>session||isBusy()||choosingFile?null:libraryPosition(),
+    ()=>note('Offline installation failed. Retrying when online.',5000))
   try{
     for(const sha of await init())available.add(sha)
   }catch{note('Device storage unavailable. Export your picture before closing.',6000)}
   let hasWork=false
   try{hasWork=!!(await listWorks()).length}catch{}
-  if(hasWork){await showLibrary('browse');busy('')}
+  if(view||hasWork){
+    const tab=$$('[data-tab]').some(b=>b.dataset.tab===view?.tab)?view.tab:'browse'
+    await showLibrary(tab,view);busy('')
+  }
   else await open('FLR-01')
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{})
   setTimeout(()=>startBook().catch(()=>{}),800)

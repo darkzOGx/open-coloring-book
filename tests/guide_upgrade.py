@@ -58,6 +58,20 @@ def serving(dist):
             thread.join()
 
 
+def activate_update(p):
+    """The legacy page must gain the new controller without navigating or closing."""
+    previous = p.evaluate_handle('navigator.serviceWorker.controller')
+    try:
+        p.evaluate('async() => { await (await navigator.serviceWorker.ready).update() }')
+        until(p, """async previous => {
+            const sw = navigator.serviceWorker, reg = await sw.ready
+            return sw.controller !== previous && sw.controller === reg.active &&
+                reg.active?.state === 'activated' && !reg.waiting
+        }""", previous, timeout=TIMEOUT)
+    finally:
+        previous.dispose()
+
+
 def verify_painting(p, path, expected, source_sha):
     # Compare the complete raw RGBA buffer, then check the editable export's
     # embedded original outlines against the corresponding release.
@@ -120,21 +134,9 @@ def exercise(pw, scratch):
         p.click('#back')
         ready(p, '#library')
 
-        # The entire origin belongs to the app. Observe the new worker directly
-        # so a second probe tab cannot keep the old worker alive.
         server.release = ROOT/'dist'
-        with ctx.expect_event('serviceworker', timeout=TIMEOUT) as updated:
-            p.evaluate('async()=>{const r=await navigator.serviceWorker.ready;await r.update()}')
-        until(p, "async()=>(await navigator.serviceWorker.ready).waiting?.state==='installed'", timeout=TIMEOUT)
-        p.close()
-        assert updated.value.evaluate("""async timeout=>{
-            const reg=self.registration, end=performance.now()+timeout
-            while(reg.waiting || reg.active?.state!=='activated'){
-                if(performance.now()>=end)return false
-                await new Promise(resolve=>setTimeout(resolve,75))
-            }
-            return !!await caches.match(new URL('guide-history.js',reg.scope))
-        }""", TIMEOUT), 'The updated offline book did not activate with its previous guides'
+        activate_update(p)
+        assert p.evaluate("async () => !!await caches.match('guide-history.js')")
 
     # A fresh process with the server stopped must use the stored original art.
     with start(offline=True) as ctx:

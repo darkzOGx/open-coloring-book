@@ -216,6 +216,8 @@ With a mouse, use **+** and **−** to zoom and the hand tool to pan. The corner
 
 ## Paint offline
 
+**Automatic updates** arrive while the book is online. The app checks when you come back and once a minute while it’s visible. Each tab refreshes in the Library and keeps its section, search, and filters. If you’re painting, the update waits until your work is saved and you return to **Library**. An older installation may need a one-time refresh in the Library.
+
 The app downloads **53 starter pages** on your first visit, including one numbered drawing at each difficulty. In **Library → Offline**, look for **Offline app installed** and check the page count before disconnecting.
 
 ![Offline library with 53 starter pages saved, an Our Collection shortcut and individual theme downloads.](docs/offline.png)
