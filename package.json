@@ -2,7 +2,7 @@
   "name": "open-coloring-book",
   "private": true,
   "type": "module",
-  "description": "An offline-first coloring book and sketchpad with 683 coloring pages.",
+  "description": "An offline-first coloring book and sketchpad with 733 coloring pages.",
   "license": "MIT",
   "scripts": {
     "build": "node tools/build.mjs",

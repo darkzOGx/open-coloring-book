@@ -7,16 +7,27 @@ import {Paper} from '../src/paint.js'
 
 const read=path=>JSON.parse(readFileSync(path))
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
-const entries=Object.entries(read('art/files.json'))
+const files=read('art/files.json')
+const entries=Object.entries(files)
 const metrics=read('art/metrics.json')
 const rules=read('tools/checks.json')
 
-test('All 533 Browse pages have distinct drawings and titles',()=>{
+test('Browse and Favorites have distinct drawings and titles',()=>{
   const themes=['NAT','LAN','SKY','SUB','PLT','FLR','BCH','SUN']
   const target=themes.flatMap(t=>Array.from({length:40},(_,i)=>t+'-'+String(i+1).padStart(2,'0')))
   const counts={CUB:30,DOG:25,CAT:25,WLD:25,SAF:20,HRS:20,SEA:20,BRD:15,ICE:10,VIL:10,TRP:4,FRM:9}
   for(const [t,n] of Object.entries(counts))for(let i=1;i<=n;i++)target.push(t+'-'+String(i).padStart(2,'0'))
   assert.equal(target.length,533)
+  const picks=read('art/favorites.json')
+  assert.equal(picks.length,50)
+  assert.equal(new Set(picks.map(p=>p.group)).size,5)
+  for(const page of picks){
+    assert.match(page.id,/^FAV-\d{2}$/)
+    assert.ok(['Open','Balanced','Intricate'].includes(page.level)&&page.brief)
+    assert.equal(files[page.id].w,1536)
+    assert.equal(files[page.id].h,1536)
+    target.push(page.id)
+  }
   assert.deepEqual(entries.map(([id])=>id).sort(),target.sort())
   for(const key of ['sha','thumb'])assert.equal(new Set(entries.map(([,m])=>m[key])).size,target.length)
   const titles=read('art/titles.json')

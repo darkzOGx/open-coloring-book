@@ -42,7 +42,7 @@ function addPage(entry,{id,title,theme,group,level,brief,guide,areas,starter,wor
   if(digest(binary)!==sha||digest(preview).slice(0,12)!==thumb||bytes!==binary.length||inflateSync(binary).length!==w*h*3)throw Error('Invalid page '+id)
   const image='pages/'+id+'-'+thumb+'.webp',src='pages/'+id+'-'+sha.slice(0,12)+'.bin'
   const first=!!world||['FLR-01','SUN-02','SKY-03'].includes(id)||!!(guide&&starter)
-  write(image,preview,first||id==='EXP-01')
+  write(image,preview,first||id==='EXP-01'||id==='FAV-02')
   write(src,binary,first)
   const collection=world?worldPages:scenes
   collection.push({id,title,theme,group,level,brief,guide,areas,w,h,sha,bytes,src,image,previewBytes:preview.length,starter,world,actor})
@@ -57,6 +57,11 @@ for(const line of readFileSync('docs/scene-book.md','utf8').split(/\r?\n/)){
   const starter=theme==='Little Adventures'||(theme==='Animals'?['CUB-20','CAT-01','DOG-01'].includes(id):Number(id.slice(-2))<=3)
   addPage(entry,{id,title:titles[id],theme,group,level,brief,starter})
 }
+const favorites=load('art/favorites.json')
+for(const page of favorites){
+  const starter=['FAV-02','FAV-06','FAV-18','FAV-31','FAV-13'].includes(page.id)
+  addPage(records[page.id],{...page,title:titles[page.id],theme:'Favorites',starter})
+}
 for(const page of expert){
   const starter=['EXP-01','EXP-17','EXP-39','EXP-41'].includes(page.id)
   addPage(page,{...page,theme:'Expert',level:'Expert',starter})
@@ -65,7 +70,7 @@ for(const page of guides){
   const starter=['CLR-001','CLR-022','CLR-031','CLR-096'].includes(page.id)
   addPage(page,{...page,theme:'Paint by Colors',starter})
 }
-if(guides.length!==100||expert.length!==50||scenes.length!==683||new Set(scenes.map(s=>s.title.toLowerCase())).size!==scenes.length)throw Error('Incomplete scene book or duplicate title')
+if(guides.length!==100||expert.length!==50||favorites.length!==50||scenes.length!==733||new Set(scenes.map(s=>s.title.toLowerCase())).size!==scenes.length)throw Error('Incomplete scene book or duplicate title')
 // The stage and the studio share the same silhouettes. Keep actor slots
 // stable even when the main library is reordered or filtered.
 const drawings=load('art/worlds.json')

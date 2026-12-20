@@ -29,12 +29,12 @@ assert.match(get('index.html').toString(),/<meta name="referrer" content="no-ref
 for(const file of ['index.html','catalog.js','guide-history.js','paints.webmanifest','farm/meadow.svg']){
   assert.ok(Object.hasOwn(shell,file),file+' is missing from the offline app')
 }
-assert.equal(scenes.length,683)
+assert.equal(scenes.length,733)
 const expert=scenes.filter(s=>s.theme==='Expert')
 assert.equal(expert.length,50)
 assert.equal(expert.filter(s=>s.starter).length,4)
 assert.ok(expert.every(s=>s.w===2048&&s.h===2048&&s.areas>=290&&!s.guide))
-assert.equal(scenes.filter(s=>s.starter).length,48)
+assert.equal(scenes.filter(s=>s.starter).length,53)
 assert.equal(scenes.filter(s=>s.guide).length,100)
 assert.deepEqual(previousGuides,JSON.parse(readFileSync('art/guide-v1.json')))
 assert.deepEqual(previousGuides.map(s=>s.id),scenes.filter(s=>s.guide).map(s=>s.id))
@@ -53,12 +53,18 @@ for(const [file,hash] of Object.entries(shell)){
   valid.add(file)
 }
 assert.equal(worldPages.length,9)
-assert.equal(new Set([...scenes,...worldPages].map(page=>page.id)).size,692)
+const pages=[...scenes,...worldPages]
+const favoritePages=scenes.filter(s=>s.theme==='Favorites')
+assert.equal(favoritePages.length,50)
+assert.equal(favoritePages.filter(p=>p.starter).length,5)
+assert.ok(shell[favoritePages[0].image])
+assert.deepEqual(favoritePages.map(p=>p.id),JSON.parse(readFileSync('art/favorites.json')).map(p=>p.id))
+assert.equal(new Set(pages.map(page=>page.id)).size,pages.length)
 for(const page of worldPages){
   assert.equal(shell[page.src],page.sha)
   assert.ok(shell[page.image])
 }
-for(const scene of [...scenes,...worldPages]){
+for(const scene of pages){
   assert.match(scene.id,/^[A-Z]{3}-\d{2,3}$/)
   assert.equal(scene.src,'pages/'+scene.id+'-'+scene.sha.slice(0,12)+'.bin')
   const raw=get(scene.src)

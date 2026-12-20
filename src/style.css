@@ -265,6 +265,14 @@ body.focus #focus{opacity:.77}
 .card small{font-size:13px;display:block;margin-top:4px}
 .card .heart,.card .workMenu{position:absolute;bottom:14px;right:6px;color:#87877b;padding:0}
 .card .heart[aria-pressed=true]{color:var(--pink)}
+.favoriteHeading{grid-column:1/-1;font-size:clamp(17px,2vw,21px);color:var(--pine)}
+.favoriteHeading:not(:first-child){margin-top:12px}
+.favoritePick{position:relative;min-width:0;align-self:start}
+.favoritePick>button:first-child{display:block;width:100%;padding:0;text-align:left}
+.favoritePick .proof{margin:0 0 10px;overflow:hidden;border-radius:16px;box-shadow:var(--shadow)}
+.favoritePick h3{padding-right:42px;overflow-wrap:anywhere;font-size:clamp(14px,1.5vw,17px)}
+.favoritePick small{display:block;font-size:13px;margin-top:4px}
+.favoritePick .heart{position:absolute;bottom:0;right:0;padding:0;color:#746f64}
 .need{position:absolute;right:8px;bottom:7px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;color:#676862;background:#f8f6f1ec;box-shadow:0 1px 3px #49392618}
 .need .symbol{width:15px;height:15px}
 .empty{grid-column:1/-1;text-align:center;padding:55px 0 50px}

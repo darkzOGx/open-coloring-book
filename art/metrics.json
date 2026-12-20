@@ -809,6 +809,306 @@
     "slivers": 0,
     "discarded": 0
   },
+  "FAV-01": {
+    "regions": 182,
+    "largest": 0.0995,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-02": {
+    "regions": 131,
+    "largest": 0.2807,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-03": {
+    "regions": 112,
+    "largest": 0.1444,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-04": {
+    "regions": 101,
+    "largest": 0.1356,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-05": {
+    "regions": 123,
+    "largest": 0.2471,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-06": {
+    "regions": 109,
+    "largest": 0.1029,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-07": {
+    "regions": 110,
+    "largest": 0.1412,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-08": {
+    "regions": 126,
+    "largest": 0.314,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-09": {
+    "regions": 153,
+    "largest": 0.1419,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-10": {
+    "regions": 92,
+    "largest": 0.4141,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-11": {
+    "regions": 150,
+    "largest": 0.1867,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-12": {
+    "regions": 113,
+    "largest": 0.1685,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-13": {
+    "regions": 203,
+    "largest": 0.1318,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-14": {
+    "regions": 121,
+    "largest": 0.2571,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-15": {
+    "regions": 148,
+    "largest": 0.2784,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-16": {
+    "regions": 131,
+    "largest": 0.1411,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-17": {
+    "regions": 58,
+    "largest": 0.4307,
+    "slivers": 0,
+    "discarded": 2
+  },
+  "FAV-18": {
+    "regions": 85,
+    "largest": 0.2705,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-19": {
+    "regions": 250,
+    "largest": 0.0865,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-20": {
+    "regions": 151,
+    "largest": 0.1345,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-21": {
+    "regions": 120,
+    "largest": 0.3893,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-22": {
+    "regions": 115,
+    "largest": 0.2327,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-23": {
+    "regions": 153,
+    "largest": 0.1446,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-24": {
+    "regions": 215,
+    "largest": 0.128,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-25": {
+    "regions": 211,
+    "largest": 0.173,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-26": {
+    "regions": 149,
+    "largest": 0.1196,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-27": {
+    "regions": 56,
+    "largest": 0.198,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-28": {
+    "regions": 116,
+    "largest": 0.4455,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-29": {
+    "regions": 180,
+    "largest": 0.1145,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-30": {
+    "regions": 204,
+    "largest": 0.0946,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-31": {
+    "regions": 131,
+    "largest": 0.1799,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-32": {
+    "regions": 164,
+    "largest": 0.2412,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-33": {
+    "regions": 173,
+    "largest": 0.124,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-34": {
+    "regions": 107,
+    "largest": 0.1421,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-35": {
+    "regions": 183,
+    "largest": 0.141,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-36": {
+    "regions": 144,
+    "largest": 0.1983,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-37": {
+    "regions": 116,
+    "largest": 0.108,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-38": {
+    "regions": 114,
+    "largest": 0.0727,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-39": {
+    "regions": 213,
+    "largest": 0.129,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-40": {
+    "regions": 145,
+    "largest": 0.1061,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-41": {
+    "regions": 230,
+    "largest": 0.1042,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-42": {
+    "regions": 243,
+    "largest": 0.1141,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-43": {
+    "regions": 135,
+    "largest": 0.1037,
+    "slivers": 0,
+    "discarded": 9
+  },
+  "FAV-44": {
+    "regions": 249,
+    "largest": 0.0532,
+    "slivers": 0,
+    "discarded": 6
+  },
+  "FAV-45": {
+    "regions": 137,
+    "largest": 0.099,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-46": {
+    "regions": 148,
+    "largest": 0.2916,
+    "slivers": 0,
+    "discarded": 3
+  },
+  "FAV-47": {
+    "regions": 109,
+    "largest": 0.1764,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-48": {
+    "regions": 170,
+    "largest": 0.177,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-49": {
+    "regions": 294,
+    "largest": 0.0906,
+    "slivers": 0,
+    "discarded": 0
+  },
+  "FAV-50": {
+    "regions": 164,
+    "largest": 0.0826,
+    "slivers": 0,
+    "discarded": 4
+  },
   "FLR-01": {
     "regions": 35,
     "largest": 0.3682,

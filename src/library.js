@@ -23,8 +23,8 @@ export const catalog=[blank,...scenes,...references,...worldPages]
 export const findScene=id=>catalog.find(s=>s.id===id)
 const themes=featured.map(id=>findScene(id).theme)
 const expert=scenes.filter(s=>s.theme==='Expert').sort((a,b)=>Number(b.starter)-Number(a.starter))
-const collections=[...new Set(expert.map(s=>s.group))]
-const packs=[...themes,'Paint by Colors','Expert']
+const favoritePages=scenes.filter(s=>s.theme==='Favorites')
+const packs=[...themes,'Paint by Colors','Expert','Favorites']
 const cover=i=>featured[i]?'covers/'+featured[i]+'.webp':scenes.find(s=>s.theme===packs[i]&&s.starter).image
 const adventures='Little Adventures'
 const label=theme=>theme==='Suburban neighborhoods'?'Neighborhoods':theme
@@ -39,7 +39,7 @@ export function toggleFavorite(id){
   remember('favorites',[...favorites])
   for(const el of document.querySelectorAll('[data-heart="'+id+'"]'))el.setAttribute('aria-pressed',String(favorites.has(id)))
 }
-const pages=scenes.filter(s=>!s.guide&&s.theme!=='Expert').sort((a,b)=>{
+const pages=scenes.filter(s=>!s.guide&&s.theme!=='Expert'&&s.theme!=='Favorites').sort((a,b)=>{
   const order=s=>featured.includes(s.id)?featured.indexOf(s.id):100+parseInt(s.id.slice(-2))*themes.length+themes.indexOf(s.theme)
   return order(a)-order(b)
 })
@@ -55,17 +55,29 @@ const networkMessage='Reconnect to download this page.'
 function card(s,work){
   const title=escapeText(s.title),action=work?'data-work="'+work.uid+'"':'data-scene="'+s.id+'"'
   const mode=s.original?'Paint Along':s.guide?'Paint by Colors':s.areas?'Expert':s.world?s.group:''
-  const subject=s.guide||s.areas||s.theme==='Animals'||s.theme===adventures?s.group:label(s.theme)
+  const pick=tab==='hearts'&&!favorite(s.id)
+  const subject=s.guide||s.areas||s.theme==='Favorites'||s.theme==='Animals'||s.theme===adventures?s.group:label(s.theme)
   const description=tab==='hearts'&&mode?mode:s.guide&&!s.original?s.guide.colors.length+' colors':''
-  const line=work?(mode?mode+' · ':'')+date(work.time):[subject,s.areas?s.areas+'+ areas':s.level,description].filter(Boolean).join(' · ')
+  const line=work?(mode?mode+' · ':'')+date(work.time):[pick?'':subject,s.areas?s.areas+'+ areas':s.level,description].filter(Boolean).join(' · ')
   const progress=s.guide&&!s.original&&(work||works.find(v=>v.scene.id===s.id))?.view?.progress
   const badge=progress?'<span class="guideBadge">'+(progress===100?icon('check')+'Finished':Number(progress)+'%')+'</span>':''
   const preview=work?.preview||s.image
-  return '<article class="card'+(s.guide||s.areas||s.world?' squareCard':'')+'"><button '+action+'><div class="proof">'+badge+
+  return '<article class="'+(pick?'favoritePick':'card')+(s.guide||s.areas||s.world||s.theme==='Favorites'?' squareCard':'')+'"><button '+action+'><div class="proof">'+badge+
     (preview?'<img loading="lazy" decoding="async" alt="" src="'+preview+'" data-thumb="'+s.id+'">':'')+
     (!work&&!status(s)?'<span class="need" data-need="'+s.id+'" aria-label="Download">'+icon('save')+'</span>':'')+
     '</div><h3>'+title+'</h3><small>'+line+'</small></button>'+
     (work?'<button class="workMenu" data-details="'+work.uid+'" aria-label="Painting options for '+title+'">'+icon('menu')+'</button>':heart(s.id))+'</article>'
+}
+function favoriteShelf(results){
+  // A heart moves a collection page into the personal shelf, never a duplicate.
+  const groups=new Map([['Saved by you',[]]])
+  for(const s of results){
+    const name=favorite(s.id)?'Saved by you':s.group
+    if(!groups.has(name))groups.set(name,[])
+    groups.get(name).push(card(s))
+  }
+  return Array.from(groups,([name,items])=>items.length?
+    '<h3 class="favoriteHeading">'+escapeText(name)+'</h3>'+items.join(''):'').join('')
 }
 function keepGoing(){
   const last=works[0],el=$('#continue')
@@ -87,7 +99,7 @@ function render(){
   if(showMeadow)showFarm(farm,works,available,findScene)
   else farm.replaceChildren()
   $('#families').hidden=theme!=='Animals'
-  $('#expertKinds').hidden=!detailed
+  $('#expertKinds').hidden=!detailed&&tab!=='hearts'
   for(const b of $$('[data-kind]'))b.setAttribute('aria-pressed',String(b.dataset.kind===family))
   for(const b of $$('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===family))
   $('#searchBox').hidden=work||offline
@@ -107,14 +119,15 @@ function render(){
       '<div class="offlineInfo"></div>'+packs.map((name,i)=>'<div class="pack"><img alt="" src="'+cover(i)+'"><div><h3>'+(name==='Paint by Colors'?'Paint by Colors &amp; Paint Along':label(name))+'</h3><small data-count="'+i+'"></small></div><button data-pack="'+i+'"></button></div>').join('')
     refreshOffline();return
   }
-  const source=detailed?expert:paired?references:colors?guided:tab==='hearts'?[...pages,...expert,...guided,...references,...worldPages]:pages
+  const source=detailed?expert:paired?references:colors?guided:tab==='hearts'?[...pages,...expert,...guided,...references,...worldPages,...favoritePages]:pages
   const subject=$('#subject').value
   const results=work?works:source.filter(s=>
     (!level||s.level===level)&&(!subject||s.group===subject)&&
-    (!local||status(s))&&(tab!=='hearts'||favorite(s.id))&&(!theme||s.theme===theme)&&(!detail||s.level===detail)&&
+    (!local||status(s))&&(tab!=='hearts'||s.theme==='Favorites'||favorite(s.id))&&(!theme||s.theme===theme)&&(!detail||s.level===detail)&&
     (!family||s.group===family)&&(!showMeadow||!s.id.startsWith('FRM-'))&&
     (!query||[s.title,s.brief,s.theme,s.group].join(' ').toLowerCase().includes(query)))
   const filtered=query||detail||level||subject||family
+  if(tab==='hearts'&&results.length){root.innerHTML=favoriteShelf(results);return}
   root.innerHTML=results.map(entry=>work?card(findScene(entry.scene.id),entry):card(entry)).join('')||
     '<div class="empty">'+icon(work?'art':tab==='hearts'?'heart':'search')+'<h3>'+
     (work?'Your paintings will appear here':filtered?'No matching scenes':local?'No pages saved here yet':'Tap a heart to save a favorite')+'</h3>'+
@@ -122,6 +135,11 @@ function render(){
 }
 function changeTab(name,local=false){
   tab=name;theme=query=detail=family='';readyOnly=local
+  if(tab==='expert'||tab==='hearts'){
+    const kinds=$('#expertKinds'),groups=new Set((tab==='expert'?expert:favoritePages).map(s=>s.group))
+    kinds.innerHTML=['',...groups].map(kind=>'<button data-kind="'+escapeText(kind)+'">'+(escapeText(kind)||'All')+'</button>').join('')
+    kinds.scrollLeft=0
+  }
   $('#level').value='';$('#search').value=''
   level=$('#subject').value=''
   $('#books').scrollLeft=0
@@ -320,7 +338,6 @@ export function initLibrary(options){
   callbacks=options
   for(const group of [...new Set(guided.map(s=>s.group))].sort())$('#subject').add(new Option(group,group))
   $('#subject').onchange=render
-  $('#expertKinds').innerHTML=['',...collections].map(kind=>'<button data-kind="'+kind+'">'+(kind||'All')+'</button>').join('')
   $('#difficulties').innerHTML=['','Easy','Medium','Hard','Expert'].map(d=>'<button data-difficulty="'+d+'">'+(d||'All levels')+'</button>').join('')
   const groups=[...new Set(scenes.filter(s=>s.theme==='Animals').map(s=>s.group))]
   $('#families').innerHTML=['',...groups].map(name=>'<button data-family="'+name+'">'+(name||'All animals')+'</button>').join('')
@@ -335,12 +352,27 @@ export function initLibrary(options){
   on('#new',()=>callbacks.open('blank'))
   on('[data-import]',callbacks.importFile)
   on('#offlineOnly',()=>{readyOnly=false;render()})
-  $('#cards').addEventListener('error',e=>{
+  $('#cards').addEventListener('error',async e=>{
     const img=e.target,id=img.dataset.thumb
     if(!id)return
     delete img.dataset.thumb
-    const i=packs.indexOf(findScene(id).theme)
-    if(i>=0)img.src=works.find(w=>w.scene.id===id)?.preview||cover(i)
+    const scene=findScene(id),saved=works.find(w=>w.scene.id===id)?.preview
+    // A connection drop can cancel an image request before it reaches the worker.
+    if(scene.image&&'caches' in window){
+      try{
+        const cached=await caches.match(scene.image)
+        if(cached?.ok){
+          // Offline WebKit can reject a FileReader read even for a cached Blob.
+          const bytes=new Uint8Array(await cached.arrayBuffer())
+          let data=''
+          for(let i=0;i<bytes.length;i+=8192)data+=String.fromCharCode(...bytes.subarray(i,i+8192))
+          if(img.isConnected)img.src='data:image/webp;base64,'+btoa(data)
+          return
+        }
+      }catch{/* Storage can be unavailable in private browsing. */}
+    }
+    const i=packs.indexOf(scene.theme)
+    if(i>=0)img.src=saved||cover(i)
   },true)
   $('#search').oninput=e=>{query=e.target.value.trim().toLowerCase();render()}
   $('#level').onchange=e=>{detail=e.target.value;render()}
@@ -348,8 +380,8 @@ export function initLibrary(options){
     const button=e.target.closest('button')
     if(!button)return
     const d=button.dataset
-    if('tab' in d)changeTab(d.tab,readyOnly&&['browse','colors','reference','expert'].includes(d.tab))
-    if('kind' in d){family=d.kind;render()}
+    if('tab' in d)changeTab(d.tab,readyOnly&&['browse','colors','reference','expert','hearts'].includes(d.tab))
+    if('kind' in d){family=d.kind;button.scrollIntoView({block:'nearest',inline:'nearest'});render()}
     if('difficulty' in d){level=d.difficulty;render()}
     if('theme' in d){
       theme=d.theme
@@ -438,7 +470,7 @@ function refreshOffline(){
   const info=$('.offlineInfo')
   if(!info.childElementCount)info.innerHTML='<div><strong></strong><small></small></div>'+
     '<button data-stop-download>Pause</button><button class="primary" data-download-all></button>'+
-    '<button data-open-ready>Browse</button><button data-open-ready="reference">Paint Along</button><button data-open-ready="colors">Paint by Colors</button><button data-open-ready="expert">Expert</button>'
+    '<button data-open-ready>Browse</button><button data-open-ready="reference">Paint Along</button><button data-open-ready="colors">Paint by Colors</button><button data-open-ready="expert">Expert</button><button data-open-ready="hearts">Favorites</button>'
   $('.offlineInfo strong').textContent=total+' of '+scenes.length+' pages'
   $('.offlineInfo small').textContent=shell?'Offline app installed':location.protocol==='https:'?'Preparing offline app…':'Waiting for offline app'
   $('[data-stop-download]').hidden=!activeDownload
@@ -446,6 +478,7 @@ function refreshOffline(){
   $('[data-download-all]').textContent='Get all · '+mb+' MB'
   $('[data-open-ready=""]').hidden=!pages.some(status)
   $('[data-open-ready="expert"]').hidden=!expert.some(status)
+  $('[data-open-ready="hearts"]').hidden=!favoritePages.some(status)
   $('[data-open-ready="reference"]').hidden=$('[data-open-ready="colors"]').hidden=!guided.some(status)
 }
 async function download(items,silent=false){

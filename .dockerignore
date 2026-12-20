@@ -6,6 +6,7 @@
 !tools/build.mjs
 !art
 !art/files.json
+!art/favorites.json
 !art/guide-v1.json
 !art/paintbook.json
 !art/expert.json

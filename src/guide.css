@@ -89,3 +89,5 @@
   :is(#difficulties,#expertKinds) button{font-size:12px;padding:0 4px}
   #reference{min-width:36px;width:36px}
 }
+#expertKinds{overflow-x:auto;scrollbar-width:none}
+#expertKinds button{white-space:nowrap;flex-shrink:0}
