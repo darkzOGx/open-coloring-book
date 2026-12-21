@@ -40,7 +40,7 @@ def revision(p,ctx,url,before):
     # Replace only the in-memory catalog of the test window. An older work must
     # still load its original ink and region map from local storage.
     p.click('#back');ready(p,'#library')
-    count_art(p,48)
+    count_art(p,53)
     p.evaluate("""async()=>{
       const {findScene}=await import('./library.js')
       const page=findScene('FLR-01')
@@ -98,7 +98,7 @@ def downloads(p,ctx):
     p.click('[data-stop-download]')
     p.wait_for_selector('[data-download-all]')
     p.click('[data-download-all]')
-    until(p,"document.querySelector('.offlineInfo strong').textContent.startsWith('733 of 733')",timeout=180000)
+    until(p,"document.querySelector('.offlineInfo strong').textContent.startsWith('1033 of 1033')",timeout=240000)
     p.wait_for_selector('[data-stop-download]',state='hidden')
     assert p.locator('[data-pack]:disabled').count()==13
     capture(p,'all-offline')
@@ -106,7 +106,7 @@ def downloads(p,ctx):
     p.reload();ready(p,'#library')
     assert p.locator('.card').count()==533
     p.click('[data-tab=hearts]')
-    assert p.locator('[data-scene^="FAV-"]').count()==50
+    assert p.locator('[data-scene^="FAV-"]').count()==350
     p.click('[data-tab=expert]')
     assert p.locator('.card').count()==50
     p.click('[data-tab=colors]')
@@ -121,7 +121,7 @@ def downloads(p,ctx):
     # before the library can record the position.
     assert p.locator('.card:last-child [data-scene]').get_attribute('data-scene')=='SUB-40'
     p.click('[data-scene=SUB-40]');ready(p)
-    print('Corrupt response rejected, partial resume and all 733 downloads passed',flush=True)
+    print('Corrupt response rejected, partial resume and all 1033 downloads passed',flush=True)
     assert p.locator('#title').text_content()=='Winter Windows'
     stroke(p,(.06,.15),(.87,.18))
     wait_saved(p)

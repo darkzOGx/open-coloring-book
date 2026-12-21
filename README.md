@@ -6,9 +6,9 @@
 >
 > 1. Open the link in **Safari** and tap **Share → Add to Home Screen**.
 > 2. Turn on **Open as Web App** if offered, tap **Add**, then open the new icon while online.
-> 3. For the full offline book, tap **Library → Offline → Get all** and wait for **733 of 733 pages**.
+> 3. For the full offline book, tap **Library → Offline → Get all** and wait for **1033 of 1033 pages**.
 
-Open Coloring Book is a free, open-source coloring book and sketchpad with **733 pages** and **9 animated characters**. Color freely on every illustration. On 100 of them you can also follow the numbers or paint beside a finished reference. Start with a blank sheet to draw your own. No accounts, ads, subscriptions, or analytics.
+Open Coloring Book is a free, open-source coloring book and sketchpad with **1,033 pages** and **9 animated characters**. Color freely on every illustration. On 100 of them you can also follow the numbers or paint beside a finished reference. Start with a blank sheet to draw your own. No accounts, ads, subscriptions, or analytics.
 
 [![Hibiscus After Rain painted in coral and gold with soft outlines. Brushes are on the left and the palette is below the painting.](docs/studio.png)](https://darkzogx.github.io/open-coloring-book/)
 
@@ -23,16 +23,18 @@ Tap **Library** to find another picture. Try searching for `red panda`, or choos
 ![The library shows ten themes, a search box, a detail filter and a red panda marked as a favorite.](docs/library.png)
 
 - **Browse** has 200 animal drawings, 13 Little Adventures, and 40 pages each of flowers, plants, nature, landscapes, beaches, sunsets, skylines, and neighborhoods.
-- **Our Collection** has 50 illustrated stories and the pages you mark with a heart. **My work** keeps the paintings you've started, including separate versions of the same page.
+- **Our Collection** has 350 illustrated stories and the pages you mark with a heart. **My work** keeps the paintings you've started, including separate versions of the same page.
 - **Blank page** opens a 2048 × 1536 sketchpad. Use it for a freehand drawing or to try a brush before painting a scene.
 
 ## Our Collection
 
-Open **Library** and tap **Our Collection**, right after **Browse**. Explore 50 original coloring pages across five themes, search by subject, or filter by detail. Start with *One Tiny Step* and look for the same kitten in *Home Before Dark*.
+Open **Library** and tap **Our Collection**, right after **Browse**. Each of the five themes has 70 drawings. Search by subject or filter by detail to find a page.
+
+The 300 new stories include a puppy eyeing a bear-shaped biscuit in *Biscuit Inspector*, a town tucked inside an orange in *The Longest Peel*, and a beaver riding a barrel in *Rush at the Rapids*. The original 50 are still here, from *One Tiny Step* to *Home Before Dark*.
 
 ![Our Collection selected next to Browse, with One Tiny Step and three more Cozy moments drawings.](docs/our-collection.png)
 
-Tap a heart to move a drawing to **Saved by you** at the top. Removing the heart returns it to its collection. Five stories are included in the starter download. To take all 50 offline, tap **Download** beside **Our Collection** in **Library → Offline**.
+Tap a heart to move a drawing to **Saved by you** at the top. Removing the heart returns it to its collection. Five stories are included in the starter download. To take all 350 offline, tap **Download** beside **Our Collection** in **Library → Offline**.
 
 ## Expert
 
@@ -70,7 +72,7 @@ Existing paintings with saved motion from version 2.0 appear automatically. A wh
 | ![Butterflies with wings colored from a finished hibiscus](public/updates/living.webp) | ![Moving fish and the Save animation button in Coral Cove](public/updates/reef.webp) |
 | Open **Save & share → Living Painting** on any drawing or sketch. Drag to place butterflies, fireflies, waves, stars or rain. For waves and stars, tap **Choose shapes** and select areas inside the outlines. Tap a shape again to remove it. | Tap **Save animation** in a world or a Living Painting for a looping video made on your device. Keep the window open until the download starts. The app saves MP4 when supported and WebM otherwise. Turn on repeat in your player to keep the loop going. |
 
-The nine new drawings come with the offline app, separate from the 733 library pages. Motion starts paused when your device requests reduced motion. Editable backups remember your effect and placement. PNGs keep the original still picture.
+The nine new drawings come with the offline app, separate from the 1,033 library pages. Motion starts paused when your device requests reduced motion. Editable backups remember your effect and placement. PNGs keep the original still picture.
 
 ## New in version 1.4
 
@@ -223,7 +225,7 @@ The app downloads **53 starter pages** on your first visit, including one number
 ![Offline library with 53 starter pages saved, an Our Collection shortcut and individual theme downloads.](docs/offline.png)
 
 - Choose **Download** beside a theme to save just that collection. **Ready** means all its pages are on this device.
-- **Get all** downloads the remaining pages. The full book takes about 210 MB, plus space for your paintings. You can pause and resume without starting over.
+- **Get all** downloads the remaining pages. The full book takes about 290 MB, plus space for your paintings. You can pause and resume without starting over.
 - On the Offline screen, choose **Browse**, **Our Collection**, **Paint Along**, **Paint by Colors**, or **Expert** to see the pages saved on this device. Before a trip, try opening a page in airplane mode.
 
 ## Save, replay, and share

@@ -60,6 +60,366 @@
     "brief": "Two bunny friends share a single pair of headphones while tucked into a comfy couch."
   },
   {
+    "id": "FAV-51",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A woman lifts a bear-shaped biscuit while her curious puppy peers over the kitchen counter."
+  },
+  {
+    "id": "FAV-52",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A mouse tailor discovers the missing coat button on a toy train."
+  },
+  {
+    "id": "FAV-53",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A raccoon takes a break from sweeping leaves to sip cocoa on a rooftop terrace."
+  },
+  {
+    "id": "FAV-54",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A girl gives her windowsill grass planter a funny haircut."
+  },
+  {
+    "id": "FAV-55",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A sea otter cracks a hard-boiled egg at a little table overlooking the bay."
+  },
+  {
+    "id": "FAV-56",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A florist tucks a small flower into her apron pocket after wrapping a bouquet."
+  },
+  {
+    "id": "FAV-57",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A sleepy dachshund stretches on a rug beneath a kitchen stool."
+  },
+  {
+    "id": "FAV-58",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A lamb winds a ball of yarn from a spinning wheel in a cottage workroom."
+  },
+  {
+    "id": "FAV-59",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A boy picking figs finds a small bird already eating the ripest one."
+  },
+  {
+    "id": "FAV-60",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A hamster builds a comfortable reading seat in an open suitcase."
+  },
+  {
+    "id": "FAV-61",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A badger fans the embers under a kettle in a stone fireplace."
+  },
+  {
+    "id": "FAV-62",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A woman catches a rolling blueberry with her spoon as she makes pancakes."
+  },
+  {
+    "id": "FAV-63",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A little bunny polishes a round mirror and touches noses with its reflection."
+  },
+  {
+    "id": "FAV-64",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A bear watches the claw machine lift a plush pear above the other prizes."
+  },
+  {
+    "id": "FAV-65",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A woman folds a paper lily and floats it in a shallow bowl."
+  },
+  {
+    "id": "FAV-66",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A squirrel peels a lemon into one long curl at a lemonade stand."
+  },
+  {
+    "id": "FAV-67",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A kitten discovers its own paw prints in spilled flour."
+  },
+  {
+    "id": "FAV-68",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A woman tries on a floppy sunflower hat at a small hat shop."
+  },
+  {
+    "id": "FAV-69",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A capybara soaks in a wooden bath with a citrus fruit balanced on its head."
+  },
+  {
+    "id": "FAV-70",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A girl practices the flute while a kettle steams in the kitchen."
+  },
+  {
+    "id": "FAV-71",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A fox balances in a yoga pose while its tail curls around a plant pot."
+  },
+  {
+    "id": "FAV-72",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A goose unmolds a wobbly caramel pudding beneath a rainy window."
+  },
+  {
+    "id": "FAV-73",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A young artist draws the cat sitting in front of a painted garden gate."
+  },
+  {
+    "id": "FAV-74",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A hedgehog weaves a basket big enough to sit inside."
+  },
+  {
+    "id": "FAV-75",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A woman finds a playful puppy hiding inside a freshly ironed pillowcase."
+  },
+  {
+    "id": "FAV-76",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A chipmunk takes the first bite of a buttery ear of corn at a snack stall."
+  },
+  {
+    "id": "FAV-77",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A granddad discovers a magnificent foam mustache while washing up."
+  },
+  {
+    "id": "FAV-78",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A dormouse stitches a round patchwork quilt beneath a sewing table."
+  },
+  {
+    "id": "FAV-79",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A poodle relaxes under a hood dryer with a fashion magazine."
+  },
+  {
+    "id": "FAV-80",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A woodcarver puts the finishing touch on a little wooden duck."
+  },
+  {
+    "id": "FAV-81",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A piglet turns a watermelon slice into a giant smile at a picnic."
+  },
+  {
+    "id": "FAV-82",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A girl arranges a tiny underwater garden in a wide glass fishbowl."
+  },
+  {
+    "id": "FAV-83",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A red panda shopkeeper watches a strip of blank paper coil out of the till."
+  },
+  {
+    "id": "FAV-84",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A tortoise fits a warm muffin under a glass cake dome at a café."
+  },
+  {
+    "id": "FAV-85",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A young pianist stretches to play two distant keys on an upright piano."
+  },
+  {
+    "id": "FAV-86",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A robin chooses a snack from a row of garden feeders."
+  },
+  {
+    "id": "FAV-87",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "An artist rinses a fan brush in a jar beside an unfinished pear painting."
+  },
+  {
+    "id": "FAV-88",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A sleepy bear peeks out of a heap of bedding on a cold morning."
+  },
+  {
+    "id": "FAV-89",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A boy lines up a marble shot through an arch made of toy blocks."
+  },
+  {
+    "id": "FAV-90",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A koala watches a table fan inflate a little shirt on a hanger."
+  },
+  {
+    "id": "FAV-91",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A mouse binds a tiny clothbound book in a wooden screw press."
+  },
+  {
+    "id": "FAV-92",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A cook places a spiral of spinach dough on a tray beside three pinwheel pastries."
+  },
+  {
+    "id": "FAV-93",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A beaver fits a drainpipe into a barrel beside its garden shed."
+  },
+  {
+    "id": "FAV-94",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A young woman raises the lid of her sewing machine to find a sleeping cat inside its cover."
+  },
+  {
+    "id": "FAV-95",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A rabbit examines a spiral seashell while sorting treasures in a beach hut."
+  },
+  {
+    "id": "FAV-96",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A pajama-clad raccoon catches a slice of toast as it pops up in the quiet kitchen."
+  },
+  {
+    "id": "FAV-97",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A woman finishes a broad stripe on her freshly painted porch swing."
+  },
+  {
+    "id": "FAV-98",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A hen gathers garden peas in the folds of her apron."
+  },
+  {
+    "id": "FAV-99",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A young boy builds a picture of a fish from large bottle caps."
+  },
+  {
+    "id": "FAV-100",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A bear puts padded knitted sleeves around the fruit at a market stall."
+  },
+  {
+    "id": "FAV-101",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A ballet dancer winds a music box before morning practice."
+  },
+  {
+    "id": "FAV-102",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A rabbit grows radishes in an old chest of drawers."
+  },
+  {
+    "id": "FAV-103",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A lemur sees its striped tail disappearing among rolls of fabric."
+  },
+  {
+    "id": "FAV-104",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A woman fits the last roof piece into a cottage puzzle by the window."
+  },
+  {
+    "id": "FAV-105",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A seal carries a bundle of warm loaves home through the snow."
+  },
+  {
+    "id": "FAV-106",
+    "group": "Cozy moments",
+    "level": "Balanced",
+    "brief": "A girl measures a daisy chain against her straw hat in a meadow."
+  },
+  {
+    "id": "FAV-107",
+    "group": "Cozy moments",
+    "level": "Intricate",
+    "brief": "A fox bakes a potato in a small covered garden oven."
+  },
+  {
+    "id": "FAV-108",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "An otter finds its upside-down reflection in a freshly polished soup spoon."
+  },
+  {
+    "id": "FAV-109",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A little girl tests a thick rug by stepping onto it in bare feet."
+  },
+  {
+    "id": "FAV-110",
+    "group": "Cozy moments",
+    "level": "Open",
+    "brief": "A sleepy sloth pulls the lever of a cozy reclining armchair."
+  },
+  {
     "id": "FAV-06",
     "group": "A little magic",
     "level": "Open",
@@ -118,6 +478,366 @@
     "group": "A little magic",
     "level": "Open",
     "brief": "A young woman and her dog nap on the back of a friendly whale floating above the ocean."
+  },
+  {
+    "id": "FAV-111",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A little fox wrings a fluffy cloud over three thirsty daisies."
+  },
+  {
+    "id": "FAV-112",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A tiny bear steps through a round door in the crust of a giant toast island."
+  },
+  {
+    "id": "FAV-113",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A curly-haired girl pulls a zipper across the sky to reveal the morning sun."
+  },
+  {
+    "id": "FAV-114",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "Two mice peek from the windows of a plump pumpkin carriage drawn by a bumblebee."
+  },
+  {
+    "id": "FAV-115",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A young woman rides a floating lemon slice out of a tall glass of lemonade."
+  },
+  {
+    "id": "FAV-116",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A duckling fits a pair of wings to a paper boat."
+  },
+  {
+    "id": "FAV-117",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A boy discovers a tiny valley growing in his coat pocket."
+  },
+  {
+    "id": "FAV-118",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A long-tailed squirrel climbs into a giant walnut bed and pulls a leaf quilt over its toes."
+  },
+  {
+    "id": "FAV-119",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A penguin dips a flipper into the sea spilling out of a framed painting."
+  },
+  {
+    "id": "FAV-120",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A young woman with two thick braids borrows a pair of branching antlers to dry her mittens."
+  },
+  {
+    "id": "FAV-121",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A tiny astronaut hamster turns the knob of a gumball machine filled with planets."
+  },
+  {
+    "id": "FAV-122",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "A tailor with a sweeping moustache sews a giant button onto a hillside."
+  },
+  {
+    "id": "FAV-123",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A baby elephant fans a snowman inside a giant snow globe."
+  },
+  {
+    "id": "FAV-124",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A rabbit in a striped sweater finds a second sky inside a puddle."
+  },
+  {
+    "id": "FAV-125",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A girl in ballet slippers climbs piano keys rising out of an upright piano."
+  },
+  {
+    "id": "FAV-126",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A seahorse carries a giant pearl to a clam nursery in a little sling."
+  },
+  {
+    "id": "FAV-127",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A beaver builds a mushroom roof for a tiny floating cottage."
+  },
+  {
+    "id": "FAV-128",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A woman with close-cropped curls peels an orange to reveal a miniature town."
+  },
+  {
+    "id": "FAV-129",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A chipmunk slides down the curved spout of a teapot playground."
+  },
+  {
+    "id": "FAV-130",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "An elderly knitter fits a knitted cardigan around a small floating cloud on her balcony."
+  },
+  {
+    "id": "FAV-131",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "A little tortoise carries an entire seaside village on its shell."
+  },
+  {
+    "id": "FAV-132",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A child in overalls harvests a round clock from a fruit tree."
+  },
+  {
+    "id": "FAV-133",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A girl blows dandelion seeds that turn into little parasols as her kitten watches."
+  },
+  {
+    "id": "FAV-134",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A seal pulls back a curling ocean wave like a blanket over her sleeping pup."
+  },
+  {
+    "id": "FAV-135",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A long-haired girl opens a dresser drawer and finds a miniature rainstorm inside."
+  },
+  {
+    "id": "FAV-136",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "A bear baker picks plump croissants from a flowering vine."
+  },
+  {
+    "id": "FAV-137",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "A young hairdresser trims the long seaweed hair of a smiling mermaid."
+  },
+  {
+    "id": "FAV-138",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "A raccoon uses a clothespin to secure a flying rug that keeps lifting off the line."
+  },
+  {
+    "id": "FAV-139",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "An owl pulls an acorn light switch and a flower opens in the ceiling of its hollow tree."
+  },
+  {
+    "id": "FAV-140",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A girl at a mountain lookout scoops a snowy peak into a waffle cone."
+  },
+  {
+    "id": "FAV-141",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A hedgehog tunes a mushroom radio to hear a robin sing."
+  },
+  {
+    "id": "FAV-142",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A giraffe lowers its neck like a drawbridge for a little porcupine."
+  },
+  {
+    "id": "FAV-143",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "An artist with short wavy hair paints a broad stripe of spring across a snowy park."
+  },
+  {
+    "id": "FAV-144",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A tiny crab rides a jellyfish elevator between two floors of a coral apartment."
+  },
+  {
+    "id": "FAV-145",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A boy in a soft cap plucks a harp made of rainbow bands."
+  },
+  {
+    "id": "FAV-146",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A sheepdog herds three walking pillows toward a giant four-poster bed."
+  },
+  {
+    "id": "FAV-147",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A smiling woman with a bob opens a tin of sardines to find a tiny beach."
+  },
+  {
+    "id": "FAV-148",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A surprised ladybug catches one of its own loose spots as it rolls off a leaf."
+  },
+  {
+    "id": "FAV-149",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A duck wears two round balloon boots that carry it gently above a pond."
+  },
+  {
+    "id": "FAV-150",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A woman in a wide-brimmed hat lets a breeze out of a glass jar."
+  },
+  {
+    "id": "FAV-151",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A mole conductor steers a toy train out of the sleeve of a giant overcoat."
+  },
+  {
+    "id": "FAV-152",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "A boy with round spectacles holds a book open as a full-grown apple tree unfolds from its center."
+  },
+  {
+    "id": "FAV-153",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A little otter holds a line attached to a huge fish-shaped kite swimming through the sky."
+  },
+  {
+    "id": "FAV-154",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A beluga rings the bell of an underwater bicycle with its nose."
+  },
+  {
+    "id": "FAV-155",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A tiny traveler with a loose braid checks into a watermelon hotel."
+  },
+  {
+    "id": "FAV-156",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A tiny dragon surfaces inside a giant sunhat with a lifebuoy around its waist."
+  },
+  {
+    "id": "FAV-157",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "A hamster rides a tiny basket lift to join a girl for a picnic on a skyscraper of sandwiches."
+  },
+  {
+    "id": "FAV-158",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "A girl with two puff buns spins a low cloud into a skein of yarn."
+  },
+  {
+    "id": "FAV-159",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A chipmunk blows into the narrow end of a huge curved gourd and bubbles pour out."
+  },
+  {
+    "id": "FAV-160",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A bus driver with curly hair welcomes a little bird onto a flying balcony."
+  },
+  {
+    "id": "FAV-161",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A small polar bear paddles a bathtub across waves made of a rumpled bedspread."
+  },
+  {
+    "id": "FAV-162",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A girl in a floppy hat plants a pencil and watches tiny colored pencils sprout from it."
+  },
+  {
+    "id": "FAV-163",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "Two bats hang upside down from a cherry chandelier above a kitchen table."
+  },
+  {
+    "id": "FAV-164",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A frog in spectacles cleans one lens while fish swim inside the other."
+  },
+  {
+    "id": "FAV-165",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "A boy cuts a snowflake from folded paper and a flurry of mittens falls out."
+  },
+  {
+    "id": "FAV-166",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A koala picks a ripe umbrella from a branch in an unusual orchard."
+  },
+  {
+    "id": "FAV-167",
+    "group": "A little magic",
+    "level": "Balanced",
+    "brief": "A little girl draws back the curtains of a giant round moon."
+  },
+  {
+    "id": "FAV-168",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A young moose sets the final puzzle piece into a lake."
+  },
+  {
+    "id": "FAV-169",
+    "group": "A little magic",
+    "level": "Intricate",
+    "brief": "A young badger repairs the wing of a giant dragonfly in a reed workshop."
+  },
+  {
+    "id": "FAV-170",
+    "group": "A little magic",
+    "level": "Open",
+    "brief": "A smiling girl with a long braid rolls the evening sky into a thick rug."
   },
   {
     "id": "FAV-18",
@@ -180,6 +900,366 @@
     "brief": "A bear and a piglet in goggles ride a motorcycle and sidecar along the coast."
   },
   {
+    "id": "FAV-171",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "An otter dives into the pond as a frog holds up a daisy on a lily pad."
+  },
+  {
+    "id": "FAV-172",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A young goalkeeper catches a soccer ball as a puppy watches from the fence."
+  },
+  {
+    "id": "FAV-173",
+    "group": "Big adventures",
+    "level": "Intricate",
+    "brief": "A young conductor in bunny ears waves as the steam train emerges from a tunnel."
+  },
+  {
+    "id": "FAV-174",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A climber reaches the last big handhold just below a mountain goat."
+  },
+  {
+    "id": "FAV-175",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A ferret bounds out of an agility tunnel as a puppy watches from the fence."
+  },
+  {
+    "id": "FAV-176",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "An apple bounces out of the basket as two hamsters race their tandem bike around a bend."
+  },
+  {
+    "id": "FAV-177",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A child turns a somersault above the trampoline while a kitten watches."
+  },
+  {
+    "id": "FAV-178",
+    "group": "Big adventures",
+    "level": "Intricate",
+    "brief": "Two puppies in woolly hats ride a ski lift over a snowy valley."
+  },
+  {
+    "id": "FAV-179",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A beaver rides a little wooden barrel down a tumbling stream."
+  },
+  {
+    "id": "FAV-180",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A ponytailed girl winds up a swing at a backyard baseball game."
+  },
+  {
+    "id": "FAV-181",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A whiskered captain steers a motorboat past a striped lighthouse."
+  },
+  {
+    "id": "FAV-182",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A child and her dad hit the splash at the bottom of a log flume."
+  },
+  {
+    "id": "FAV-183",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A flying squirrel sails over a forest stream as an acorn tumbles beneath her."
+  },
+  {
+    "id": "FAV-184",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A bunny on a skateboard pops above a half-pipe to catch a tossed carrot."
+  },
+  {
+    "id": "FAV-185",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "Two young runners exchange a relay baton on the final bend."
+  },
+  {
+    "id": "FAV-186",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A girl and a piglet share a spinning teacup at the fair."
+  },
+  {
+    "id": "FAV-187",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A young rider and her pony sail over the rails in a farmyard jumping contest."
+  },
+  {
+    "id": "FAV-188",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A pair of puffins slide belly-first down a slick iceberg chute."
+  },
+  {
+    "id": "FAV-189",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A young swimmer and a dolphin race for a floating hoop."
+  },
+  {
+    "id": "FAV-190",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A tiny astronaut cat taking its first steps on a small moon goes sailing over a crater."
+  },
+  {
+    "id": "FAV-191",
+    "group": "Big adventures",
+    "level": "Intricate",
+    "brief": "A boy runs down an orchard path with a wheelbarrow spilling apples."
+  },
+  {
+    "id": "FAV-192",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A penguin on a stand-up paddleboard attempts a turn around a duck family."
+  },
+  {
+    "id": "FAV-193",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A girl in a vintage diving helmet finds a pearl in a giant open shell."
+  },
+  {
+    "id": "FAV-194",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A girl bowls for the last pin as a kitten in a bowling shirt watches."
+  },
+  {
+    "id": "FAV-195",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A young girl steers a hang glider over a patchwork of farm fields."
+  },
+  {
+    "id": "FAV-196",
+    "group": "Big adventures",
+    "level": "Intricate",
+    "brief": "A courier badger on a kick scooter dashes past an open fruit stall."
+  },
+  {
+    "id": "FAV-197",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A rabbit catches a runaway balloon from a high diving board."
+  },
+  {
+    "id": "FAV-198",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A little fox drives around a sharp bend in a toy pedal race car."
+  },
+  {
+    "id": "FAV-199",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A gymnast leaps across the stage with a ribbon trailing behind her."
+  },
+  {
+    "id": "FAV-200",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A girl hugs a giant acorn while a mouse steers their log raft around a river bend."
+  },
+  {
+    "id": "FAV-201",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A windsurfer leans back as a gust fills her sail."
+  },
+  {
+    "id": "FAV-202",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A balancing bear crosses a festival tightrope on a unicycle."
+  },
+  {
+    "id": "FAV-203",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A panda and a mouse steer their bumper cars around the fairground rink."
+  },
+  {
+    "id": "FAV-204",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A girl kayaking into a cave discovers a pool behind a waterfall."
+  },
+  {
+    "id": "FAV-205",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A snorkeler swims alongside a sea turtle and a smiling ray in a coral garden."
+  },
+  {
+    "id": "FAV-206",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A boy launches a sandboard off a rolling dune."
+  },
+  {
+    "id": "FAV-207",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A marching band leader catches her baton in front of a parade float."
+  },
+  {
+    "id": "FAV-208",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A fluffy mountain dog pulls a little wooden sled through the forest."
+  },
+  {
+    "id": "FAV-209",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A seal balances an inflatable ball on its nose as a wave lifts the pier."
+  },
+  {
+    "id": "FAV-210",
+    "group": "Big adventures",
+    "level": "Intricate",
+    "brief": "A boy slides into home plate with a puppy waiting in the infield."
+  },
+  {
+    "id": "FAV-211",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A little mouse chef chases a dumpling that escaped from a bamboo steamer."
+  },
+  {
+    "id": "FAV-212",
+    "group": "Big adventures",
+    "level": "Intricate",
+    "brief": "A girl climbs a rope net high in an adventure park."
+  },
+  {
+    "id": "FAV-213",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A young skater twirls on one skate with a long scarf flying behind her."
+  },
+  {
+    "id": "FAV-214",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A scruffy puppy races for shore hauling a huge piece of driftwood."
+  },
+  {
+    "id": "FAV-215",
+    "group": "Big adventures",
+    "level": "Intricate",
+    "brief": "A little aviator pedals her homemade airplane in a neighborhood race."
+  },
+  {
+    "id": "FAV-216",
+    "group": "Big adventures",
+    "level": "Intricate",
+    "brief": "A mountain biker crosses a wooden footbridge above a shallow ravine."
+  },
+  {
+    "id": "FAV-217",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A young photographer on a boat watches a seal leap from a wave."
+  },
+  {
+    "id": "FAV-218",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A mouse parachutist drifts toward an apple basket in an orchard."
+  },
+  {
+    "id": "FAV-219",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A girl and two ducklings watch little sailboats race down a garden stream."
+  },
+  {
+    "id": "FAV-220",
+    "group": "Big adventures",
+    "level": "Intricate",
+    "brief": "A raccoon in overalls climbs a giant pumpkin to tie a prize ribbon on the stem."
+  },
+  {
+    "id": "FAV-221",
+    "group": "Big adventures",
+    "level": "Intricate",
+    "brief": "A girl swings on a rope out over a clear swimming hole."
+  },
+  {
+    "id": "FAV-222",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A little goat climbs to the very top of a playground slide."
+  },
+  {
+    "id": "FAV-223",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A little circus dog leaps through a striped hoop toward its handler."
+  },
+  {
+    "id": "FAV-224",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A girl and a fox cub sail across a frozen lake in a boat on runners."
+  },
+  {
+    "id": "FAV-225",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A teen girl jumps to tap a striped ball over a beach net."
+  },
+  {
+    "id": "FAV-226",
+    "group": "Big adventures",
+    "level": "Intricate",
+    "brief": "A terrier delivers a basket of baguettes by tricycle on a steep street."
+  },
+  {
+    "id": "FAV-227",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "An elephant in a fire truck basket reaches for a puppy’s kite caught in a tree."
+  },
+  {
+    "id": "FAV-228",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "A girl guides her happy little sheepdog through the last poles of an agility course."
+  },
+  {
+    "id": "FAV-229",
+    "group": "Big adventures",
+    "level": "Open",
+    "brief": "Two young penguins bounce ashore to claim a sunny rock."
+  },
+  {
+    "id": "FAV-230",
+    "group": "Big adventures",
+    "level": "Balanced",
+    "brief": "A young astronaut and her kitten splash down beneath a wide parachute."
+  },
+  {
     "id": "FAV-31",
     "group": "Better together",
     "level": "Balanced",
@@ -240,6 +1320,366 @@
     "brief": "A violinist on a park bench discovers a tiny audience of ducks."
   },
   {
+    "id": "FAV-231",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A fox and a giraffe paint opposite ends of a striped garden fence."
+  },
+  {
+    "id": "FAV-232",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "An older brother shows his little sister how to tie her new high-top sneakers."
+  },
+  {
+    "id": "FAV-233",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A duckling rides across the pond on a turtle’s shell while its mother paddles alongside."
+  },
+  {
+    "id": "FAV-234",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A grandmother and her grandson watch the parade from a balcony together."
+  },
+  {
+    "id": "FAV-235",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "Two field mice work the pedals of a miniature waterwheel to fill their garden pond."
+  },
+  {
+    "id": "FAV-236",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A raccoon helps a hedgehog harvest cherries with a long-handled fruit picker."
+  },
+  {
+    "id": "FAV-237",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A young woman saves a spot for a neighbor at the bus stop."
+  },
+  {
+    "id": "FAV-238",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A rabbit offers soft yarn scraps to a pair of nesting swallows."
+  },
+  {
+    "id": "FAV-239",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "An elephant blows a bubble from its trunk and a monkey catches it in a hoop."
+  },
+  {
+    "id": "FAV-240",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "Two children use a toy wagon to bring lemonade to the neighborhood gardeners."
+  },
+  {
+    "id": "FAV-241",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A pair of penguins finish a mountain mural on the side of their ice hut."
+  },
+  {
+    "id": "FAV-242",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A little girl uses her doll to show her grandfather how to braid her hair."
+  },
+  {
+    "id": "FAV-243",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A pair of beavers roll a log into place to bridge a stream for a rabbit."
+  },
+  {
+    "id": "FAV-244",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A seal and a dolphin balance a striped beach ball between their noses."
+  },
+  {
+    "id": "FAV-245",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "Two friends wash a shaggy dog as a bubble lands on its nose."
+  },
+  {
+    "id": "FAV-246",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A rhino angles a giant leaf over a sleeping meerkat."
+  },
+  {
+    "id": "FAV-247",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "Three little bears shape dumplings together around a low table."
+  },
+  {
+    "id": "FAV-248",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A father and daughter flute the edge of a deep fruit pie together."
+  },
+  {
+    "id": "FAV-249",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A squirrel and a mole catch falling acorns in an open picnic cloth."
+  },
+  {
+    "id": "FAV-250",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A boy helps his grandmother fold napkins into birds for a picnic."
+  },
+  {
+    "id": "FAV-251",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A mother hen waits with an earthworm as her chicks tiptoe around it."
+  },
+  {
+    "id": "FAV-252",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A small frog helps an elephant practice by turning the page of a music book."
+  },
+  {
+    "id": "FAV-253",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A mother lets go of the saddle and runs alongside her son as he pedals on his own for the first time."
+  },
+  {
+    "id": "FAV-254",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "Two puppies pool their strength to stir a giant bowl of batter."
+  },
+  {
+    "id": "FAV-255",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "Two young runners hold hands as they break through a finish ribbon."
+  },
+  {
+    "id": "FAV-256",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A group of penguins shovels a path to a snowed-in neighbor’s door."
+  },
+  {
+    "id": "FAV-257",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A cat and a dog make a living staircase for a kitten climbing onto the couch."
+  },
+  {
+    "id": "FAV-258",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A family turns old flowerpots into a tiered herb garden."
+  },
+  {
+    "id": "FAV-259",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A walrus brings a tow rope as a puffin’s little boat rides a wave near shore."
+  },
+  {
+    "id": "FAV-260",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A girl paints a portrait of her friend who is wearing a silly hat."
+  },
+  {
+    "id": "FAV-261",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A kangaroo teaches a little wombat to jump over a turning rope."
+  },
+  {
+    "id": "FAV-262",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "An elephant fills a little tapir’s watering can from the village pump."
+  },
+  {
+    "id": "FAV-263",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "Two sisters attach a handmade birdhouse to their garden fence."
+  },
+  {
+    "id": "FAV-264",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A polar bear dries its penguin friend after a swim."
+  },
+  {
+    "id": "FAV-265",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "Two neighbors bring vegetables to a big pot of soup in the courtyard."
+  },
+  {
+    "id": "FAV-266",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "Two otters carry a stranded rowboat back to the lake."
+  },
+  {
+    "id": "FAV-267",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A panda cub lifts a moving box to find its little brother underneath."
+  },
+  {
+    "id": "FAV-268",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A father teaches his daughter to dance with her feet resting on his shoes."
+  },
+  {
+    "id": "FAV-269",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A squirrel puts a leaf bandage on a young bear’s knee."
+  },
+  {
+    "id": "FAV-270",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "Two girls take turns reading a picture book to their puppy."
+  },
+  {
+    "id": "FAV-271",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A family of rabbits sorts socks by the size of their feet."
+  },
+  {
+    "id": "FAV-272",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A boy catches tumbling apples in his straw hat for the fruit seller."
+  },
+  {
+    "id": "FAV-273",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A frog holds out a reed so a dragonfly can rest above the pond."
+  },
+  {
+    "id": "FAV-274",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A badger and a fox tuck a hibernating bear into bed for the winter."
+  },
+  {
+    "id": "FAV-275",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "Two friends try to straighten a crooked picture of their dog."
+  },
+  {
+    "id": "FAV-276",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A line of ants brings a picnic crumb to a beetle friend in a sling."
+  },
+  {
+    "id": "FAV-277",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A young zebra and a donkey paint matching stripes on a toy rocking horse."
+  },
+  {
+    "id": "FAV-278",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A mother shows her son how to make a rabbit shadow with his hands."
+  },
+  {
+    "id": "FAV-279",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A platypus gives a family of ducklings a ride across a creek in a basket."
+  },
+  {
+    "id": "FAV-280",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A girl performs a one-person circus for her grandmother at home."
+  },
+  {
+    "id": "FAV-281",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A kangaroo takes a tiny lost kitten back to its mother in her pouch."
+  },
+  {
+    "id": "FAV-282",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "Two children raise a little tent for their family’s backyard campout."
+  },
+  {
+    "id": "FAV-283",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "An octopus helps a crab carry armfuls of groceries across the sea floor."
+  },
+  {
+    "id": "FAV-284",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A rabbit holds a curtain open for its friend’s first dance recital."
+  },
+  {
+    "id": "FAV-285",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A girl steers her grandfather’s boat while he shows her the compass."
+  },
+  {
+    "id": "FAV-286",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A dachshund delivers a slipper to a sleepy rabbit as it wakes up."
+  },
+  {
+    "id": "FAV-287",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "A family fits the last covered dish onto a crowded picnic table."
+  },
+  {
+    "id": "FAV-288",
+    "group": "Better together",
+    "level": "Open",
+    "brief": "A dog and a duckling build a hillside road in the sandbox."
+  },
+  {
+    "id": "FAV-289",
+    "group": "Better together",
+    "level": "Balanced",
+    "brief": "A hedgehog and a deer make each other crowns from meadow flowers."
+  },
+  {
+    "id": "FAV-290",
+    "group": "Better together",
+    "level": "Intricate",
+    "brief": "Two neighbors wave goodnight across the courtyard beside their matching lamps."
+  },
+  {
     "id": "FAV-13",
     "group": "Far and away",
     "level": "Intricate",
@@ -298,5 +1738,365 @@
     "group": "Far and away",
     "level": "Balanced",
     "brief": "The woman and kitten from the rainy street watch the sunset together from a window seat."
+  },
+  {
+    "id": "FAV-291",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A dachshund porter wheels a cart of luggage past a surprised hotel guest."
+  },
+  {
+    "id": "FAV-292",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A seal wakes to find a tiny fishing boat tied to its floating dock."
+  },
+  {
+    "id": "FAV-293",
+    "group": "Far and away",
+    "level": "Open",
+    "brief": "A girl with two braids watches her airplane cast a tiny silhouette on a cloud."
+  },
+  {
+    "id": "FAV-294",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A traveling alpaca shares a pear with a little vizcacha on a terraced mountainside."
+  },
+  {
+    "id": "FAV-295",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A deckhand with rolled sleeves loops a thick rope around a bollard as a ferry reaches a tiny island."
+  },
+  {
+    "id": "FAV-296",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A spectacled capybara counts giant water lilies in a tropical lagoon."
+  },
+  {
+    "id": "FAV-297",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A young woman pushes open the hatch of her rooftop rental to find a garden overlooking the coast."
+  },
+  {
+    "id": "FAV-298",
+    "group": "Far and away",
+    "level": "Open",
+    "brief": "A puffin tourist compares a tooth-shaped stone in its wing to a towering sea stack."
+  },
+  {
+    "id": "FAV-299",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A girl opens a cabin door to find a trail of tiny footprints leading to a hare in the snow."
+  },
+  {
+    "id": "FAV-300",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A boy recognizes his suitcase by the floppy ears of a toy rabbit sticking out."
+  },
+  {
+    "id": "FAV-301",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A family of two otters takes a canal taxi beneath a balcony of hanging laundry."
+  },
+  {
+    "id": "FAV-302",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A traveler with a thick ponytail tries to fit a round woven basket into her open suitcase."
+  },
+  {
+    "id": "FAV-303",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A young traveler pauses on a coastal road as three crabs cross in a neat line."
+  },
+  {
+    "id": "FAV-304",
+    "group": "Far and away",
+    "level": "Open",
+    "brief": "A girl and her fox compare the islands on a folded map with the view from the lookout."
+  },
+  {
+    "id": "FAV-305",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A woman with round glasses catches a peach passed through the open window of a stopped train."
+  },
+  {
+    "id": "FAV-306",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A meerkat in a safari hat watches a giraffe bend down to inspect the spare tire on its jeep."
+  },
+  {
+    "id": "FAV-307",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A marmot prepares a fold-down bunk in a mountain sleeper car."
+  },
+  {
+    "id": "FAV-308",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A bundled child in earmuffs watches two penguins sail past on a low iceberg."
+  },
+  {
+    "id": "FAV-309",
+    "group": "Far and away",
+    "level": "Open",
+    "brief": "A sloth visitor settles into the curve of a palm trunk shaped like a chair."
+  },
+  {
+    "id": "FAV-310",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A narrowboat captain with a short beard hands a basket up to a friend on the canal bank."
+  },
+  {
+    "id": "FAV-311",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A field mouse photographer raises a camera as a curious zebra towers above the grass."
+  },
+  {
+    "id": "FAV-312",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A young traveler with shoulder-length curls presses her palm into wet clay at a village tile workshop."
+  },
+  {
+    "id": "FAV-313",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A bighorn sheep listens for an echo among towering sandstone pillars in a desert canyon."
+  },
+  {
+    "id": "FAV-314",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A curious chipmunk hugs an enormous redwood trunk that disappears beyond the frame."
+  },
+  {
+    "id": "FAV-315",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A smiling boat guide lifts a floating sunhat from a lagoon with a long hooked pole."
+  },
+  {
+    "id": "FAV-316",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A koala dozes on a tram as a great steel arch bridge and sailboats pass outside the window."
+  },
+  {
+    "id": "FAV-317",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A girl with a neat bob examines a porous lava stone at the edge of a volcanic plain."
+  },
+  {
+    "id": "FAV-318",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A kangaroo traveler stops at an outback water tank where a parrot is already drinking."
+  },
+  {
+    "id": "FAV-319",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A fluffy spaniel settles onto a mountain cable car seat beside a pile of sheepskin rugs."
+  },
+  {
+    "id": "FAV-320",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A woman in a wide sunhat follows a line of beetle tracks across a desert dune."
+  },
+  {
+    "id": "FAV-321",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A rabbit in a striped shirt steers a flower barge up to a floating market."
+  },
+  {
+    "id": "FAV-322",
+    "group": "Far and away",
+    "level": "Open",
+    "brief": "A snow monkey sits in an outdoor hot spring with a folded washcloth on its head."
+  },
+  {
+    "id": "FAV-323",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A woman with an updo and a rolling case opens a wooden gate onto a hidden courtyard inn."
+  },
+  {
+    "id": "FAV-324",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A wombat hiker pauses on a boardwalk to discover a quokka peeking out of its pack."
+  },
+  {
+    "id": "FAV-325",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A boy with a soft fringe steps from a rowboat onto an island just big enough for a bench."
+  },
+  {
+    "id": "FAV-326",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A squirrel visits a steep hillside where a hand-operated basket lift carries freshly picked grapes downhill."
+  },
+  {
+    "id": "FAV-327",
+    "group": "Far and away",
+    "level": "Open",
+    "brief": "A young girl in rolled trousers studies a starfish imprint left by the tide."
+  },
+  {
+    "id": "FAV-328",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A baby tapir takes shelter from a tropical shower at a roadside fruit stand."
+  },
+  {
+    "id": "FAV-329",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A donkey in a straw hat waits beside a village fountain as its pannier fills with fresh oranges."
+  },
+  {
+    "id": "FAV-330",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A traveler in a wheelchair uses a low set of viewing binoculars at a cliff overlook."
+  },
+  {
+    "id": "FAV-331",
+    "group": "Far and away",
+    "level": "Open",
+    "brief": "A fennec fox braces a wide-brimmed hat as a geyser erupts in the distance."
+  },
+  {
+    "id": "FAV-332",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A boy in hiking boots fills his water bottle at a mountain spring."
+  },
+  {
+    "id": "FAV-333",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A walrus pushes a wooden luggage trolley loaded with oversized seashells along a seaside pier."
+  },
+  {
+    "id": "FAV-334",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A spectacled bear peers through a tangle of orchid leaves at a tiny hummingbird."
+  },
+  {
+    "id": "FAV-335",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A young woman takes her bicycle aboard a little chain ferry with a bundle of lavender in the front basket."
+  },
+  {
+    "id": "FAV-336",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A prairie dog traveling by covered wagon stops beneath an enormous sunflower."
+  },
+  {
+    "id": "FAV-337",
+    "group": "Far and away",
+    "level": "Open",
+    "brief": "A piglet in a straw visor stands on a narrow causeway through salt ponds and watches a flamingo balance."
+  },
+  {
+    "id": "FAV-338",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A woman in a soft driving cap emerges from a rock tunnel in a tiny open car."
+  },
+  {
+    "id": "FAV-339",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "A chinchilla traveler explores a cavern of giant crystals and finds a funny reflection."
+  },
+  {
+    "id": "FAV-340",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A girl with a pixie cut watches a funicular climb the steep hillside above a harbor town."
+  },
+  {
+    "id": "FAV-341",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A young panda passes beneath a natural arch of bamboo and finds a hidden tea farm."
+  },
+  {
+    "id": "FAV-342",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "An older traveler with a long beard opens the flap of a round felt tent to a misty grassland."
+  },
+  {
+    "id": "FAV-343",
+    "group": "Far and away",
+    "level": "Open",
+    "brief": "A young albatross arrives at a cliffside nesting colony carrying a long twig across its beak."
+  },
+  {
+    "id": "FAV-344",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "An aardvark on a fossil walk uncovers the spiral of an ammonite at a sandstone outcrop."
+  },
+  {
+    "id": "FAV-345",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A girl with a loose side braid holds a little paper pinwheel up beside a hilltop windmill."
+  },
+  {
+    "id": "FAV-346",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A badger train enthusiast watches a small locomotive turn on a circular railway platform."
+  },
+  {
+    "id": "FAV-347",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A young traveler makes a souvenir at a seaside glass workshop."
+  },
+  {
+    "id": "FAV-348",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A little pangolin follows a street shaded by hanging umbrellas."
+  },
+  {
+    "id": "FAV-349",
+    "group": "Far and away",
+    "level": "Intricate",
+    "brief": "A mountain goat watches a procession of hot air balloons from a high meadow."
+  },
+  {
+    "id": "FAV-350",
+    "group": "Far and away",
+    "level": "Balanced",
+    "brief": "The young woman and her kitten from the rainy flower shop reach the sea together at the end of a long journey."
   }
 ]

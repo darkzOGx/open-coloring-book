@@ -6,10 +6,10 @@ import {bookPreferences,planPreferences} from '../src/book-preferences.js'
 const palette={id:'p-'+crypto.randomUUID(),name:'Garden',colors:['#abcdef','#ffccee']}
 const style={tool:'marker',texture:'linen',color:'#cc1155',opacity:75,sizeValue:52}
 const recipe={name:'Ink',style}
-const catalog=[{id:'FLR-01'},{id:'CLR-001'},{id:'REF-001'}]
+const catalog=[{id:'FLR-01'},{id:'CLR-001'},{id:'REF-001'},{id:'FAV-350'}]
 const settings={pen:'touch',side:'right',seenPen:true,palette:palette.id,color:'#ffeebb',end:'#122334',
   recent:['#ffeebb'],intensity:0,sizes:{wash:32,gradient:57},gradientMode:'radial',stops:[{at:.6,color:'#66ee77'}]}
-const incoming={settings,favorites:['REF-001','CLR-001'],palettes:[palette],recipes:[recipe]}
+const incoming={settings,favorites:['REF-001','CLR-001','FAV-350'],palettes:[palette],recipes:[recipe]}
 
 function storage(t){
   const prior=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),map=new Map()
@@ -54,7 +54,7 @@ test('Conflicts keep both versions, remap work palettes and remain idempotent on
   plan.apply()
   const first=bookPreferences()
   assert.deepEqual(first.settings,{pen:'auto'})
-  assert.deepEqual(first.favorites,['FLR-01','REF-001','CLR-001'])
+  assert.deepEqual(first.favorites,['FLR-01','REF-001','CLR-001','FAV-350'])
   assert.deepEqual(first.palettes,[local,{...palette,id:plan.settings.palette}])
   assert.deepEqual(first.recipes.map(r=>r.style.sizeValue),[43,52])
   assert.notEqual(first.recipes[0].name,first.recipes[1].name)

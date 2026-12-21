@@ -70,7 +70,7 @@ for(const page of guides){
   const starter=['CLR-001','CLR-022','CLR-031','CLR-096'].includes(page.id)
   addPage(page,{...page,theme:'Paint by Colors',starter})
 }
-if(guides.length!==100||expert.length!==50||favorites.length!==50||scenes.length!==733||new Set(scenes.map(s=>s.title.toLowerCase())).size!==scenes.length)throw Error('Incomplete scene book or duplicate title')
+if(guides.length!==100||expert.length!==50||favorites.length!==350||scenes.length!==1033||new Set(scenes.map(s=>s.title.toLowerCase())).size!==scenes.length)throw Error('Incomplete scene book or duplicate title')
 // The stage and the studio share the same silhouettes. Keep actor slots
 // stable even when the main library is reordered or filtered.
 const drawings=load('art/worlds.json')

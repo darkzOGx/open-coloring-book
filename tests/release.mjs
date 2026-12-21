@@ -32,7 +32,7 @@ assert.match(get('index.html').toString(),/<meta name="referrer" content="no-ref
 for(const file of ['index.html','catalog.js','guide-history.js','paints.webmanifest','farm/meadow.svg']){
   assert.ok(Object.hasOwn(shell,file),file+' is missing from the offline app')
 }
-assert.equal(scenes.length,733)
+assert.equal(scenes.length,1033)
 const expert=scenes.filter(s=>s.theme==='Expert')
 assert.equal(expert.length,50)
 assert.equal(expert.filter(s=>s.starter).length,4)
@@ -58,8 +58,10 @@ for(const [file,hash] of Object.entries(shell)){
 assert.equal(worldPages.length,9)
 const pages=[...scenes,...worldPages]
 const favoritePages=scenes.filter(s=>s.theme==='Favorites')
-assert.equal(favoritePages.length,50)
-assert.equal(favoritePages.filter(p=>p.starter).length,5)
+assert.equal(favoritePages.length,350)
+const starters=['FAV-02','FAV-06','FAV-18','FAV-31','FAV-13']
+assert.deepEqual(favoritePages.filter(p=>p.starter).map(p=>p.id),starters)
+assert.deepEqual(Object.values(Object.groupBy(favoritePages,p=>p.group)).map(group=>group[0].id),starters)
 assert.ok(shell[favoritePages[0].image])
 assert.deepEqual(favoritePages.map(p=>p.id),JSON.parse(readFileSync('art/favorites.json')).map(p=>p.id))
 assert.equal(new Set(pages.map(page=>page.id)).size,pages.length)
