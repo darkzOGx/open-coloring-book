@@ -109,6 +109,7 @@ function render(){
   $('#pairIntro').hidden=!paired
   for(const b of $$('[data-difficulty]'))b.setAttribute('aria-pressed',String(b.dataset.difficulty===level))
   $('#offlineOnly').hidden=!local||work||offline
+    $('#customBook').hidden=!browse||local||!!(theme||query||detail)
   $('#offlineOnly').disabled=!navigator.onLine
   $('#offlineOnly').innerHTML='On this device'+(navigator.onLine?icon('close'):'')
   $('#gallery').hidden=$('[data-import]').hidden=!work

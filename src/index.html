@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="A free, open-source coloring book and sketchpad. Paint by number, stay inside the lines or draw freely. Save your work on this device and paint offline.">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
 <title>Open Coloring Book</title>
 <link rel="icon" href="icons/ocb-32.png" type="image/png">
 <link rel="apple-touch-icon" sizes="120x120" href="icons/ocb-120.png">
@@ -167,7 +168,11 @@
     <div id="books" role="group" aria-label="Themes"></div>
     <div id="adventures" hidden></div>
     <div id="filters">
-      <div class="shelfLabel"><h2 id="libraryTitle">All scenes</h2><button id="offlineOnly" hidden></button></div>
+      <div class="shelfLabel">
+        <h2 id="libraryTitle">All scenes</h2>
+        <button id="offlineOnly" hidden></button>
+        <a id="customBook" href="https://customgamesandapps.com/" target="_blank" rel="noopener noreferrer" hidden>Personalized coloring books <span aria-hidden="true">↗</span></a>
+      </div>
       <div class="filters">
         <label id="searchBox"><span data-icon="search"></span><input id="search" aria-label="Search scenes" type="search" placeholder="Search" maxlength="70"></label>
         <label id="levelBox"><select id="level" aria-label="Level of detail"><option value="">All details</option><option>Open</option><option>Balanced</option><option>Intricate</option></select><span data-icon="down"></span></label>

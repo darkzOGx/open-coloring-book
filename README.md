@@ -8,7 +8,9 @@
 > 2. Turn on **Open as Web App** if offered, tap **Add**, then open the new icon while online.
 > 3. For the full offline book, tap **Library → Offline → Get all** and wait for **1033 of 1033 pages**.
 
-Open Coloring Book is a free, open-source coloring book and sketchpad with **1,033 pages** and **9 animated characters**. Color freely on every illustration. On 100 of them you can also follow the numbers or paint beside a finished reference. Start with a blank sheet to draw your own. No accounts, ads, subscriptions, or analytics.
+Open Coloring Book is a free, open-source coloring book and sketchpad with **1,033 pages** and **9 animated characters**. Color freely on every illustration. On 100 of them you can also follow the numbers or paint beside a finished reference. Start with a blank sheet to draw your own. No accounts, subscriptions, or analytics.
+
+Want to give someone a book starring their own family or pets? [Explore personalized coloring books at Custom Games & Apps](https://customgamesandapps.com/).
 
 [![Hibiscus After Rain painted in coral and gold with soft outlines. Brushes are on the left and the palette is below the painting.](docs/studio.png)](https://darkzogx.github.io/open-coloring-book/)
 

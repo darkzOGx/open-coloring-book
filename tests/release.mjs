@@ -29,6 +29,8 @@ assert.ok(shell['updates.js'],'The update listener must work offline')
 const valid=new Set(['sw.js','robots.txt','licenses.txt'])
 assert.match(get('index.html').toString(),/<title>Open Coloring Book<\/title>/)
 assert.match(get('index.html').toString(),/<meta name="referrer" content="no-referrer">/)
+assert.equal(get('index.html').toString().split('href="https://customgamesandapps.com/" target="_blank" rel="noopener noreferrer"').length,2)
+assert.ok(!Object.keys(shell).some(file=>file.includes('customgamesandapps.com')))
 for(const file of ['index.html','catalog.js','guide-history.js','paints.webmanifest','farm/meadow.svg']){
   assert.ok(Object.hasOwn(shell,file),file+' is missing from the offline app')
 }

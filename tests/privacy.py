@@ -76,6 +76,10 @@ def inspect(path, data):
         text = data.decode('utf8')
         check_text(text)
         if path.startswith(('src/', 'public/', 'dist/')) and suffix in ('.js', '.css', '.html', '.webmanifest', '.svg'):
+            # Allow one user-initiated visit from the Library, never a remote asset.
+            if path in ('src/index.html', 'dist/index.html'):
+                link = '<a id="customBook" href="https://customgamesandapps.com/" target="_blank" rel="noopener noreferrer" hidden>'
+                text = text.replace(link, '', 1)
             if re.search(r'https?://(?!www\.w3\.org/)', text, re.I):
                 raise ValueError('external application URL')
 
