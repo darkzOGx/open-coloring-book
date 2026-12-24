@@ -43,6 +43,7 @@
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="motion-presets.css">
 <link rel="stylesheet" href="magic.css">
+<link rel="stylesheet" href="uploads.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -163,19 +164,42 @@
       <button data-tab="expert"><span data-icon="prism"></span>Expert</button>
       <button data-tab="work"><span data-icon="art"></span>My work</button>
       <button data-tab="offline"><span data-icon="cloud"></span>Offline</button>
+      <button data-tab="upload"><span data-icon="share"></span>Upload</button>
     </nav>
   </div>
   <section class="collection">
     <div id="continue" hidden></div>
     <div id="books" role="group" aria-label="Themes"></div>
+    <section id="uploadPage" aria-labelledby="uploadTitle" hidden>
+      <div class="uploadIntro">
+        <h2 id="uploadTitle">Upload drawings</h2>
+        <p>Choose uncolored, black-and-white drawings only. Clear, closed outlines help your brush stay inside the lines.</p>
+        <label for="destination">Save to section</label>
+        <div class="uploadTarget">
+          <select id="destination"></select>
+          <button id="addDestination" aria-label="New section" aria-haspopup="dialog"><span data-icon="plus"></span>New</button>
+        </div>
+        <small><span data-icon="lock"></span>Drawings stay in this browser on this device.</small>
+      </div>
+      <button id="dropZone" aria-label="Choose drawings or drop files here">
+        <span class="drawingStack" data-icon="art"></span>
+        <strong>Drop drawings here</strong>
+        <small>PNG, JPG or WebP · Up to 20 MB each</small>
+        <span class="chooseDrawings"><span data-icon="share"></span>Choose files</span>
+      </button>
+      <input type="file" id="uploadFiles" accept="image/png,image/jpeg,image/webp" multiple hidden>
+      <div id="uploadStatus" role="status"></div>
+    </section>
     <div id="adventures" hidden></div>
     <div id="filters">
       <div class="shelfLabel">
         <h2 id="libraryTitle">All scenes</h2>
+        <button id="editSection" aria-label="Edit section" title="Edit section" aria-haspopup="dialog" data-icon="pencil" hidden></button>
         <button id="offlineOnly" hidden></button>
         <a id="customBook" href="https://customgamesandapps.com/" target="_blank" rel="noopener noreferrer" hidden>Personalized coloring books <span aria-hidden="true">↗</span></a>
       </div>
       <div class="filters">
+        <button id="uploadHere" class="primary" hidden><span data-icon="share"></span>Upload</button>
         <label id="searchBox"><span data-icon="search"></span><input id="search" aria-label="Search scenes" type="search" placeholder="Search" maxlength="70"></label>
         <label id="levelBox"><select id="level" aria-label="Level of detail"><option value="">All details</option><option>Open</option><option>Balanced</option><option>Intricate</option></select><span data-icon="down"></span></label>
         <select id="subject" aria-label="Category" hidden><option value="">All categories</option></select>

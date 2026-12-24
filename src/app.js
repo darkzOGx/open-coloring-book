@@ -13,6 +13,7 @@ import {finishName,finishPicker} from './finishes.js'
 import {layerPicker,layerSize} from './layers.js'
 import {chooseLinks,linkLimit} from './linked.js'
 import {openMagic} from './magic.js'
+import {load as loadUploads} from './uploads.js'
 import {lightingPicker,lightingSettings,showLighting} from './lighting.js'
 import {gradientPicker,normalizedGradient,gradientCSS,reverseStops} from './gradients.js'
 import {bindSwatches,shadesOf,chooseColor} from './shades.js'
@@ -191,7 +192,7 @@ function redraw(){
   $('#swatches').innerHTML=p.colors.map(swatch).join('')
   $('#shades').innerHTML='<i style="--shadowTone:'+tones[0]+';--lightTone:'+tones[4]+'"></i><span>Shades</span>'
   $('#custom').classList.toggle('selected',!p.colors.includes(settings.color))
-  $('#heart').hidden=!hasInk
+  $('#heart').hidden=!hasInk||session?.scene.theme==='Uploads'
   $('#heart').setAttribute('aria-pressed',String(favorite(session?.scene.id)))
   historyUI()
 }
@@ -347,7 +348,7 @@ async function leave(discard=false,to,world){
 }
 async function open(id,work=null,imported=null,returnWorld=null,animate=false){
   if(studio.pointer)return
-  const current=findScene(id)
+  const current=findScene(id)||imported?.scene||work?.scene||(session?.scene.id===id?session.scene:null)
   busy('Opening your page…')
   try{
     if(!await readyToLeave())return
@@ -417,7 +418,8 @@ async function open(id,work=null,imported=null,returnWorld=null,animate=false){
   }catch(error){
     console.warn('Page load:',error.message)
     if(!session&&$('#library').hidden)await showLibrary('browse')
-    note(navigator.onLine?'Couldn’t open that page. Try again or choose another.':'Reconnect to download this page.',5000)
+    note(id.startsWith('upload-')?'Couldn’t open this drawing. Try importing the original again.':
+      navigator.onLine?'Couldn’t open that page. Try again or choose another.':'Reconnect to download this page.',5000)
   }finally{busy('')}
 }
 let choosingFile=false
@@ -474,7 +476,7 @@ function animatePage(){
 }
 function share(){
   const {w,h}=session.scene
-  const page=findScene(session.scene.id)
+  const page=findScene(session.scene.id)||session.scene
   panel('Save & share',row('png','art','Save image','PNG · '+w+' × '+h+' pixels')+
     (navigator.share?row('send','share','Share image','Send a copy or save to Photos.'):'')+
     row('finish','texture','Paper finish',finishName(studio.finish))+
@@ -730,7 +732,7 @@ async function boot(){
     for(const sha of await init())available.add(sha)
   }catch{note('Device storage unavailable. Export your picture before closing.',6000)}
   let hasWork=false
-  try{hasWork=!!(await listWorks()).length}catch{}
+  try{hasWork=await loadUploads()||!!(await listWorks()).length}catch{}
   if(view||hasWork){
     const tab=$$('[data-tab]').some(b=>b.dataset.tab===view?.tab)?view.tab:'browse'
     await showLibrary(tab,view);busy('')

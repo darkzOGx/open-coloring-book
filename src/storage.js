@@ -34,6 +34,44 @@ function update(names,body){
     catch(e){tx.abort();reject(e)}
   })
 }
+// Paint tiles and replays use array keys. A single string key keeps local
+// sections and their thumbnails together without upgrading open databases.
+const uploadKey='uploads'
+const uploadShelf=value=>value??{sections:[],drawings:[]}
+const isUpload=id=>typeof id==='string'&&id.startsWith('upload-')
+export async function listUploads(){
+  return uploadShelf(await read('paint','get',uploadKey))
+}
+export async function updateUploads(mutate,source=null){
+  let shelf
+  // Always read inside the write transaction so concurrent tabs don't lose
+  // each other's changes. Publish a new drawing and its outlines together.
+  await update(storeNames,(art,works,paint,tx,reject)=>{
+    const request=paint.get(uploadKey)
+    request.onsuccess=()=>{
+      try{
+        shelf=uploadShelf(request.result)
+        const remove=source?.removeSha
+        const listed=()=>shelf.drawings.some(page=>page.sha===remove)
+        const removing=remove&&listed()
+        mutate(shelf)
+        if(source?.buffer)art.put(source.buffer,source.sha)
+        paint.put(shelf,uploadKey)
+        // Saved paintings (including staged restores) share the same source.
+        // A still-open blank copy writes its source at its first checkpoint.
+        if(removing&&!listed()){
+          const cursor=works.openCursor()
+          cursor.onsuccess=()=>{
+            const row=cursor.result
+            if(!row)art.delete(remove)
+            else if(row.value.scene.sha!==remove)row.continue()
+          }
+        }
+      }catch(error){tx.abort();reject(error)}
+    }
+  })
+  return shelf
+}
 export async function listWorks(){
   const rows=await read('work','getAll')
   // A device can shut down mid-restore. Unpublished copies stay invisible.
@@ -71,6 +109,7 @@ export function loadSource(scene,available,allowInMemory=false){
       const stored=await read('art','get',scene.sha).catch(()=>null)
       if(stored&&await digest(stored)===scene.sha){available.add(scene.sha);return stored}
       available.delete(scene.sha)
+      if(isUpload(scene.id)||!scene.src)throw Error('Missing saved outlines')
       const response=await fetch(scene.src)
       if(!response.ok)throw Error('Connect to the internet to download this page.')
       const data=await response.arrayBuffer()
@@ -132,7 +171,9 @@ export async function makePaper(scene,source){
 }
 export function specOf(page){
   const {id,w,h,sha,bytes,title}=page
-  return {id,w,h,sha,bytes,title}
+  const spec={id,w,h,sha,bytes,title}
+  if(isUpload(id))spec.theme='Uploads'
+  return spec
 }
 // Older numbered drawings must keep the color key that matches their outlines.
 export function withGuide(scene,current,previous){
@@ -250,15 +291,25 @@ export async function makeBackup(scene,paper,source,view){
   const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,text.length)
   return new Blob([len,text,source||new Uint8Array(0),paint],{type:'application/octet-stream'})
 }
+// An upload can travel to a device without the original library entry.
+// Validate the bounded paper size before expanding any imported pixels.
+function uploadedSpec(page,size){
+  const {id,w,h,sha,bytes,title}=page
+  const edge=n=>Number.isInteger(n)&&n>0&&n<=2048&&n%TILE===0
+  if(!edge(w)||!edge(h)||bytes!==size||typeof sha!=='string'||!/^[a-f0-9]{64}$/.test(sha)||id!=='upload-'+sha||
+    typeof title!=='string'||!title.trim()||title.length>72||/[<>\x00-\x1f\x7f]/.test(title))throw Error('Invalid uploaded drawing')
+  return specOf(page)
+}
 export async function unpackBackup(file,catalog){
   if(!file||file.size>(4+17*layerLimit)*1024*1024||file.size<16)throw Error('Invalid file size')
   const data=await file.arrayBuffer(),end=4+new DataView(data).getUint32(0)
   if(end>8192||end>data.byteLength)throw Error('Invalid file header')
   const header=JSON.parse(new TextDecoder().decode(data.slice(4,end)))
   const {w,h,id,sha}=header.scene
-  const item=catalog.find(row=>row.id===id)
+  const upload=isUpload(id)?uploadedSpec(header.scene,header.source):null
+  const item=upload||catalog.find(row=>row.id===id)
   if(item?.world&&(sha!==item.sha||w!==item.w||h!==item.h))throw Error('Unknown world drawing')
-  const validSize=item&&(item.theme==='Expert'||id==='blank'?w===item.w&&h===item.h:[2048,1536].includes(w)&&h===1536)
+  const validSize=item&&(upload||item.theme==='Expert'||id==='blank'?w===item.w&&h===item.h:[2048,1536].includes(w)&&h===1536)
   const layered=header.format===magic+' layers'
   if((!layered&&header.format!==magic)||!validSize||!Number.isInteger(header.source)||header.source<0||header.source>3000000)throw Error('Unknown page format')
   if(!item||((id==='blank')!==(!header.source)))throw Error('Unknown drawing')
@@ -272,7 +323,7 @@ export async function unpackBackup(file,catalog){
   if(source&&await digest(source)!==sha)throw Error('Damaged outlines')
   const paint=new Uint8Array(data,end+header.source)
   if(await digest(paint)!==header.checksum)throw Error('Damaged paint')
-  const scene={id,title:item.title,w,h,sha:source?sha:undefined,bytes:header.source}
+  const scene=upload||{id,title:item.title,w,h,sha:source?sha:undefined,bytes:header.source}
   const paper=await makePaper(scene,source)
   if(layers)new LayerStack(paper,layers)
   const planes=paper.stack?.items||[paper]

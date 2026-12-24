@@ -1,0 +1,47 @@
+#books #newSection{color:var(--pine)}
+#newSection i{border:2px dashed #7fae9e}
+#books #newSection .symbol{width:42%;height:42%}
+#books .ownSection span{max-width:105px;text-overflow:ellipsis;overflow:hidden}
+#books .ownSection img{padding:8px;background:white;object-fit:contain}
+#books .ownSection i{color:#9a552a;background:#f9e5cc}
+.shelfLabel,#continue button>span{min-width:0;max-width:100%}
+#libraryTitle,#panelTitle,#continue strong,.uploadForm,#uploadStatus{overflow-wrap:anywhere}
+.card:has([data-drawing]) small{padding-right:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#editSection{color:var(--pine);background:var(--tint);border-radius:50%}
+#editSection .symbol,#uploadHere .symbol,#addDestination .symbol,.chooseDrawings .symbol{width:18px}
+#uploadPage{margin:clamp(12px,3vw,46px) auto;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);align-items:center;column-gap:clamp(24px,5vw,80px);max-width:1024px}
+.uploadIntro h2{font-size:clamp(32px,3.5vw,46px);color:var(--pine);line-height:1.1}
+.uploadIntro p{font:500 16px/1.55 system-ui,sans-serif;color:#645f54;margin:14px 0 24px;text-wrap:pretty}
+.uploadTarget,.uploadIntro small,.chooseDrawings{display:flex;align-items:center;gap:8px}
+.uploadTarget{margin:7px 0 16px}
+.uploadTarget select{flex:1;font-size:16px;text-overflow:ellipsis}
+.uploadIntro small .symbol{width:15px;height:15px;color:var(--pine)}
+#addDestination{background:var(--tint);color:var(--pine);gap:5px;border-radius:14px}
+#dropZone{display:flex;flex-direction:column;width:100%;min-height:310px;background:var(--paper);border:2px dashed #82ad9d;border-radius:26px;padding:34px 10px 28px;gap:8px;line-height:1.35}
+#dropZone>*{pointer-events:none}
+#dropZone.dragging,#dropZone:hover{background:#e7f4ea;border-color:var(--pine)}
+#dropZone:active{transform:scale(.99)}
+#dropZone strong{font-size:clamp(22px,2.4vw,27px)}
+.drawingStack{display:grid;place-items:center;position:relative;width:68px;height:78px;transform:rotate(6deg);margin:0 0 14px;color:var(--pine)}
+.drawingStack:before,.drawingStack:after{content:"";position:absolute;inset:0;border-radius:10px;border:2px solid var(--pine);background:#f8c591;transform:rotate(-17deg) translate(-7px,-3px);z-index:-2}
+.drawingStack:after{transform:none;z-index:-1;background:white}
+.drawingStack .symbol{width:42px;height:42px}
+.chooseDrawings{margin-top:12px;background:var(--pine);padding:13px 22px;border-radius:36px;color:white}
+#uploadStatus{grid-column:1/-1;text-align:center;color:var(--pine);padding-top:20px;scroll-margin-bottom:20px}
+#uploadPage:not([hidden])~#cards .card{scroll-margin-bottom:18px}
+#uploadStatus:empty,.uploadForm small:empty{display:none}
+#uploadStatus p,.uploadForm small,#panelContent .removeUpload,#panelContent [role=alert]{color:#a63842}
+.uploadForm label,.uploadForm small{display:block;margin:12px 0 6px}
+.uploadForm input,.uploadForm select{display:block;width:100%;font-size:16px;border:1px solid var(--line);background:white;border-radius:12px;padding:10px 12px;min-height:46px}
+#panelContent .removeUpload{margin-top:12px;width:100%}
+@media(max-width:680px){
+  #uploadPage{grid-template-columns:minmax(0,1fr);margin:6px 0 24px;row-gap:18px}
+  .uploadIntro p{font-size:15px;margin:7px 0 14px}
+  .uploadTarget{margin:5px 0 8px}
+  #dropZone{min-height:0;padding:22px 8px 18px;gap:6px}
+  .drawingStack{width:46px;height:53px;margin:0 0 6px}
+  .drawingStack .symbol{width:30px;height:30px}
+  .chooseDrawings{margin-top:6px}
+  #uploadStatus{padding:0}
+  #uploadHere{padding-inline:13px}
+}

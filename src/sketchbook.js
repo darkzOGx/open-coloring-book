@@ -40,12 +40,14 @@ function checkEntry(entry){
   check(checkedSize(entry.paint,89*mb)&&checkedSize(entry.extra,66*mb)&&
     checkedSize(entry.time,8640000000000000)&&/^[a-f0-9]{64}$/.test(entry.hash))
 }
+// Uploaded paintings carry their own checked page spec and local outlines.
+const currentPage=(scene,catalog)=>scene.theme==='Uploads'?scene:catalog.find(page=>page.id===scene.id)
 export async function packBook(works,catalog,history,progress){
   const preferences=bookPreferences()
   const entries=[],parts=[]
   for(const work of works){
     progress(entries.length+1,works.length)
-    const current=catalog.find(page=>page.id===work.scene.id)
+    const current=currentPage(work.scene,catalog)
     const scene=withGuide(work.scene,current,history)
     const source=await savedSource(scene)
     const paper=await makePaper(current.original?{...scene,guide:null}:scene,source)
@@ -125,7 +127,7 @@ async function readEntry(book,entry,catalog,history){
   const bytes=file.slice(offset,offset+paint+extra)
   check(await hash(bytes)===entry.hash)
   const picture=await unpackBackup(bytes.slice(0,paint),catalog)
-  const current=catalog.find(page=>page.id===picture.scene.id)
+  const current=currentPage(picture.scene,catalog)
   const scene=withGuide(picture.scene,current,history)
   picture.view=restoreView(picture.view,plan,scene,current)
   const {preview,replay}=JSON.parse(decode.decode(await bytes.slice(paint).arrayBuffer()))

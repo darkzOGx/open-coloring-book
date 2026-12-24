@@ -44,12 +44,18 @@ def check(browser, name, old, updated):
         editor = open_book(ctx, url, errors)
         before = checksum(editor)
         assert loads.count(library) == loads.count(editor) == 1
+        library.click('#whatsNew')
+        assert library.locator('#panelTitle').inner_text() == 'New in version 2.1'
+        assert library.locator('#whatsNew').is_hidden()
+        library.click('#panel header [data-close]')
+        until(editor, "document.querySelector('#whatsNew').hidden")
 
         def publish():
             server.release = ROOT/'dist'
             library.evaluate("window.dispatchEvent(new Event('online'))")
             library.locator(updated).wait_for(timeout=TIMEOUT)
             ready(library, '#library')
+            assert library.locator('#whatsNew').is_hidden()
             assert library.locator('[data-tab=hearts]').get_attribute('aria-pressed') == 'true'
             assert library.input_value('#search') == 'One Tiny Step'
             assert library.locator('[data-scene] h3').all_text_contents() == ['One Tiny Step']
@@ -64,6 +70,7 @@ def check(browser, name, old, updated):
         editor.click('#back')
         editor.locator(updated).wait_for(timeout=TIMEOUT)
         ready(editor, '#library')
+        assert editor.locator('#whatsNew').is_hidden()
         editor.click('[data-tab=work]')
         # Stop the origin. WebKit's simulated offline mode can cancel even
         # requests that the installed service worker would serve from cache.

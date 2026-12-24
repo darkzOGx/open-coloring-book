@@ -5,6 +5,7 @@ import {scenes} from './catalog.js'
 import {icon} from './icons.js'
 import {$,$$,on,note,panel,closePanel,pref,remember,row} from './ui.js'
 import {listWorks,removeWork,loadSource} from './storage.js'
+import * as uploads from './uploads.js'
 import {showFarm} from './farm.js'
 
 export const blank={id:'blank',title:'Blank page',w:2048,h:1536}
@@ -20,7 +21,9 @@ const guided=scenes.filter(s=>s.guide).sort((a,b)=>position(a)-position(b))
 // favorites, previous paintings and editable backups in the right studio.
 const references=guided.map(s=>({...s,id:s.id.replace('CLR-','REF-'),original:s.id}))
 export const catalog=[blank,...scenes,...references,...worldPages]
-export const findScene=id=>catalog.find(s=>s.id===id)
+// A restored painting can have its own outlines without a matching library card.
+export const findScene=id=>id.startsWith('upload-')?
+  uploads.shelf.drawings.find(s=>s.id===id)||works.find(w=>w.scene.id===id)?.scene:catalog.find(s=>s.id===id)
 const themes=featured.map(id=>findScene(id).theme)
 const expert=scenes.filter(s=>s.theme==='Expert').sort((a,b)=>Number(b.starter)-Number(a.starter))
 const favoritePages=scenes.filter(s=>s.theme==='Favorites')
@@ -47,27 +50,31 @@ const pages=scenes.filter(s=>!s.guide&&s.theme!=='Expert'&&s.theme!=='Favorites'
 const escapeText=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const date=time=>new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(time)
 const heart=id=>'<button data-heart="'+id+'" class="heart" aria-label="Favorite '+escapeText(findScene(id).title)+'" aria-pressed="'+favorite(id)+'">'+icon('heart')+'</button>'
-const status=s=>!!s.world||available.has(s.sha)
+const status=s=>!!s.world||s.theme==='Uploads'||available.has(s.sha)
 export const available=new Set()
 let activeDownload=false,tab='browse',theme='',query='',detail='',works=[],callbacks
 let family='',level=''
 let starterDone=false,readyOnly=false,shelfTop=0,bookOffset=0
 const networkMessage='Reconnect to download this page.'
 function card(s,work){
-  const title=escapeText(s.title),action=work?'data-work="'+work.uid+'"':'data-scene="'+s.id+'"'
+  const own=s.theme==='Uploads'
+  const title=escapeText(own&&work?work.scene.title:s.title),action=work?'data-work="'+work.uid+'"':'data-scene="'+s.id+'"'
   const mode=s.original?'Paint Along':s.guide?'Paint by Colors':s.areas?'Expert':s.world?s.group:''
   const pick=tab==='hearts'&&!favorite(s.id)
   const subject=s.guide||s.areas||s.theme==='Favorites'||s.theme==='Animals'||s.theme===adventures?s.group:label(s.theme)
   const description=tab==='hearts'&&mode?mode:s.guide&&!s.original?s.guide.colors.length+' colors':''
-  const line=work?(mode?mode+' · ':'')+date(work.time):[pick?'':subject,s.areas?s.areas+'+ areas':s.level,description].filter(Boolean).join(' · ')
+  const line=work?(mode?mode+' · ':'')+date(work.time):own?escapeText(uploads.section(s.section).name):
+    [pick?'':subject,s.areas?s.areas+'+ areas':s.level,description].filter(Boolean).join(' · ')
   const progress=s.guide&&!s.original&&(work||works.find(v=>v.scene.id===s.id))?.view?.progress
   const badge=progress?'<span class="guideBadge">'+(progress===100?icon('check')+'Finished':Number(progress)+'%')+'</span>':''
   const preview=work?.preview||s.image
-  return '<article class="'+(pick?'favoritePick':'card')+(s.guide||s.areas||s.world||s.theme==='Favorites'?' squareCard':'')+'"><button '+action+'><div class="proof">'+badge+
+  const square=s.guide||s.areas||s.world||s.theme==='Favorites'||(own&&(theme||tab==='upload'))
+  return '<article class="'+(pick?'favoritePick':'card')+(square?' squareCard':'')+'"><button '+action+'><div class="proof">'+badge+
     (preview?'<img loading="lazy" decoding="async" alt="" src="'+preview+'" data-thumb="'+s.id+'">':'')+
     (!work&&!status(s)?'<span class="need" data-need="'+s.id+'" aria-label="Download">'+icon('save')+'</span>':'')+
     '</div><h3>'+title+'</h3><small>'+line+'</small></button>'+
-    (work?'<button class="workMenu" data-details="'+work.uid+'" aria-label="Painting options for '+title+'">'+icon('menu')+'</button>':heart(s.id))+'</article>'
+    (work?'<button class="workMenu" data-details="'+work.uid+'" aria-label="Painting options for '+title+'">'+icon('menu')+'</button>':
+      own?'<button class="workMenu" data-drawing="'+s.id+'" aria-label="Edit drawing '+title+'">'+icon('menu')+'</button>':heart(s.id))+'</article>'
 }
 function favoriteShelf(results){
   // A heart moves a collection page into the personal shelf, never a duplicate.
@@ -89,7 +96,8 @@ function keepGoing(){
 function render(){
   if($('#library').hidden)return
   const browse=tab==='browse',work=tab==='work',offline=tab==='offline',paired=tab==='reference',colors=tab==='colors'||paired
-  const detailed=tab==='expert'
+  const detailed=tab==='expert',upload=tab==='upload'
+  const section=uploads.section(upload?$('#destination').value:theme)
   const local=readyOnly||!navigator.onLine
   keepGoing()
   for(const el of $$('[data-tab]'))el.setAttribute('aria-pressed',String(tab===el.dataset.tab))
@@ -103,32 +111,46 @@ function render(){
   $('#expertKinds').hidden=!detailed&&tab!=='hearts'
   for(const b of $$('[data-kind]'))b.setAttribute('aria-pressed',String(b.dataset.kind===family))
   for(const b of $$('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===family))
-  $('#searchBox').hidden=work||offline
-  $('#levelBox').hidden=work||offline||colors||detailed
+  $('#uploadPage').hidden=!upload
+  $('#filters').hidden=upload&&!section
+  $('#editSection').hidden=!section
+  $('#uploadHere').hidden=!section||upload
+  $('#searchBox').hidden=work||offline||upload
+  $('#levelBox').hidden=work||offline||colors||detailed||upload||!!section
   $('#subject').hidden=$('#difficulties').hidden=!colors
   $('#pairIntro').hidden=!paired
   for(const b of $$('[data-difficulty]'))b.setAttribute('aria-pressed',String(b.dataset.difficulty===level))
-  $('#offlineOnly').hidden=!local||work||offline
+  $('#offlineOnly').hidden=!local||work||offline||upload||!!section
     $('#customBook').hidden=!browse||local||!!(theme||query||detail)
   $('#offlineOnly').disabled=!navigator.onLine
   $('#offlineOnly').innerHTML='On this device'+(navigator.onLine?icon('close'):'')
   $('#gallery').hidden=$('[data-import]').hidden=!work
   $('#libraryTitle').textContent=showMeadow?'Around the World':browse?(theme?label(theme):'All scenes'):({expert:'Expert',reference:'Paint Along',colors:'Paint by Colors',hearts:label('Favorites'),work:'My work',offline:'Offline library'})[tab]
   const root=$('#cards')
+  if(section)$('#libraryTitle').textContent=section.name
   root.className=offline?'downloads':''
+  if(upload&&!section){root.replaceChildren();return}
   if(offline){
     root.innerHTML='<p class="intro">Keep pages on this device for days away from Wi-Fi. Your paintings stay on this device too. Save an editable backup before clearing website data.</p>'+
       '<div class="offlineInfo"></div>'+packs.map((name,i)=>'<div class="pack"><img alt="" src="'+cover(i)+'"><div><h3>'+(name==='Paint by Colors'?'Paint by Colors &amp; Paint Along':label(name))+'</h3><small data-count="'+i+'"></small></div><button data-pack="'+i+'"></button></div>').join('')
     refreshOffline();return
   }
-  const source=detailed?expert:paired?references:colors?guided:tab==='hearts'?[...pages,...expert,...guided,...references,...worldPages,...favoritePages]:pages
+  const own=uploads.shelf.drawings
+  const source=section?own:detailed?expert:paired?references:colors?guided:tab==='hearts'?
+    [...pages,...expert,...guided,...references,...worldPages,...favoritePages]:[...own,...pages]
   const subject=$('#subject').value
   const results=work?works:source.filter(s=>
     (!level||s.level===level)&&(!subject||s.group===subject)&&
-    (!local||status(s))&&(tab!=='hearts'||s.theme==='Favorites'||favorite(s.id))&&(!theme||s.theme===theme)&&(!detail||s.level===detail)&&
+    (!local||status(s))&&(tab!=='hearts'||s.theme==='Favorites'||favorite(s.id))&&
+    (section?s.section===section.id:!theme||s.theme===theme)&&(!detail||s.level===detail)&&
     (!family||s.group===family)&&(!showMeadow||!s.id.startsWith('FRM-'))&&
-    (!query||[s.title,s.brief,s.theme,s.group,label(s.theme)].join(' ').toLowerCase().includes(query)))
+    (!query||[s.title,s.brief,s.theme,s.group,s.section?uploads.section(s.section)?.name:label(s.theme)].join(' ').toLowerCase().includes(query)))
   const filtered=query||detail||level||subject||family
+  if(section&&!filtered&&!results.length){
+    $('#searchBox').hidden=true
+    root.innerHTML=upload?'':'<div class="empty">'+icon('art')+'<h3>Use Upload to add your first drawing here.</h3></div>'
+    return
+  }
   if(tab==='hearts'&&results.length){root.innerHTML=favoriteShelf(results);return}
   root.innerHTML=results.map(entry=>work?card(findScene(entry.scene.id),entry):card(entry)).join('')||
     '<div class="empty">'+icon(work?'art':tab==='hearts'?'heart':'search')+'<h3>'+
@@ -136,13 +158,14 @@ function render(){
     (filtered?'<button data-reset>Clear filters</button>':'<button data-browse>Browse scenes</button>')+'</div>'
 }
 export function libraryPosition(){
-  if(activeDownload||$('#library').hidden)return null
-  return {tab,theme,detail,level,family,readyOnly,search:$('#search').value,subject:$('#subject').value,
+  if(activeDownload||uploads.choosing||$('#library').hidden)return null
+  return {tab,theme:tab==='upload'?$('#destination').value:theme,detail,level,family,readyOnly,search:$('#search').value,subject:$('#subject').value,
     top:$('#library').scrollTop,left:$('#books').scrollLeft}
 }
 function changeTab(name,local=false,view={}){
   tab=name;readyOnly=local
-  theme=themes.includes(view.theme)?view.theme:''
+  theme=name==='browse'&&(themes.includes(view.theme)||uploads.section(view.theme))?view.theme:''
+  uploads.select(name==='upload'?view.theme:theme)
   family=view.family||''
   level=view.level||''
   if(tab==='expert'||tab==='hearts'){
@@ -158,6 +181,7 @@ function changeTab(name,local=false,view={}){
   render()
   $('#library').scrollTop=view.top||0
   $('#books').scrollLeft=view.left||0
+  if(uploads.section(theme)&&!view.left)$('#books [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 export function worlds(kind){
   showWorlds(works,available,(page,work)=>callbacks.open(page.id,work,null,page.world),kind)
@@ -165,8 +189,8 @@ export function worlds(kind){
 function openGallery(){
   showGallery(works,available,findScene,callbacks.animate,worlds)
 }
-function whatsNew(){
-  panel('New in version 2.1',`
+function whatsNew(title){
+  panel(title,`
     <div class="newsLead">
       <div>
         <h3>Animated gallery</h3>
@@ -354,11 +378,23 @@ export function initLibrary(options){
   $('#difficulties').innerHTML=['','Easy','Medium','Hard','Expert'].map(d=>'<button data-difficulty="'+d+'">'+(d||'All levels')+'</button>').join('')
   const groups=[...new Set(scenes.filter(s=>s.theme==='Animals').map(s=>s.group))]
   $('#families').innerHTML=['',...groups].map(name=>'<button data-family="'+name+'">'+(name||'All animals')+'</button>').join('')
-  $('#books').innerHTML=['',...themes].map((name,i)=>{
-    const text=name?label(name):'All'
-    return '<button data-theme="'+name+'" aria-pressed="'+!name+'">'+(i?'<img src="covers/'+featured[i-1]+'.webp" alt="">':'<i>'+icon('browse')+'</i>')+'<span>'+text+'</span></button>'
-  }).join('')
-  on('#whatsNew',whatsNew)
+  $('#books').innerHTML='<button id="newSection" aria-label="+ New section" aria-haspopup="dialog"><i>'+icon('plus')+'</i><span>+ New</span></button>'+
+    themes.map((name,i)=>'<button data-theme="'+name+'" aria-pressed="false"><img src="covers/'+featured[i]+'.webp" alt=""><span>'+label(name)+'</span></button>').join('')
+  uploads.init([...themes.map(label),'All scenes','+ New'],id=>{
+    changeTab(tab==='upload'?'upload':'browse',false,{theme:id})
+  })
+  on('#uploadHere',()=>changeTab('upload'))
+  // Remember the announcement across deployments, including in other open tabs.
+  const news=$('#whatsNew'),title=news.textContent.trim(),seenKey='seen.'+title
+  news.hidden=pref(seenKey,false)
+  news.onclick=()=>{
+    whatsNew(title)
+    news.hidden=true
+    remember(seenKey,true)
+  }
+  window.addEventListener('storage',()=>{
+    if(!news.hidden&&pref(seenKey,false))news.hidden=true
+  })
   on('#worlds',()=>worlds())
   on('#gallery',openGallery)
   on('#librarySettings',callbacks.settings)
@@ -371,6 +407,7 @@ export function initLibrary(options){
     delete img.dataset.thumb
     const scene=findScene(id),saved=works.find(w=>w.scene.id===id)?.preview
     // A connection drop can cancel an image request before it reaches the worker.
+    if(!scene||scene.theme==='Uploads')return
     if(scene.image&&'caches' in window){
       try{
         const cached=await caches.match(scene.image)
@@ -397,11 +434,13 @@ export function initLibrary(options){
     if('kind' in d){family=d.kind;button.scrollIntoView({block:'nearest',inline:'nearest'});render()}
     if('difficulty' in d){level=d.difficulty;render()}
     if('theme' in d){
-      theme=d.theme
+      theme=theme===d.theme?'':d.theme
+      uploads.select(theme)
+      if(uploads.section(theme))$('#level').value=detail=''
       family='';$('#families').scrollLeft=0
       query='';$('#search').value=''
       if(theme===adventures){$('#level').value='';detail=''}
-      for(const b of $$('[data-theme]'))b.setAttribute('aria-pressed',String(b===button))
+      for(const b of $$('[data-theme]'))b.setAttribute('aria-pressed',String(b.dataset.theme===theme))
       button.scrollIntoView({block:'nearest',inline:'nearest'})
       render()
       if(theme===adventures){
@@ -419,7 +458,8 @@ export function initLibrary(options){
       if(!saved&&!navigator.onLine&&!status(s)){note(networkMessage);return}
       callbacks.open(s.id,saved)
     }
-    if('reset' in d)changeTab(tab)
+    if('reset' in d)changeTab(tab,false,{theme})
+    if('drawing' in d)uploads.editDrawing(findScene(d.drawing))
     if('browse' in d)changeTab('browse')
     if('scene' in d){
       const s=findScene(d.scene)
