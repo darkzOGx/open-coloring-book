@@ -220,7 +220,7 @@ export class Studio{
   cursor(e){
     const {tool,color,size,pinning}=this.callbacks.style()
     const surface=this.pointer?.lens||this
-    const hide=pinning||this.detail?.center&&surface===this||e.pointerType==='touch'||['fill','gradient','dropper','pan'].includes(tool)||this.p.index(...this.xy(e))<0
+    const hide=!!this.magic||pinning||this.detail?.center&&surface===this||e.pointerType==='touch'||['fill','gradient','dropper','pan'].includes(tool)||this.p.index(...this.xy(e))<0
     surface.ring.hidden=hide
     if(hide)return
     const {x,y}=this.local(e),r=Math.max(3,surface.scale*size)
@@ -296,6 +296,11 @@ export class Studio{
         this.pinch=this.pair()
         return
       }
+    }
+    if(this.magic){
+      // Wait for lift so a second finger can turn this tap into a pinch.
+      if(e.width<=40&&e.height<=40)this.pointer={id,type,magic:this.magic,start:this.point(e),screen:this.local(e)}
+      return
     }
     const style=this.callbacks.style()
     const locate=!!this.detail?.center&&!lens&&!style.pinning&&style.tool!=='pan'
@@ -391,6 +396,13 @@ export class Studio{
     const s=this.pointer
     if(!s){if(!e.buttons)this.cursor(e);return}
     if(id!==s.id)return
+    if(s.magic){
+      const pos=this.local(e),dx=pos.x-s.screen.x,dy=pos.y-s.screen.y
+      if(!s.moving&&Math.hypot(dx,dy)<=8&&e.width<=40&&e.height<=40)return
+      s.moving=true
+      this.dx+=dx;this.dy+=dy;s.screen=pos;this.layout()
+      return
+    }
     if(s.style.pinning||s.locate)return
     const pos=this.local(e)
     if(s.style.tool==='pan'){
@@ -426,7 +438,10 @@ export class Studio{
     clearTimeout(s.hold)
     const surface=s.lens||this
     if(surface.axis)surface.axis.hidden=true
-    if(s.locate){
+    if(s.magic){
+      const pos=this.local(e)
+      if(!s.moving&&Math.hypot(pos.x-s.screen.x,pos.y-s.screen.y)<=8)s.magic.toggle(s.start)
+    }else if(s.locate){
       this.detail.open(s.start)
     }else if(s.style.pinning){
       const point=this.point(e),id=this.p.region(point)

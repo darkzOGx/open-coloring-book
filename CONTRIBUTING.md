@@ -36,6 +36,7 @@ Each script starts a temporary loopback server and uses a disposable browser pro
 | --- | --- |
 | Stylus input, pinch or interrupted gestures | `gestures.py` |
 | Brushes, effects or outlines | `atelier.py` |
+| Magic Selector previews, stylus taps, layers or group undo | `magic.py` |
 | Detail window, area undo, recipes or custom palettes | `version12.py` |
 | Layers, linked coloring, lighting, gradients or layered backups | `version13.py` |
 | Gallery, presets, playback speeds and backup recovery | `version21.py` |

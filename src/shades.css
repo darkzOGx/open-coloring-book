@@ -1,23 +1,40 @@
 #panel.shadeMenu{width:min(514px,95vw)}
 .shadeMenu #panelContent{padding:0 22px 18px}
-#shadeField{
+.shadeGridToggle{
+  display:inline-flex;align-items:center;gap:7px;min-height:40px;white-space:nowrap;
+  color:var(--pine);font-size:14px;cursor:pointer;touch-action:manipulation
+}
+.shadeGridToggle input{width:20px;height:20px;accent-color:var(--pine);cursor:pointer;flex:none}
+.shadeControls .shadeGridToggle{margin:-9px 0 6px}
+.shadeGrid{
+  position:absolute;inset:0;display:grid;grid-template:repeat(var(--rows),1fr)/repeat(var(--cols),1fr);
+  overflow:hidden;border-radius:inherit;pointer-events:none
+}
+.shadeGrid span{box-shadow:inset 0 0 0 .5px #ffffff6e}
+.shadeGrid::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px #0002;border-radius:inherit}
+.shadeField{
   position:relative;height:clamp(170px,33dvh,284px);border-radius:14px;
   background:linear-gradient(#0000,#000),linear-gradient(to right,#fff,#fff0),var(--pure);
   box-shadow:inset 0 0 0 1px #0002;touch-action:none;cursor:crosshair
 }
-#shadeField i{
+.shadeField i{
   position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);
   border-radius:50%;border:3px solid white;width:22px;height:22px;pointer-events:none;
   box-shadow:inset 0 0 0 1px #0006,0 0 0 1px #0007,0 2px 6px #0005
 }
-#hue{
+.shadeGrid:not([hidden])+i{
+  width:calc(100% / var(--cols));height:calc(100% / var(--rows));border:none;border-radius:4px;
+  background:var(--current);box-shadow:inset 0 0 0 2px white,inset 0 0 0 3px #0007,0 0 0 1px #0008
+}
+input.shadeRange[type=range]{
   width:100%;display:block;margin:2px 0 7px;
   background:transparent;--spectrum:linear-gradient(to right,#f00 12px,#ff0,#0f0,#0ff,#00f,#f0f,#f00 calc(100% - 12px))
 }
-#hue::-webkit-slider-runnable-track{height:16px;border-radius:16px;background:var(--spectrum)}
-#hue::-moz-range-track{height:16px;border-radius:16px;background:var(--spectrum)}
-#hue::-webkit-slider-thumb{margin-top:-4px;box-shadow:0 0 0 1px #0008,0 1px 5px #0005;border:4px solid white;background:transparent;width:24px;height:24px}
-#hue::-moz-range-thumb{box-shadow:0 0 0 1px #0008,0 1px 5px #0005;border:4px solid white;background:transparent;width:16px;height:16px}
+input.shadeRange[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:16px;background:var(--spectrum)}
+input.shadeRange[type=range]::-moz-range-track{height:16px;border-radius:16px;background:var(--spectrum)}
+input.shadeRange[type=range]::-webkit-slider-thumb{margin-top:-4px;box-shadow:0 0 0 1px #0008,0 1px 5px #0005;border:4px solid white;background:transparent;width:24px;height:24px}
+input.shadeRange[type=range]::-moz-range-thumb{box-shadow:0 0 0 1px #0008,0 1px 5px #0005;border:4px solid white;background:transparent;width:16px;height:16px}
+input.shadeSaturation[type=range]{--spectrum:linear-gradient(to right,var(--gray) 12px,var(--vivid) calc(100% - 12px))}
 .shadeControls,.shadeOptions{min-width:0}
 .shadeCompare{display:grid;grid-template-columns:1fr 1fr auto;align-items:start;gap:2px;color:var(--muted);font-size:13px}
 .shadeCompare :is(button,span,label){display:flex;align-items:center;flex-direction:column;gap:4px;padding:0}
@@ -42,11 +59,12 @@
   .shadeMenu h3,.shadeTones,.shadeMenu .choices{margin-top:6px}
   .shadeCompare label{margin-left:8px}
   .shadeMenu #code{width:96px}
-  #hue{margin-bottom:0}
+  input.shadeRange[type=range]{margin-bottom:0}
 }
 @media(max-height:555px) and (min-width:530px){
   #panel.shadeMenu{width:min(780px,96vw);max-height:97dvh}
   .shadeMenu #panelContent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:center}
-  #shadeField{height:clamp(150px,calc(90dvh - 130px),255px)}
+  .shadeControls .shadeGridToggle{margin:0 0 2px}
+  .shadeField{height:clamp(122px,calc(90dvh - 171px),255px)}
   .shadeMenu .choices{gap:5px}
 }

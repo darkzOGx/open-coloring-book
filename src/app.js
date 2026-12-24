@@ -12,6 +12,7 @@ import {bookMenu,offerBook} from './book-menu.js'
 import {finishName,finishPicker} from './finishes.js'
 import {layerPicker,layerSize} from './layers.js'
 import {chooseLinks,linkLimit} from './linked.js'
+import {openMagic} from './magic.js'
 import {lightingPicker,lightingSettings,showLighting} from './lighting.js'
 import {gradientPicker,normalizedGradient,gradientCSS,reverseStops} from './gradients.js'
 import {bindSwatches,shadesOf,chooseColor} from './shades.js'
@@ -139,6 +140,7 @@ function redraw(){
   const links=session?.links.length||0,stack=studio.p?.stack
   $('#studioGroup').hidden=!!session?.guide
   $('#links').hidden=!hasInk
+  $('#tools [data-tool=magic]').hidden=!studio.p?.labels||!!session?.guide
   $('#links').setAttribute('aria-pressed',String(!!links))
   $('#links').title=links?links+' linked areas':'Linked coloring'
   $('#layers').setAttribute('aria-pressed',String(!!stack?.current.slot))
@@ -387,6 +389,7 @@ async function open(id,work=null,imported=null,returnWorld=null,animate=false){
     if(guided)session.guide=new ColorGuide(studio,scene,view?.swatch,share)
     if(paired)new Reference(studio,scene,color=>{
       if(studio.pointer||isBusy())return
+      if(studio.magic)return studio.magic.setColor(color)
       if(tool==='dropper')tool='marker'
       selectColor(color)
       note('Color picked',900)
@@ -505,13 +508,14 @@ function help(){
     '<p>Hold still on the page to open the <b>Detail window</b>. Tap the page to move it, draw in the close-up and use <b>Next</b> to visit an unfinished area. Tap the magnification to cycle between 2×, 4× and 8×.</p>'+
     '<p>Hold inside a shape and tap <b>Undo area</b> to preview its earlier versions. Restore just that shape from recent edits in this session. Undo reverses the restoration.</p>'+
     '<p>Tap <b>Recipes</b> to name and save a brush with its current settings. Tap the palette button and choose <b>New palette</b> to save a set of colors. Both stay on this device.</p>'+
-    '<p>Tap <b>Shades</b> or hold a swatch. Slide the rainbow for hue, then drag across the square for saturation and up for brightness. Tap Use color to keep it.</p>'+
+    '<p>Tap <b>Shades</b> or hold a swatch. Slide the rainbow for hue, then drag across the square for saturation and up for brightness. Check <b>Show color grid</b> to pick individual tiles. This setting also works in Magic Selector. Tap Use color to keep it.</p>'+
     '<p><b>Blend</b> softens edges between colors. Adjust <b>Intensity</b> independently of brush size. Use a light touch of 10% for delicate work. Choose <b>Soft outlines</b> in Options to tint the outlines with nearby colors.</p>'+
     '<p><b>Shapes &amp; effects</b> combines shapes, stroke patterns and effects. Try a trail of rain, snow, stars, fireflies, petals or leaves. Tap Use marker, then drag to size the shape. Tap <b>Default brush</b> beside the percentage to clear textures and effects while keeping your color and opacity.</p>'+
     '<p>Tap with two fingers to undo or three to redo. Pinch to zoom or move with two fingers. Tap the percentage to fit the page. The corner button hides the controls.</p>'+
     '<p>With an Apple Pencil, Auto keeps fingers for navigation after the first pen contact. For a stylus that acts as a finger, choose Pencil & touch in Options.</p>'+
     '<p>Choose <b>Gradient</b>. Adjust <b>Dot size</b> and tap to add individual dots. Drag a line or radius to shade the whole shape. Tap the ramp to choose Linear or Radial and add colors.</p>'+
     '<p>Use <b>Layers</b> beside the zoom tools to add a clear sheet. Paint, erase and undo on the selected layer. Export an editable backup to keep the layers separate.</p>'+
+    '<p>Tap the wand for <b>Magic Selector</b>. Tap shapes to add or remove them. Use the color field, Hue and Saturation to preview them together. Choose <b>Keep shading</b> for painted detail or <b>Solid color</b> for an even fill. Tap Apply to save the group as one edit.</p>'+
     '<p>Tap the chain for <b>Linked coloring</b>. Select matching shapes, then paint in any of them. Your stroke repeats in the others on lift. Clear the group to use Pin shape or Freehand again.</p>'+
     '<p>Tap the sun for the <b>Light guide</b>. Place the light and target, then tap a suggested shade to paint with it. The guide stays out of exported images.</p>'+
     '<p>In <b>Save &amp; share</b>, use <b>Paper finish</b> to try a textured surface. Choose Plain to remove it. Open <b>Time-lapse</b> to save a video of the recorded steps.</p>'+
@@ -547,7 +551,7 @@ function options(){
   on('#book',sketchbook)
 }
 function historyChange(action){
-  if(studio.pointer||!studio.p)return
+  if(studio.pointer||!studio.p||studio.magic)return
   if(studio.p.stack?.paintable===false)return studio.callbacks.hiddenLayer()
   const tiles=studio.p[action]()
   studio.draw();commit(tiles)
@@ -630,8 +634,18 @@ on('#fit',()=>studio.setZoom(1));on('#focus',focus)
 on('#pan',()=>useTool(tool==='pan'?previous:'pan'))
 on('#tools',e=>{
   const button=e.target.closest('[data-tool]')
-  if(!button||studio.pointer)return
+  if(!button||studio.pointer||studio.magic)return
   if(session.guide&&!['marker','pencil','wash','eraser'].includes(button.dataset.tool))return
+  if(button.dataset.tool==='magic'){
+    if(!studio.p?.labels||isBusy())return
+    if(studio.p.stack?.paintable===false)return studio.callbacks.hiddenLayer()
+    pinning=false
+    openMagic(studio,settings.color,color=>{
+      if(color){settings.color=color;persist()}
+      redraw()
+    })
+    return
+  }
   if(button.dataset.tool!=='dropper')marker=plainMarker
   useTool(button.dataset.tool)
   if(tool==='blend')note('Blend softly at low intensity, or increase it to mix more color.',2500)
@@ -692,7 +706,8 @@ on('#panel',e=>{
 window.addEventListener('keydown',e=>{
   if(!session||isBusy())return
   if(e.key==='Escape'){
-    if(detail.center&&!studio.pointer)detail.close()
+    if(studio.magic)studio.magic.cancel()
+    else if(detail.center&&!studio.pointer)detail.close()
     else if(document.body.classList.contains('focus'))focus()
     else if(pinning||pinned)togglePin()
   }

@@ -2,6 +2,9 @@
 #customBook{display:inline-flex;gap:4px;align-items:center;min-height:36px;color:#a72e49;font-size:14px;text-underline-offset:3px}
 #customBook:hover{color:var(--pine)}
 #customBook span{font-family:system-ui,sans-serif}
+@media(max-height:550px) and (min-aspect-ratio:11/10){
+  .shelfLabel:has(#customBook:not([hidden])){display:grid;gap:0}
+}
 #whatsNew{font-size:14px;gap:6px;color:#a72e49;background:#ffe9e8;padding:0 14px;border-radius:30px}
 #whatsNew .symbol{width:17px;height:17px;fill:currentColor}
 @media(max-width:750px){

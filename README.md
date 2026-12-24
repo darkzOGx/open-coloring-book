@@ -100,6 +100,12 @@ The stack, chain and sun sit beside the zoom controls. Try them on a flower or a
 | ![Petal glow at 73% over the base](public/updates/layers.webp) | ![Three colors in a radial gradient](public/updates/ramp.webp) |
 | Tap the stack and **Add layer**. Paint a shadow, lower its opacity and tap the eye to compare. You can name and reorder up to four transparent layers above the base. Erasing on a clear layer reveals the paint below. Undo, redo and Undo area work on the selected layer. | Choose **Gradient** and tap the ramp beside the colors. Add up to four colors between the endpoints and slide each into place. Adjust **Dot size** beside the gradient colors, then tap to add individual dots. Each dot stays in place and can be undone separately. Changing the size leaves Marker and earlier dots untouched. Drag across a shape for a linear blend, or from the center out for a glow. Lift to shade the whole shape. Save the combination in Recipes. |
 
+**Magic Selector** changes several shapes at once. Tap the wand beside Gradient, then tap inside each shape. Tap a checked shape again to remove it. Drag in the color field or move **Hue** and **Saturation** to preview all selected shapes together. In Paint Along, you can also sample the reference picture.
+
+**Keep shading** retains brush texture and shading on the active layer and colors empty shapes. **Solid color** covers each selected shape evenly. Switch between them to compare. **Apply** saves one undoable edit. **Cancel** leaves the painting unchanged.
+
+Check **Grid** in Magic Selector or **Show color grid** in Shades to pick individual tiles. Drag across the tiles or use the arrow keys to move between shades. The checkbox stays set on this device. Switch it off to blend colors continuously.
+
 **Linked coloring** lets you paint matching areas together. Tap the chain and select 2–48 shapes. Tap again to exclude one. Start a stroke inside any linked shape and lift to repeat it across the group. The app scales and aligns the stroke, clipping each copy to its own outline. Matching shapes give the closest results. Undo reverses a whole linked stroke. Choose **Clear → Unlink** to use freehand drawing or pin a single shape again.
 
 ![Four hibiscus petals selected for linked coloring](public/updates/linked.webp)

@@ -1,0 +1,123 @@
+/* Give the wand a full tap target next to the gradient on shorter tablets. */
+@media(min-width:721px) and (min-aspect-ratio:1/1){
+  #editor #desk #tools{max-height:calc(100% - 8px);overflow-y:auto;scrollbar-width:none;touch-action:pan-y}
+  #tools button{flex:none;height:clamp(42px,5.8dvh,58px);width:clamp(44px,5.8dvh,58px)}
+}
+@media(max-width:600px) and (max-aspect-ratio:11/10){
+  #editor #desk #tools button{min-width:31px;width:clamp(31px,calc((100vw - 26px)/9),55px)}
+}
+#editor.selecting :is(.topbar,footer,#tools,#studioGroup,#pan,#detailTool,#focus,#focusPin,.lightRay,.status){display:none}
+#editor.selecting #desk{
+  grid-area:1/1/-1/-1;
+  --gap:clamp(12px,2vw,28px);
+  --side:clamp(242px,26vw,318px);
+  --left:calc(var(--gap) + var(--start));
+  --right:calc(var(--side) + var(--gap)*2 + var(--end));
+  --floor:calc(82px + var(--bottom))
+}
+#editor.selecting.right #desk{
+  --left:calc(var(--side) + var(--gap)*2 + var(--start));
+  --right:calc(var(--gap) + var(--end))
+}
+#editor.selecting:not(.paired) #desk #view{
+  inset:calc(var(--gap) + var(--top)) var(--right) var(--floor) var(--left);cursor:crosshair
+}
+#editor.selecting.paired #desk{padding:calc(42px + var(--top)) var(--right) var(--floor) var(--left)}
+#editor.selecting #desk #navTools{
+  flex-direction:row;transform:none;inset:auto var(--right) calc(var(--floor) - 68px) var(--left);
+  width:max-content;margin:auto;overflow:visible
+}
+#editor.selecting #desk #navTools .zoomBox{flex-direction:row;padding:2px 5px}
+#editor.selecting #desk #navTools button{min-width:42px}
+.magicPreview,.magicMarks{pointer-events:none}
+.magicMarks{position:absolute;inset:0}
+.magicMarks i{
+  position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);
+  width:20px;height:20px;border:2px solid white;background:var(--pine);color:white;
+  box-shadow:0 1px 4px #0004;border-radius:50%
+}
+.magicMarks .symbol{width:14px;height:14px;stroke-width:3}
+#desk:has(#magicPanel :is(input,.shadeField):active) .magicMarks{opacity:0}
+
+#magicPanel{
+  position:absolute;z-index:1;top:var(--top);bottom:var(--bottom);right:calc(var(--gap) + var(--end));
+  margin:auto 0;width:var(--side);height:max-content;max-height:calc(100% - var(--top) - var(--bottom) - 16px);
+  display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-content:start;overflow:auto;
+  background:var(--paper);box-shadow:var(--shadow);border:1px solid #d9ccb99e;border-radius:25px;
+  padding:clamp(15px,1.7vw,23px);overscroll-behavior:contain
+}
+#editor.right #magicPanel{left:calc(var(--gap) + var(--start));right:auto}
+.magicHeading,.magicSelection,.magicModes,.magicActions{display:flex;align-items:center;justify-content:space-between}
+.magicHeading h2{font-size:clamp(21px,2.1vw,25px)}
+#magicColor{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002,0 0 0 3px var(--paper),0 0 0 4px var(--line)}
+#magicHint{color:var(--muted);line-height:1.36;font-size:14px}
+.magicSelection{margin:-9px 0;color:var(--pine)}
+.magicSummary{display:flex;align-items:center;gap:6px}
+#magicCount{font-variant-numeric:tabular-nums}
+#magicClear{padding:0 6px;font-size:14px}
+.magicModes{padding:3px;border-radius:16px;background:#f0ede4;gap:2px}
+.magicModes button{flex:1;padding:0 3px;font-size:14px;min-height:39px;color:var(--muted)}
+.magicModes button[aria-pressed=true]{background:white;color:var(--pine);box-shadow:0 1px 5px #35200620}
+#magicField{margin:5px 1px;height:clamp(126px,25dvh,242px)}
+.magicSlider{
+  display:grid;grid-template-columns:1fr auto;align-items:center;
+  font-size:14px;line-height:1.2;margin-bottom:-8px
+}
+.magicSlider output{width:auto;color:var(--pine);text-align:right;font-size:14px}
+#magicPanel input.shadeRange{grid-column:1/-1;margin:0}
+#magicPanel input.shadeRange:focus-visible{outline-offset:-3px;border-radius:18px}
+.magicActions{gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.magicActions button{flex:1;padding:0 6px;color:var(--pine)}
+.magicActions .primary{flex:1.5;color:var(--paper)}
+@media(max-height:700px){
+  #magicPanel{padding:15px;gap:9px}
+  #magicField{height:clamp(95px,calc(100dvh - 441px),190px)}
+  .magicActions{padding-top:9px}
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1){
+  #editor.selecting #desk{--gap:10px;--side:clamp(212px,38vw,278px);--floor:calc(56px + var(--bottom))}
+  #editor.selecting #desk #navTools{bottom:calc(5px + var(--bottom))}
+  #magicPanel{padding:7px 13px;gap:3px;border-radius:17px;max-height:calc(100% - var(--top) - var(--bottom) - 6px)}
+  #magicHint{display:none}
+  .magicHeading h2{font-size:19px}
+  #magicColor{width:21px;height:21px}
+  #magicClear,.magicActions button,.magicModes button{min-height:32px;font-size:13px}
+  .magicSelection{margin:-4px 0;font-size:13px}
+  .magicSelection .shadeGridToggle{min-height:32px;font-size:13px;gap:4px}
+  #magicField{height:clamp(52px,calc(100dvh - 275px - var(--top) - var(--bottom)),174px)}
+  .magicSlider{margin-bottom:0;grid-template-columns:1fr 36px;line-height:1;font-size:12px}
+  .magicSlider output{font-size:12px}
+  #magicPanel input.shadeRange{height:31px}
+  .magicActions{padding-top:4px}
+}
+@media(max-aspect-ratio:1/1){
+  #editor.selecting.paired #desk{grid-template:"sample" minmax(0,1fr) "paint" minmax(0,1fr) / minmax(0,1fr);gap:36px}
+}
+/* On a narrow phone the two axes and the field sit together below the art. */
+@media(max-width:640px) and (max-aspect-ratio:1/1){
+  #editor.selecting #desk,#editor.selecting.right #desk{
+    --left:calc(10px + var(--start));--right:calc(10px + var(--end));
+    --floor:calc(348px + var(--bottom))
+  }
+  #editor.selecting #desk #navTools{bottom:calc(var(--floor) - 52px)}
+  #editor.selecting #desk #navTools button{height:35px;min-height:35px}
+  #editor.selecting #magicPanel{
+    top:auto;left:var(--left);right:var(--right);bottom:calc(9px + var(--bottom));width:auto;
+    grid-template-columns:minmax(126px,.95fr) minmax(0,1.05fr);grid-template-rows:36px 18px 40px 50px 50px 44px;
+    column-gap:12px;row-gap:5px;padding:9px 14px;border-radius:19px
+  }
+  .magicHeading{justify-content:flex-start;gap:8px;white-space:nowrap}
+  .magicHeading h2{font-size:clamp(15px,4.5vw,19px)}
+  #magicColor{width:17px;height:17px;box-shadow:inset 0 0 0 1px #0002}
+  #magicHint{display:block;grid-area:2/1/3/-1;font-size:12px}
+  .magicSelection{display:contents}
+  .magicSummary{grid-area:1/2;font-size:13px;justify-content:space-between;gap:1px}
+  .magicSelection .shadeGridToggle{grid-area:2/2;justify-self:end;align-self:center;min-height:30px;font-size:13px;gap:5px}
+  #magicClear{min-height:36px;padding:0}
+  #magicField{grid-area:4/1/6/2;height:auto;margin:6px 0}
+  .magicModes,.magicActions{grid-column:1/-1}
+  .magicModes button{min-height:34px}
+  .magicSlider{margin:0;font-size:13px}
+  #magicPanel input.shadeRange{height:34px}
+  .magicActions{padding:0;border:0}
+}
